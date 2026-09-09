@@ -1,10 +1,12 @@
 \begin{tikzpicture}[font=\small]
+  \def\ifwd{1.5}\def\irev{1.7}\def\switchat{-.25}\def\peakat{0}\def\recoveredat{2.7}
+  \pgfmathsetmacro{\zerocross}{\switchat+(\peakat-\switchat)*\ifwd/(\ifwd+\irev)}
   \node[ae panel,minimum width=7.3cm,minimum height=6.0cm] at (3.65,0) {};
   \node[ae panel,minimum width=7.3cm,minimum height=6.0cm] at (11.35,0) {};
   \node[font=\bfseries] at (3.65,2.55) {齐纳稳压器：反向工作区};
   \begin{scope}[shift={(1.05,-1.85)}]
     \draw (0,0) to[V,invert,l_={$V_S$}] (0,3.8)
-      to[R,l={$R$},i>^={$I_R$}] (2.8,3.8)
+      to[R,l_={$R$},i>^={$I_R$}] (2.8,3.8)
       -- (5.0,3.8) coordinate (out)
       to[R,l={$R_L$},i>^={$I_L$}] (5.0,0) -- (0,0);
     \draw (2.9,0) to[zD,l_={$D_Z$},i<^={$I_Z$}] (2.9,3.8);
@@ -26,15 +28,16 @@
     clip=false,
   ]
     \addplot[ae curve,thick] coordinates {
-      (-2,1.5) (-.25,1.5) (0,-1.7) (1.2,-1.7)
+      (-2,\ifwd) (\switchat,\ifwd) (\peakat,-\irev) (1.2,-\irev)
       (1.55,-1.55) (1.9,-1.05) (2.25,-.42) (2.7,-.08) (5,-.08)
     };
-    \draw[AEorange,thick,|-|] (axis cs:0,-2.15) -- (axis cs:2.7,-2.15)
-      node[midway,below] {$t_{rr}$};
+    \draw[dotted,AEmuted] (axis cs:\zerocross,0)--(axis cs:\zerocross,-2.15);
+    \draw[AEorange,thick,|-|] (axis cs:\zerocross,-2.15) -- (axis cs:\recoveredat,-2.15)
+      node[midway,below] {$t_{rr}=t_2-t_1$};
     \node[font=\scriptsize,text=AEmuted,anchor=south west] at (axis cs:.2,-1.55) {反向抽取存储电荷};
     \node[font=\scriptsize,text=AEmuted,anchor=south west] at (axis cs:2.75,-.08) {回到反向漏电};
   \end{axis}
   \node[font=\scriptsize,text=AEmuted] at (11.35,-2.55) {
-    反向电流对时间的积分量级对应恢复电荷 $Q_{rr}$。
+    $t_1$ 从电流首次过零算起；积分须扣除漏电基线。
   };
 \end{tikzpicture}

@@ -1,14 +1,17 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,460.0);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (120,370) -- (880,370);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (120,370) -- (120,60);
-\draw[draw=AEorange,thick] (120,85) -- (820,370);
-\path[fill=AEteal] (543,198) circle[radius=8];
-\draw[draw=AEteal,thick,dashed] (543,198) -- (543,370);
-\draw[draw=AEteal,thick,dashed] (120,198) -- (543,198);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (560,185) {Q (6.04 V, 1.98 mA)};
-\node[anchor=base west,text=black,inner sep=0pt,font={\footnotesize}] at (48,90) {5.0 mA};
-\node[anchor=base west,text=black,inner sep=0pt,font={\footnotesize}] at (790,402) {10.0 V};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (390,432) {\(I_C = (10.0 V - V_{CE}) / 2.00 k\Omega\)};
+\begin{tikzpicture}
+  \def\vcc{10}
+  \def\rc{2}
+  \def\vq{6.04}
+  \pgfmathsetmacro{\iq}{(\vcc-\vq)/\rc}
+  \begin{axis}[width=11cm,height=6.8cm,axis lines=left,
+    xlabel={$V_{CE}/\mathrm V$},ylabel={$I_C/\mathrm{mA}$},
+    xmin=0,xmax=10.7,ymin=0,ymax=5.6,xtick={0,6.04,10},ytick={0,1.98,5},
+    grid=major,grid style={AEmuted!20},clip=false]
+    \addplot[ae accent,domain=0:10] {(\vcc-x)/\rc};
+    \draw[dashed,AEmuted] (axis cs:\vq,0) -- (axis cs:\vq,\iq) -- (axis cs:0,\iq);
+    \addplot[only marks,mark=*,AEteal,mark size=2.5pt] coordinates {(\vq,\iq)};
+    \node[anchor=south west] at (axis cs:\vq,\iq) {$Q=(6.04\,\mathrm V,\ 1.98\,\mathrm{mA})$};
+    \node[anchor=north east,align=right] at (rel axis cs:.95,.95)
+      {$I_C=\dfrac{10.0\,\mathrm V-V_{CE}}{2.00\,\mathrm{k}\Omega}$};
+  \end{axis}
 \end{tikzpicture}

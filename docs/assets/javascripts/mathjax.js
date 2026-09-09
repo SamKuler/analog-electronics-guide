@@ -39,9 +39,30 @@ function prepareTableOfContentsMath(navigation) {
   });
 }
 
+function revealLinkedSection() {
+  let id;
+  try {
+    id = decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return null;
+  }
+  const target = id ? document.getElementById(id) : null;
+  for (let element = target; element; element = element.parentElement) {
+    if (element.tagName === "DETAILS") element.open = true;
+  }
+  return target;
+}
+
+window.addEventListener("hashchange", () => {
+  revealLinkedSection()?.scrollIntoView({ block: "start" });
+});
+
 document$.subscribe(() => {
+  const target = revealLinkedSection();
   document
     .querySelectorAll(".md-nav--secondary")
     .forEach(prepareTableOfContentsMath);
-  return MathJax.typesetPromise();
+  return MathJax.typesetPromise().then(() => {
+    target?.scrollIntoView({ block: "start" });
+  });
 });

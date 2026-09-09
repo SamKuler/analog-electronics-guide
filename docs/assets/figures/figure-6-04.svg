@@ -325,7 +325,7 @@
 <path fill="none" stroke-width="0.79701" stroke-linecap="butt" stroke-linejoin="miter" stroke="var(--ae-figure-orange)" stroke-opacity="1" stroke-miterlimit="10" d="M 245.198006 7.088318 L 348.806104 7.088318 " transform="matrix(0.996506, 0, 0, -0.996506, 6.850117, 82.41902)"/>
 <path fill-rule="nonzero" fill="var(--ae-figure-orange)" fill-opacity="1" stroke-width="0.79701" stroke-linecap="butt" stroke-linejoin="miter" stroke="var(--ae-figure-orange)" stroke-opacity="1" stroke-miterlimit="10" d="M 5.439103 0.0016279 L 1.28788 1.569606 L 2.663781 0.0016279 L 1.28788 -1.570271 Z M 5.439103 0.0016279 " transform="matrix(0.996506, 0, 0, -0.996506, 351.982245, 75.357091)"/>
 <g fill="var(--ae-figure-orange)" fill-opacity="1">
-<use xlink:href="#glyph-6-1" x="302.559293" y="71.472402"/>
+<use xlink:href="#glyph-6-1" x="350.86293" y="71.472402"/>
 </g>
 <path fill="none" stroke-width="0.59776" stroke-linecap="butt" stroke-linejoin="miter" stroke="var(--ae-figure-teal)" stroke-opacity="1" stroke-miterlimit="10" d="M 352.918127 7.088318 L 260.501476 7.088318 " transform="matrix(0.996506, 0, 0, -0.996506, 6.850117, 82.41902)"/>
 <path fill-rule="nonzero" fill="var(--ae-figure-teal)" fill-opacity="1" stroke-width="0.59776" stroke-linecap="butt" stroke-linejoin="miter" stroke="var(--ae-figure-teal)" stroke-opacity="1" stroke-miterlimit="10" d="M 5.385942 -0.0016279 L 0.964242 1.668269 L 2.422462 -0.0016279 L 0.964242 -1.667605 Z M 5.385942 -0.0016279 " transform="matrix(-0.996506, 0, 0, 0.996506, 268.706967, 75.357091)"/>

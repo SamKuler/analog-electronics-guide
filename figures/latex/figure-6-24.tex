@@ -1,21 +1,34 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,500.0);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,55) {环路幅值 / dB};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,185) -- (900,185);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M100 95C330 105 500 180 850 300};
-\path[fill=AEteal] (420,185) circle[radius=7];
-\path[fill=AEorange] (760,285) circle[radius=7];
-\draw[draw=AEmuted!70,thin,dashed] (420,185) -- (420,455);
-\draw[draw=AEmuted!70,thin,dashed] (760,285) -- (760,455);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (390,170) {$f_{gc}=20\,\mathrm{kHz}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (710,315) {$f_{pc}:\;-13.98\,\mathrm{dB}$};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,350) {环路相位 / °};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,455) -- (900,455);
-\draw[draw=AEorange,thick,scale=.28346,yscale=-1] svg {M100 350C350 350 520 400 850 450};
-\draw[draw=AEmuted!70,thin,dashed] (90,430) -- (900,430);
-\path[fill=AEteal] (420,375) circle[radius=7];
-\path[fill=AEorange] (760,430) circle[radius=7];
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (430,370) {$-135^\circ$，$PM=45^\circ$};
-\node[anchor=base east,text=AEmuted,inner sep=0pt,font={\tiny}] at (885,420) {$-180^\circ$，$GM=13.98\,\mathrm{dB}$};
+\begin{tikzpicture}[font=\small]
+  % The two measured crossover readings are specified in the text.
+  % Log-frequency interpolation is illustrative, not a transfer-function fit.
+  \def\gc{20000}
+  \def\pc{80000}
+  \def\phasegc{-135}
+  \pgfmathsetmacro{\magpc}{20*ln(.2)/ln(10)}
+  \begin{axis}[at={(0,4.9cm)},width=12.5cm,height=4.7cm,
+    axis lines=left,ylabel={$20\log_{10}|T|/\mathrm{dB}$},
+    xmode=log,xmin=1000,xmax=200000,ymin=-25,ymax=20,
+    xtick={\gc,\pc},xticklabels={$f_{gc}=20\,\mathrm{kHz}$,$f_{pc}=80\,\mathrm{kHz}$},
+    ytick={\magpc,0,20},yticklabels={$-13.98$,0,20},clip=false]
+    \addplot[ae curve] coordinates {(1000,18) (5000,12) (\gc,0) (\pc,\magpc) (200000,-24)};
+    \addplot[AEmuted,dashed] coordinates {(1000,0) (200000,0)};
+    \draw[dashed,AEmuted] (axis cs:\gc,-25)--(axis cs:\gc,0);
+    \draw[dashed,AEmuted] (axis cs:\pc,-25)--(axis cs:\pc,\magpc);
+    \addplot[only marks,AEteal,mark=*] coordinates {(\gc,0) (\pc,\magpc)};
+    \draw[ae orange arrow,<->] (axis cs:\pc,0)--node[right,font=\scriptsize] {$GM=13.98\,\mathrm{dB}$}(axis cs:\pc,\magpc);
+  \end{axis}
+  \begin{axis}[at={(0,0)},width=12.5cm,height=4.7cm,
+    axis lines=left,xlabel={频率 $f$（对数轴示意）},ylabel={$\angle T/{}^\circ$},
+    xmode=log,xmin=1000,xmax=200000,ymin=-210,ymax=-60,
+    xtick={\gc,\pc},xticklabels={$f_{gc}$,$f_{pc}$},
+    ytick={-180,-135,-90},clip=false]
+    \addplot[ae accent] coordinates {(1000,-70) (5000,-95) (\gc,\phasegc) (\pc,-180) (200000,-205)};
+    \addplot[AEmuted,dashed] coordinates {(1000,-180) (200000,-180)};
+    \draw[dashed,AEmuted] (axis cs:\gc,-210)--(axis cs:\gc,\phasegc);
+    \draw[dashed,AEmuted] (axis cs:\pc,-210)--(axis cs:\pc,-180);
+    \addplot[only marks,AEteal,mark=*] coordinates {(\gc,\phasegc) (\pc,-180)};
+    \draw[ae arrow,<->] (axis cs:\gc,-180)--node[left,font=\scriptsize] {$PM=45^\circ$}(axis cs:\gc,\phasegc);
+  \end{axis}
+  \node[align=center,font=\scriptsize] at (5.7,9.6)
+    {按给定交越读数作示意连线；中间形状不代表精确传递函数拟合。};
 \end{tikzpicture}

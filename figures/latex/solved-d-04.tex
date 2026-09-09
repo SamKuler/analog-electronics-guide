@@ -1,0 +1,50 @@
+\begin{tikzpicture}[font=\small]
+  \def\lo{-2.65}
+  \def\hi{2.15}
+  \def\vp{4}
+  \pgfmathsetmacro{\ta}{(\lo+\vp)/(4*\vp)}
+  \pgfmathsetmacro{\tb}{(\hi+\vp)/(4*\vp)}
+  \pgfmathsetmacro{\tc}{.5+(\vp-\hi)/(4*\vp)}
+  \pgfmathsetmacro{\td}{.5+(\vp-\lo)/(4*\vp)}
+  \pgfmathsetmacro{\taa}{\ta+1}
+  \pgfmathsetmacro{\tbb}{\tb+1}
+  \pgfmathsetmacro{\tcc}{\tc+1}
+  \pgfmathsetmacro{\tdd}{\td+1}
+  \tikzset{declare function={
+    tri(\t)=-4+16*min(\t-floor(\t),1-\t+floor(\t));
+    limited(\t)=max(\lo,min(\hi,tri(\t)));
+  }}
+  \begin{axis}[at={(0,7cm)},width=7.4cm,height=5.2cm,
+    title={静态传输特性},axis lines=middle,
+    xlabel={$v_i/\mathrm V$},ylabel={$v_o/\mathrm V$},
+    xmin=-4.5,xmax=4.5,ymin=-3.3,ymax=3.1,
+    xtick={-4,\lo,\hi,4},ytick={\lo,0,\hi},
+    ticklabel style={font=\scriptsize},clip=false]
+    \addplot[ae accent] coordinates {(-4,\lo) (\lo,\lo) (\hi,\hi) (4,\hi)};
+    \draw[dashed,AEmuted] (axis cs:\lo,0)--(axis cs:\lo,\lo)--(axis cs:0,\lo);
+    \draw[dashed,AEmuted] (axis cs:\hi,0)--(axis cs:\hi,\hi)--(axis cs:0,\hi);
+  \end{axis}
+  \node[align=left,anchor=west] at (7.4,9.3) {
+    $v_o=\min[2.15,\max(-2.65,v_i)]\,\mathrm V$\\[3mm]
+    下限：$D_-$ 导通；中间：两管截止；上限：$D_+$ 导通。\\[3mm]
+    $v_i=+4\,\mathrm V:\quad i_{D+}=1.85\,\mathrm{mA}$\\
+    $v_i=-4\,\mathrm V:\quad i_{D-}=1.35\,\mathrm{mA}$
+  };
+  \begin{axis}[at={(0,0)},width=15cm,height=6.3cm,
+    title={两周期共轴波形与绝对换区时刻},axis lines=left,
+    xlabel={$t/\mathrm{ms}$},ylabel={电压 / V},xmin=0,xmax=2,ymin=-4.6,ymax=4.6,
+    xtick={0,\ta,\tb,\tc,\td,\taa,\tbb,\tcc,\tdd,2},
+    xticklabels={0,.0844,.3844,.6156,.9156,1.0844,1.3844,1.6156,1.9156,2},
+    x tick label style={rotate=60,anchor=east,font=\scriptsize},
+    ytick={-4,\lo,0,\hi,4},ticklabel style={font=\scriptsize},
+    legend style={at={(.5,-.34)},anchor=north,legend columns=2,draw=none}]
+    \addplot[AEteal,thick,dashed,domain=0:2,samples=801] {tri(x)};
+    \addlegendentry{$v_i(t)$}
+    \addplot[ae accent,domain=0:2,samples=1601] {limited(x)};
+    \addlegendentry{$v_o(t)$}
+    \pgfplotsinvokeforeach{\ta,\tb,\tc,\td,\taa,\tbb,\tcc,\tdd}{
+      \draw[dotted,AEmuted] (axis cs:#1,-4.6)--(axis cs:#1,4.6);
+    }
+    \draw[dashed,AEmuted] (axis cs:1,-4.6)--(axis cs:1,4.6);
+  \end{axis}
+\end{tikzpicture}

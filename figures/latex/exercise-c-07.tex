@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=1cm]
+  \draw (0,0) node[ground] {} to[V,invert,l_={$2.00\,\mathrm V$}] (0,3.1)
+    to[closing switch,l={$t=0$}] (2,3.1)
+    to[R,l={$5.00\,\mathrm{k}\Omega$},i>^={$i_C$}] (4.2,3.1)
+    to[C,l_={$20.0\,\mu\mathrm F$}] (4.2,0)--(0,0);
+  \node[right] at (4.55,2.7) {$+$};
+  \node[right] at (4.55,1.55) {$v_C$};
+  \node[right] at (4.55,.4) {$-$};
+  \node[align=center] at (2.1,-.9) {$v_C(0^-)=8.00\,\mathrm V$\\电流参考流入电容上端};
+\end{tikzpicture}

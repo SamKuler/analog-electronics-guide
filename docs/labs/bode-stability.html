@@ -15,8 +15,9 @@
     <header>
       <p class="eyebrow">AE · LOOP BENCH 06</p>
       <h1>Bode 与环路稳定性</h1>
-      <p class="lede">在同一条环路上读取 0 dB 交越和相位裕度，再把裕度变化连接到峰化与阶跃振铃趋势。</p>
+      <p class="lede">在同一条两极点环路上读取 0 dB 交越和相位裕度，并直接计算对应单位负反馈闭环的阶跃。</p>
       <p class="method"><strong>先预测：</strong>把第二极点下移一 decade 前先判断交越处相位如何变化；再一次只改一个参数，用 PM 与阶跃趋势核对。</p>
+      <a class="chapter-link" href="../guide/06-反馈与频率响应/#10-p0-单交越裕度p1-nyquist-边界负反馈为何也会振荡">返回第 6 章：交越、裕度与闭环稳定性</a>
     </header>
 
     <section class="controls" aria-label="环路响应参数">
@@ -25,10 +26,17 @@
       <label for="pole2"><span>第二极点 f<sub>p2</sub> <small>Hz</small></span><input id="pole2" type="number" min="0.01" max="100000000" step="10" value="1000000"></label>
     </section>
 
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img src="../assets/figures/figure-6-02.svg" alt="输出经过反馈支路返回输入负号求和点的闭合负反馈环路">
+      <figcaption>本实验取图中 A(s)=L(s)、β(s)=1：e=r−y，y=L(s)e，所以 H(s)=y/r=L(s)/(1+L(s))。输入为单位阶跃，初始储能为零；没有额外的零点、延迟或前馈支路。</figcaption>
+    </figure>
+
     <section class="metrics" aria-live="polite" aria-label="稳定裕度读数">
       <div class="metric"><span>0 dB 交越</span><strong id="crossoverReadout">—</strong></div>
       <div class="metric"><span>相位裕度 PM</span><strong id="marginReadout">—</strong></div>
-      <div class="metric"><span>阶跃趋势</span><strong id="statusReadout">—</strong></div>
+      <div class="metric"><span>闭环阻尼 / 稳定性</span><strong id="statusReadout">—</strong></div>
     </section>
     <p class="detail" id="detailLine">两极点环路的幅值和相位在每个频率逐项叠加。</p>
 
@@ -42,19 +50,21 @@
       </figure>
       <figure>
         <svg id="stepPlot" class="lab-plot" viewBox="0 0 520 610" role="img" aria-labelledby="stepTitle stepDesc">
-          <title id="stepTitle">由相位裕度分档映射的阶跃趋势</title>
-          <desc id="stepDesc">展示相位裕度下降时，从单调建立到振铃增强的教学近似趋势，不代表任意高阶环路的精确时域响应。</desc>
+          <title id="stepTitle">两极点单位负反馈闭环的精确单位阶跃</title>
+          <desc id="stepDesc">由闭环传递函数求得的零初值响应；纵轴是单位输入下的输出，终值为低频闭环增益，横轴为自然角频率乘实际时间。</desc>
         </svg>
-        <figcaption>这是一条“裕度—阻尼—振铃”教学映射，不由任意高阶 Bode 图唯一决定。</figcaption>
+        <figcaption>计算 H(s)=L(s)/(1+L(s)) 的二阶响应，不把 PM 换算成阻尼。横轴 u=ω<sub>n</sub>t；纵轴未除以终值，单位输入的终值为 H(0)=L<sub>0</sub>/(1+L<sub>0</sub>)。</figcaption>
       </figure>
     </div>
 
     <p class="formula">L(s)=L<sub>0</sub>/[(1+s/ω<sub>p1</sub>)(1+s/ω<sub>p2</sub>)]；PM=180°+∠L(jω<sub>gc</sub>)。</p>
-    <footer>模型限制：只使用无零点、无纯延时的两极点环路。阶跃图把 PM 分档映射到等效二阶阻尼，仅用于观察趋势；真实峰化、振铃和稳定性必须由完整闭环传递函数或测量确定。</footer>
+    <p class="formula">H(s)=L<sub>0</sub>ω<sub>p1</sub>ω<sub>p2</sub>/[s²+(ω<sub>p1</sub>+ω<sub>p2</sub>)s+(1+L<sub>0</sub>)ω<sub>p1</sub>ω<sub>p2</sub>]；ω<sub>n</sub>=√[(1+L<sub>0</sub>)ω<sub>p1</sub>ω<sub>p2</sub>]，ζ=(ω<sub>p1</sub>+ω<sub>p2</sub>)/(2ω<sub>n</sub>)。</p>
+    <footer>模型限制：L<sub>0</sub>≥0、两个极点频率为正，因此闭环二阶特征多项式的两个系数始终为正，模型始终渐近稳定；低 PM 表示阻尼小，并不意味着本模型能进入持续自激。零点、纯延迟、额外极点、非线性和实际器件限幅均不在此模型内，不能把这里的 PM—波形关系外推到任意高阶环路。</footer>
   </main>
 
   <script type="module">
-    import { loopResponse, stabilityMetrics } from "../assets/javascripts/labs/bode-stability.mjs";
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { loopResponse, stabilityMetrics, closedLoopStep } from "../assets/javascripts/labs/bode-stability.mjs";
 
     const fields = {
       loopGainDb: document.getElementById("loopGainDb"),
@@ -141,15 +151,15 @@
         const phaseY = yPhase(-180 + metrics.phaseMarginDeg);
         bodePlot.append(svgElement("line", { x1: crossX, y1: magTop, x2: crossX, y2: phaseBottom, class: "guide" }));
         bodePlot.append(svgElement("line", { x1: crossX, y1: phaseY, x2: crossX, y2: yPhase(-180), class: "guide" }));
-        bodePlot.append(svgElement("text", { x: crossX + 7, y: magTop + 18, class: "label" }, "ωgc"));
+        bodePlot.append(svgElement("text", { x: crossX + 7, y: magTop + 18, class: "label" }, "fgc"));
         bodePlot.append(svgElement("text", { x: crossX + 7, y: (phaseY + yPhase(-180)) / 2, class: "label" }, `PM ${metrics.phaseMarginDeg.toFixed(1)}°`));
       }
-      bodePlot.append(svgElement("text", { x: 16, y: magTop + 12, class: "tick-label" }, "|L| / dB"));
+      bodePlot.append(svgElement("text", { x: 16, y: magTop - 14, class: "tick-label" }, "|L| / dB"));
       bodePlot.append(svgElement("text", { x: 16, y: phaseTop + 12, class: "tick-label" }, "∠L"));
       bodePlot.append(svgElement("text", { x: width - right, y: 602, "text-anchor": "end", class: "tick-label" }, "频率 / Hz（对数轴）"));
     }
 
-    function drawStep(metrics) {
+    function drawStep(model, metrics) {
       const title = stepPlot.querySelector("title").cloneNode(true);
       const desc = stepPlot.querySelector("desc").cloneNode(true);
       stepPlot.replaceChildren(title, desc);
@@ -159,46 +169,48 @@
       const top = 58;
       const bottom = 530;
       const damping = metrics.dampingRatio;
+      const duration = damping > 1
+        ? 8 * (damping + Math.sqrt(damping ** 2 - 1)) : 10;
       const points = Array.from({ length: 301 }, (_, index) => {
-        const time = index / 300 * 10;
-        let output;
-        if (!metrics.hasCrossover || damping >= 1) {
-          output = 1 - Math.exp(-time);
-        } else {
-          const wd = Math.sqrt(Math.max(1e-6, 1 - damping ** 2));
-          output = 1 - Math.exp(-damping * time)
-            * (Math.cos(wd * time) + damping / wd * Math.sin(wd * time));
-        }
-        return { time, output };
+        const normalizedTime = index / 300 * duration;
+        return closedLoopStep(model, normalizedTime / metrics.naturalFrequencyRadPerSecond);
       });
-      const yMax = Math.max(1.25, ...points.map((point) => point.output)) * 1.08;
-      const x = (time) => left + time / 10 * (width - left - right);
+      const finalGain = metrics.closedLoopDcGain;
+      const yMax = Math.max(0.01, finalGain * 1.2, ...points.map((point) => point.output)) * 1.08;
+      const x = (time) => left + time / duration * (width - left - right);
       const y = (value) => top + (yMax - value) / yMax * (bottom - top);
-      for (const level of [0, 0.5, 1, yMax]) {
+      for (const level of [0, finalGain / 2, finalGain]) {
         const py = y(level);
-        stepPlot.append(svgElement("line", { x1: left, y1: py, x2: width - right, y2: py, class: level === 1 ? "guide" : "gridline" }));
+        stepPlot.append(svgElement("line", { x1: left, y1: py, x2: width - right, y2: py, class: level === finalGain ? "guide" : "gridline" }));
+        stepPlot.append(svgElement("text", { x: left - 8, y: py + 4, "text-anchor": "end", class: "tick-label" }, level.toFixed(2)));
       }
-      const d = points.map((point, index) => `${index ? "L" : "M"} ${x(point.time)} ${y(point.output)}`).join(" ");
+      for (let index = 0; index <= 4; index += 1) {
+        const time = index / 4 * duration;
+        stepPlot.append(svgElement("text", { x: x(time), y: bottom + 22, "text-anchor": "middle", class: "tick-label" }, time.toFixed(1)));
+      }
+      const d = points.map((point, index) => `${index ? "L" : "M"} ${x(point.normalizedTime)} ${y(point.output)}`).join(" ");
       stepPlot.append(svgElement("line", { x1: left, y1: top, x2: left, y2: bottom, class: "axis" }));
       stepPlot.append(svgElement("line", { x1: left, y1: bottom, x2: width - right, y2: bottom, class: "axis" }));
       stepPlot.append(svgElement("path", { d, class: "trace-b" }));
-      stepPlot.append(svgElement("text", { x: width - right, y: y(1) - 7, "text-anchor": "end", class: "label" }, "目标 1.0"));
-      stepPlot.append(svgElement("text", { x: left, y: 30, class: "label" }, `等效阻尼 ζ≈${damping.toFixed(2)} · ${metrics.status}`));
-      stepPlot.append(svgElement("text", { x: width - right, y: 574, "text-anchor": "end", class: "tick-label" }, "归一化时间"));
+      stepPlot.append(svgElement("text", { x: width - right, y: y(finalGain) - 7, "text-anchor": "end", class: "label" }, `终值 H(0)=${finalGain.toFixed(4)}`));
+      stepPlot.append(svgElement("text", { x: left, y: 30, class: "label" }, `ζ=${damping.toFixed(3)} · ${damping < 1 ? "欠阻尼" : damping > 1 ? "过阻尼" : "临界阻尼"}`));
+      stepPlot.append(svgElement("text", { x: width - right, y: 574, "text-anchor": "end", class: "tick-label" }, "u=ωn·t"));
+      stepPlot.append(svgElement("text", { x: width - right, y: 597, "text-anchor": "end", class: "tick-label" }, `u=1 对应 ${(1 / metrics.naturalFrequencyRadPerSecond).toExponential(3)} s`));
     }
 
     function render() {
+      if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
       const model = parameters();
       const metrics = stabilityMetrics(model);
       crossoverReadout.textContent = metrics.hasCrossover ? formatFrequency(metrics.crossoverHz) : "无交越";
       marginReadout.textContent = metrics.hasCrossover ? `${metrics.phaseMarginDeg.toFixed(1)}°` : "—";
-      statusReadout.textContent = metrics.status;
+      statusReadout.textContent = `ζ=${metrics.dampingRatio.toFixed(3)} · 稳定`;
       detailLine.classList.toggle("is-warning", metrics.hasCrossover && metrics.phaseMarginDeg < 30);
       detailLine.textContent = metrics.hasCrossover
         ? `交越处相位为 ${(-180 + metrics.phaseMarginDeg).toFixed(1)}°；第二极点越靠近交越，PM 越小。`
-        : "低频环路增益低于 0 dB；本参数范围内没有单位环路增益交越。";
+        : "低频环路增益不高于 0 dB；没有正频率的单位环路增益交越。";
       drawBode(model, metrics);
-      drawStep(metrics);
+      drawStep(model, metrics);
     }
 
     Object.values(fields).forEach((field) => field.addEventListener("input", render));

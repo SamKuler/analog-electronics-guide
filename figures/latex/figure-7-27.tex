@@ -1,19 +1,15 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (45,115) rectangle (45+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (61,157) {线调整};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (61,202) {负载固定，扫输入};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (230,190) -- (260,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (270,115) rectangle (270+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (286,157) {$\Delta V_o/\Delta V_{in}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (286,202) {报告输入范围};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (455,190) -- (485,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (495,115) rectangle (495+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (511,157) {负载调整};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (511,202) {输入固定，扫负载};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (680,190) -- (710,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (736,157) {$\Delta V_o/\Delta I_L$};
-\node[align=center,text width=1.55cm,text=AEmuted,inner sep=0pt,font={\tiny}] at (812,208) {报告负载与\\温度条件};
+\begin{tikzpicture}[font=\small]
+  \matrix (m) [matrix of nodes,nodes={align=center,minimum height=14mm,inner sep=3mm},
+    column 1/.style={nodes={minimum width=2cm,font=\bfseries}},
+    column 2/.style={nodes={minimum width=4cm}},
+    column 3/.style={nodes={minimum width=4.8cm}},row sep=2mm] {
+    独立测试 & 固定量与扰动量 & 报告的有符号小信号量\\
+    线调整 & 固定 $I_L$，改变 $V_{\mathrm{in}}$ & $\Delta V_o/\Delta V_{\mathrm{in}}$，单位 V/V\\
+    负载调整 & 固定 $V_{\mathrm{in}}$，改变流出电流 $I_L$ & $\Delta V_o/\Delta I_L$，单位 V/A\\
+  };
+  \draw[AEmuted] (m-1-1.south west)--(m-1-3.south east);
+  \draw[AEmuted!40] (m-2-1.south west)--(m-2-3.south east);
+  \node[below=5mm of m,align=center,font=\scriptsize]
+    {分别给出输入/负载范围与温度；负载电流增加通常使输出下降，不能泛称两种扰动都同向。\\
+     规范若报告绝对值或百分比，应另写其定义；滤波储能与闭环稳压不是同一个功能。};
 \end{tikzpicture}

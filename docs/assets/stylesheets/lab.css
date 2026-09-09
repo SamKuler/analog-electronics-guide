@@ -90,6 +90,35 @@ h1 {
   font-size: 13px;
 }
 
+.chapter-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.circuit-context {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.circuit-context img {
+  display: block;
+  width: 100%;
+  max-width: 54rem;
+  max-height: 320px;
+  margin: 0 auto;
+  object-fit: contain;
+  background: var(--paper);
+}
+
+.circuit-context figcaption {
+  max-width: 900px;
+  margin: 10px auto 0;
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -137,6 +166,16 @@ input:focus-visible,
 select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+input[aria-invalid="true"] {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.input-error {
+  color: var(--danger);
+  font-size: 13px;
 }
 
 .metrics {

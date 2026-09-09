@@ -1,0 +1,13 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=1.05cm]
+  \node[npn] (Q) at (4,2.8) {};
+  \draw (1,5.7)--(4,5.7) node[vcc] {$V_{CC}=9.00\,\mathrm V$};
+  \draw (1,5.7) to[R,l_={$R_B=330\,\mathrm{k}\Omega$},i>_={$I_B$}] (1,2.8)--(Q.B);
+  \draw (4,5.7) to[R,l={$R_C=1.80\,\mathrm{k}\Omega$},i>_={$I_C$}] (Q.C);
+  \draw (Q.E) to[short,i>_={$I_E$}] (4,0) node[ground] {};
+  \node[above] at (Q.B) {$B$};
+  \node[right] at (Q.C) {$C$};
+  \node[right] at (Q.E) {$E$};
+  \node[align=center] at (2.5,-1)
+    {有源候选：$\beta=80,\quad V_{BE}=.70\,\mathrm V$\\
+     深饱和候选：$V_{BE,\mathrm{sat}}=.80\,\mathrm V,\quad V_{CE,\mathrm{sat}}=.20\,\mathrm V$};
+\end{tikzpicture}

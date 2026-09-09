@@ -1,7 +1,7 @@
 \begin{tikzpicture}[circuitikz/bipoles/length=0.9cm]
   \draw (0.3,3.5) to[V,l_=$12\,\mathrm{V}$] (0.3,0) node[ground] {};
   \draw (0.3,3.5) to[R,l={$R_{1}=2\,\mathrm{k}\Omega$}] (3.0,3.5) coordinate (a);
-  \draw (a) to[R,l={$R_{2}=4\,\mathrm{k}\Omega$}] (3.0,0) node[ground] {};
+  \draw (a) to[R,l_={$R_{2}=4\,\mathrm{k}\Omega$}] (3.0,0) node[ground] {};
   \draw (5.0,0) node[ground] {} to[I,l_=$1\,\mathrm{mA}$] (5.0,3.5) -- (a);
   \fill (a) circle (1.3pt);
   \node[above right=3pt] at (a) {$a,\ V_{a}$};

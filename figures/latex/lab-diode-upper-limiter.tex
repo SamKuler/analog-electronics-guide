@@ -1,0 +1,8 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=.9cm]
+  \draw (0,0) node[ground] {} to[sV,l_={$v_i(t)$}] (0,2.8)
+    to[R,l={$R$}] (3,2.8) coordinate (o);
+  \draw (o)--(4.7,2.8) node[ocirc,label=right:$v_o$] {};
+  \draw (o) to[D,l={$D$}] (3,1.4) to[V,l={$V_{\mathrm{ref}}$}] (3,0) node[ground] {};
+  \node[left] at (2.8,2.55) {A};
+  \node[left] at (2.8,1.65) {K};
+\end{tikzpicture}

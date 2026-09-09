@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BJT 直流负载线实验</title>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
   <style>
     :root {
       color-scheme: light dark;
@@ -77,6 +78,7 @@
       <p class="eyebrow">AE · BIAS BENCH 02</p>
       <h1>BJT 直流负载线</h1>
       <p class="lede">外电路先画出所有可能点；目标集电极电流再决定 Q 点。注意“目标”不保证晶体管仍在正向有源区。</p>
+      <a class="chapter-link" href="../guide/04-基本放大电路/#3-p0q-点直流负载线与-dcac-分离">返回第 4 章：Q 点与直流负载线</a>
     </header>
 
     <section class="controls" aria-label="负载线参数">
@@ -85,10 +87,17 @@
       <label for="targetCurrent"><span>目标 I<sub>C</sub> <small>mA</small></span><input id="targetCurrent" type="number" min="0" max="100" step="0.1" value="2" inputmode="decimal"></label>
     </section>
 
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img src="../assets/figures/figure-4-05.svg" alt="集电极经RC接正电源、发射极接地的NPN偏置电路">
+      <figcaption>使用图中的集电极回路：V<sub>CC</sub> → R<sub>C</sub> → C—E → 公共地；v<sub>o</sub>=V<sub>CE</sub>。控件替代图示电源与 R<sub>C</sub> 数值；基极偏置不在本实验中求解，目标 I<sub>C</sub> 只代表 βI<sub>B</sub> 的有源区请求，不由图中 R<sub>B</sub> 自动计算。</figcaption>
+    </figure>
+
     <section class="metrics" aria-live="polite" aria-label="Q 点读数">
-      <div class="metric"><span>实际 I<sub>C</sub></span><strong id="currentReadout">2.000 mA</strong></div>
-      <div class="metric"><span>实际 V<sub>CE</sub></span><strong id="voltageReadout">6.000 V</strong></div>
-      <div class="metric"><span>工作区</span><strong id="regionReadout">正向有源</strong></div>
+      <div class="metric"><span>负载线候选 I<sub>C</sub></span><strong id="currentReadout">2.000 mA</strong></div>
+      <div class="metric"><span>负载线候选 V<sub>CE</sub></span><strong id="voltageReadout">6.000 V</strong></div>
+      <div class="metric"><span>模型自检 / 区域</span><strong id="regionReadout">正向有源</strong></div>
     </section>
     <p class="detail" id="detailLine">目标 2.000 mA 可由负载线实现。</p>
 
@@ -97,45 +106,20 @@
         <title id="plotTitle">BJT 直流负载线与静态工作点</title>
         <desc id="plotDesc">横轴是集电极发射极电压，纵轴是集电极电流。图中标出负载线、截止端点、正向有源区、饱和区和静态工作点。</desc>
       </svg>
-      <figcaption>先用两个截距固定直线，再读 Q 点。沿负载线向左上移动到 V<sub>CE,sat</sub> 是饱和；向右下到 I<sub>C</sub>≈0 的端点是截止。</figcaption>
+      <figcaption>先用两个截距固定直线，再检查结偏置。假设 V<sub>BE</sub>≈0.70 V，正向有源要求 V<sub>CE</sub>&gt;V<sub>BE</sub>；从 0.70 V 向左已进入 BC 正偏的浅饱和过渡，不能一直沿用 βI<sub>B</sub> 到 0.20 V 才换区。</figcaption>
     </figure>
 
-    <p class="formula">V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub>；本实验取 V<sub>CE,sat</sub>=0.20 V，并把它作为简化的饱和钳位边界。</p>
-    <footer>模型限制：目标 I<sub>C</sub> 代表基极驱动在正向有源近似下请求的电流；忽略 β 变化、Early 效应、自热、击穿和动态电荷存储。</footer>
+    <p class="formula">V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub>；V<sub>BC</sub>=V<sub>BE</sub>−V<sub>CE</sub>。0.20 V 是驱动充分时的深饱和粗略压降，不是有源区的物理分界。</p>
+    <footer>模型限制：目标 I<sub>C</sub> 是正向有源近似下的请求；浅饱和只显示负载线候选，不声称已求得实际 Q 点。深饱和硬限幅仍是抽象示意，真实结果还须核对基流与强迫 β、两个结偏置及器件模型。忽略 Early 效应、自热、击穿和动态电荷存储。</footer>
   </main>
 
-  <script>
-    "use strict";
+  <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { calculateLoadLine } from "../assets/javascripts/labs/transistor-amplifier.mjs";
     function clampNumber(value, minimum, maximum, fallback) {
       const number = Number(value);
       return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, number)) : fallback;
     }
-
-    function calculateLoadLine(vccVolts, resistanceKOhm, targetMilliAmp, saturationVoltage = 0.2) {
-      const yInterceptMilliAmp = vccVolts / resistanceKOhm;
-      const saturationCurrentMilliAmp = Math.max(0, (vccVolts - saturationVoltage) / resistanceKOhm);
-      let actualCurrentMilliAmp;
-      let vceVolts;
-      let region;
-      if (targetMilliAmp <= 0) {
-        actualCurrentMilliAmp = 0;
-        vceVolts = vccVolts;
-        region = "截止";
-      } else if (targetMilliAmp >= saturationCurrentMilliAmp) {
-        actualCurrentMilliAmp = saturationCurrentMilliAmp;
-        vceVolts = Math.min(vccVolts, saturationVoltage);
-        region = "饱和";
-      } else {
-        actualCurrentMilliAmp = targetMilliAmp;
-        vceVolts = vccVolts - targetMilliAmp * resistanceKOhm;
-        region = "正向有源";
-      }
-      return { vccVolts, resistanceKOhm, targetMilliAmp, saturationVoltage, yInterceptMilliAmp, saturationCurrentMilliAmp, actualCurrentMilliAmp, vceVolts, region };
-    }
-
-    const defaultLine = calculateLoadLine(10, 2, 2);
-    console.assert(Math.abs(defaultLine.vccVolts - 10) < 1e-12, "负载线横轴截距应为 VCC");
-    console.assert(Math.abs(defaultLine.yInterceptMilliAmp - 5) < 1e-12, "负载线纵轴截距应为 VCC/RC");
 
     document.addEventListener("DOMContentLoaded", () => {
       const fields = {
@@ -167,12 +151,17 @@
       }
 
       function render() {
+        if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
         const model = sanitizedModel();
         currentReadout.textContent = `${model.actualCurrentMilliAmp.toFixed(3)} mA`;
         voltageReadout.textContent = `${model.vceVolts.toFixed(3)} V`;
         regionReadout.textContent = model.region;
-        if (model.region === "饱和" && model.targetMilliAmp > model.actualCurrentMilliAmp + 1e-9) {
-          detailLine.textContent = `目标 ${model.targetMilliAmp.toFixed(3)} mA 超出负载线；实际被钳在约 ${model.actualCurrentMilliAmp.toFixed(3)} mA。`;
+        if (model.region === "深饱和近似") {
+          detailLine.textContent = `请求电流达到或超出 0.20 V 粗略深饱和点；示意值钳在 ${model.actualCurrentMilliAmp.toFixed(3)} mA，不能代替基极驱动充分性检查。`;
+        } else if (model.region === "浅饱和过渡") {
+          detailLine.textContent = `有源区外推给出 VCE=${model.vceVolts.toFixed(3)} V<VBE≈0.70 V，BC 结已正偏；IC=βIB 关系不能继续用于确定实际 Q 点，图示仅为负载线候选。`;
+        } else if (model.region === "有源/饱和边界") {
+          detailLine.textContent = "VCE≈VBE，BC 结为零偏边界；继续增大请求电流便不能保持严格正向有源假设。";
         } else {
           detailLine.textContent = `目标 ${model.targetMilliAmp.toFixed(3)} mA ${model.region === "截止" ? "对应截止端点" : "可由负载线实现"}。`;
         }
@@ -194,10 +183,12 @@
         const rightX = width - margin.right;
 
         const saturationBoundaryX = x(Math.min(model.saturationVoltage, model.vccVolts));
-        const saturationWidth = Math.max(1, saturationBoundaryX - x(0));
+        const activeBoundaryX = x(Math.min(model.baseEmitterVoltage, model.vccVolts));
+        const saturationWidth = activeBoundaryX - x(0);
         plot.append(svgElement("rect", { x: margin.left, y: margin.top, width: saturationWidth, height: innerHeight, class: "sat-fill" }));
-        plot.append(svgElement("rect", { x: margin.left + saturationWidth, y: margin.top, width: Math.max(0, innerWidth - saturationWidth), height: innerHeight, class: "active-fill" }));
+        plot.append(svgElement("rect", { x: activeBoundaryX, y: margin.top, width: Math.max(0, rightX - activeBoundaryX), height: innerHeight, class: "active-fill" }));
         plot.append(svgElement("line", { x1: saturationBoundaryX, y1: margin.top, x2: saturationBoundaryX, y2: baseY, class: "boundary" }));
+        plot.append(svgElement("line", { x1: activeBoundaryX, y1: margin.top, x2: activeBoundaryX, y2: baseY, class: "boundary" }));
 
         for (let index = 0; index <= 4; index += 1) {
           const voltage = (model.vccVolts / 4) * index;
@@ -220,11 +211,11 @@
         plot.append(svgElement("line", { x1: margin.left, y1: qy, x2: qx, y2: qy, class: "projection" }));
         plot.append(svgElement("circle", { cx: qx, cy: qy, r: 7, class: "qpoint" }));
         const qAnchorEnd = qx > width * .72;
-        const qLabelY = model.region === "饱和" ? Math.min(baseY - 30, qy + 24) : model.region === "截止" ? qy - 28 : Math.max(margin.top + 15, qy - 12);
+        const qLabelY = !model.activeModelValid && model.region !== "截止" ? Math.min(baseY - 30, qy + 24) : model.region === "截止" ? qy - 28 : Math.max(margin.top + 15, qy - 12);
         plot.append(svgElement("text", { x: qx + (qAnchorEnd ? -10 : 10), y: qLabelY, "text-anchor": qAnchorEnd ? "end" : "start", class: "label" }, `Q · ${model.region}`));
 
-        plot.append(svgElement("text", { x: margin.left + 7, y: margin.top + 18, class: "label" }, "饱和区"));
-        plot.append(svgElement("text", { x: margin.left + innerWidth * .56, y: margin.top + 18, "text-anchor": "middle", class: "label" }, "正向有源区"));
+        plot.append(svgElement("text", { x: margin.left + 7, y: margin.top + 36, class: "label" }, "0.20 V：深饱和近似"));
+        plot.append(svgElement("text", { x: margin.left + innerWidth * .62, y: margin.top + 18, "text-anchor": "middle", class: "label" }, "有源：VCE>0.70 V"));
         plot.append(svgElement("text", { x: x(model.vccVolts) - 6, y: baseY - 10, "text-anchor": "end", class: "label" }, `截止端点 VCC=${model.vccVolts.toFixed(1)} V`));
         plot.append(svgElement("text", { x: margin.left + 8, y: y(model.yInterceptMilliAmp) + 17, class: "label" }, `截距 ${model.yInterceptMilliAmp.toFixed(2)} mA`));
         plot.append(svgElement("text", { x: rightX, y: height - 7, "text-anchor": "end", class: "tick-label" }, "VCE / V"));

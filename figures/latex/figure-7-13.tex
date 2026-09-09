@@ -1,13 +1,23 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,480.0);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M100 150C190 60 280 60 370 150C460 240 550 240 640 150C730 60 820 60 880 135};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (80,150) -- (900,150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,285) {A 类};
-\path[fill=AEteal,fill opacity=.7,rounded corners=2mm] (150,255) rectangle (150+700,255+35);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,345) {B 上管};
-\path[fill=AEorange,fill opacity=.75,rounded corners=2mm] (150,315) rectangle (150+350,315+35);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,405) {B 下管};
-\path[fill=AEorange,fill opacity=.75,rounded corners=2mm] (500,375) rectangle (500+350,375+35);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (150,445) {AB 类：上下管在 $0^\circ$ 与 $180^\circ$ 附近重叠，每只 $>180^\circ$ 且通常 $<360^\circ$};
+\begin{tikzpicture}[font=\small,x=.025cm,y=1cm]
+  \pgfmathsetmacro{\alpha}{asin(.2)}
+  \draw[ae axis] (0,4.7)--(373,4.7) node[right] {$\theta$};
+  \draw[ae curve,domain=0:360,samples=241] plot (\x,{4.7+.55*sin(\x)});
+  \node[anchor=east,font=\scriptsize] at (-12,4.7) {输入参考};
+  \foreach \angle in {0,180,360} {
+    \draw[dotted,AEmuted] (\angle,.15)--(\angle,5.4);
+    \node[above,font=\scriptsize] at (\angle,5.4) {$\angle^\circ$};
+  }
+  \foreach \label/\y in {A 类/3.6,B 上管/2.85,B 下管/2.10,AB 上管/1.35,AB 下管/.60}
+    \node[anchor=east] at (-12,\y) {\label};
+  \draw[AEteal,line width=5pt] (0,3.6)--(360,3.6);
+  \draw[AEorange,line width=5pt] (0,2.85)--(180,2.85);
+  \draw[AEorange,line width=5pt] (180,2.10)--(360,2.10);
+  \draw[AEteal,line width=5pt] (0,1.35)--({180+\alpha},1.35);
+  \draw[AEteal,line width=5pt] ({360-\alpha},1.35)--(360,1.35);
+  \draw[AEteal,line width=5pt] (0,.60)--(\alpha,.60);
+  \draw[AEteal,line width=5pt] ({180-\alpha},.60)--(360,.60);
+  \node[align=center,font=\scriptsize] at (180,-.25)
+    {同一 $0^\circ$--$360^\circ$ 周期；色条表示单只器件的导通区间。\\
+     AB 示意以 $\sin\theta>-.2$ / $\sin\theta<.2$ 判定上下管导通，\\
+     每只约 $203.1^\circ$，在 $0^\circ$ 与 $180^\circ$ 附近重叠。};
 \end{tikzpicture}

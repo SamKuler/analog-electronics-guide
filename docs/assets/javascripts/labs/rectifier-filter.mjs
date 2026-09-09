@@ -51,11 +51,11 @@ export function rectifierModel(parameters) {
   const capacitanceFarad = model.capacitanceMicroF * 1e-6;
   const rippleEstimateVoltage = loadAmp
     / (rippleFrequencyHz * capacitanceFarad);
-  const valleyVoltage = Math.max(
+  const valleyEstimateVoltage = Math.max(
     0,
     peakRectifiedVoltage - rippleEstimateVoltage,
   );
-  const regulatorMarginVoltage = valleyVoltage
+  const regulatorMarginEstimateVoltage = valleyEstimateVoltage
     - model.regulatorVoltage
     - model.dropoutVoltage;
 
@@ -66,9 +66,9 @@ export function rectifierModel(parameters) {
     peakRectifiedVoltage,
     capacitanceFarad,
     rippleEstimateVoltage,
-    valleyVoltage,
-    regulatorMarginVoltage,
-    regulated: regulatorMarginVoltage >= 0,
+    valleyEstimateVoltage,
+    regulatorMarginEstimateVoltage,
+    estimateRegulated: regulatorMarginEstimateVoltage >= 0,
   };
 }
 
@@ -135,4 +135,26 @@ export function rectifierSamples(parameters, sampleCount = 401) {
   return Array.from({ length: count }, (_, index) => (
     advance(index * timeStep)
   ));
+}
+
+
+export function rectifierWaveform(parameters, sampleCount = 601) {
+  const model = rectifierModel(parameters);
+  const points = rectifierSamples(model, sampleCount);
+  const voltages = points.map((point) => point.capacitorVoltage);
+  const peakVoltage = Math.max(...voltages);
+  const valleyVoltage = Math.min(...voltages);
+  const regulatorMarginVoltage = valleyVoltage
+    - model.regulatorVoltage - model.dropoutVoltage;
+  return {
+    model,
+    points,
+    metrics: {
+      peakVoltage,
+      valleyVoltage,
+      rippleVoltage: peakVoltage - valleyVoltage,
+      regulatorMarginVoltage,
+      regulated: regulatorMarginVoltage >= 0,
+    },
+  };
 }

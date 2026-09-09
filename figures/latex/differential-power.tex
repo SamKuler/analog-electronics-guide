@@ -5,11 +5,11 @@
     \draw (Q1.B) -- ++(-1.2,0) node[left] {$v_{1}$};
     \draw (Q2.B) -- ++(1.2,0) node[right] {$v_{2}$};
     \draw (Q1.E) -- (2.2,1.0) -- (3.7,1.0) coordinate (tail) -- (5.2,1.0) -- (Q2.E);
-    \draw (tail) to[I,l=$I_{T}$] (3.7,-0.7) node[vee] {$-V_{EE}$};
+    \draw (tail) to[I,l={$I_{T}$}] (3.7,-0.7) node[vee] {$-V_{EE}$};
     \draw (Q1.C) to[R] (2.2,5.0);
     \draw (Q2.C) to[R] (5.2,5.0);
     \draw (2.2,5.0) -- (5.2,5.0) node[vcc] {$+V_{CC}$};
-    \node at (3.7,6.8) {(a) differential input};
+    \node at (3.7,6.8) {(a) 差分输入级};
   \end{scope}
   \begin{scope}[xshift=8.8cm]
     \node[npn] (QN) at (3.0,4.0) {};
@@ -17,12 +17,20 @@
     \draw (QN.C) -- ++(0,1.1) node[vcc] {$+V_{CC}$};
     \draw (QP.C) -- ++(0,-1.1) node[vee] {$-V_{EE}$};
     \draw (0.6,4.0) to[D] (0.6,2.9) to[D] (0.6,1.8);
+    \draw (0.6,5.9) node[vcc] {$+V_{CC}$}
+      to[R,l_={$R_{B+}$},i>^={$I_{B+}$}] (0.6,4.0);
+    \draw (0.6,1.8) to[R,l_={$R_{B-}$},i>^={$I_{B-}$}]
+      (0.6,-.1) node[vee] {$-V_{EE}$};
     \draw (0.6,4.0) -- (QN.B);
     \draw (0.6,1.8) -- (QP.B);
-    \draw (-0.8,2.9) node[left] {$v_{i}$} -- (0.6,2.9);
-    \draw (QN.E) -- (5.0,2.9) coordinate (out);
-    \draw (QP.E) -- (out);
-    \draw (out) node[right] {$v_{o}$} to[R,l=$R_{L}$] ++(0,-2.0) node[ground] {};
-    \node at (2.5,6.8) {(b) class-AB output};
+    \draw (-1.2,2.9) to[V,l_={$v_i$}] (-1.2,.7) node[ground] {};
+    \draw (-1.2,2.9) -- (0.6,2.9);
+    \draw (QN.E) to[R,l={$R_E$}] (4.2,3.4) -- (5.0,2.9) coordinate (out);
+    \draw (QP.E) to[R,l_={$R_E$}] (4.2,2.4) -- (out);
+    \draw (out) node[right] {$v_{o}$} to[R,l={$R_{L}$}] ++(0,-2.0) node[ground] {};
+    \node at (2.5,6.8) {(b) 带偏置供流的 AB 输出级};
+    \node[font=\scriptsize,align=center] at (2.0,-1.7)
+      {偏置电阻建立两只二极管的正向电流；\\
+       驱动源、二极管热耦合与 $R_E$ 共同约束静态工作点。};
   \end{scope}
 \end{tikzpicture}

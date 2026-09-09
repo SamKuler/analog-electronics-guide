@@ -1,20 +1,28 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,440.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (20,45) rectangle (20+290,45+340);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (335,45) rectangle (335+290,45+340);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (650,45) rectangle (650+290,45+340);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (45,85) {输入阶跃};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (360,85) {低通：电容充电};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (675,85) {高通：电阻瞬态};
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M50 285L120 285L120 125L285 125};
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M360 285C390 285 410 165 600 130};
-\draw[draw=AEorange,thick,dashed] (360,125) -- (600,125);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M675 125C720 130 760 275 915 285};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (50,285) -- (290,285);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (360,285) -- (605,285);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (675,285) -- (920,285);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (360,330) {$t=\tau$：达到 $63.2\%$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (675,330) {$t=\tau$：剩余 $36.8\%$};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (355,370) {\(s_p=-1/\tau,\quad \omega_c=1/\tau\)};
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[at={(0,0)},width=5cm,height=4.5cm,
+    title={输入单位阶跃},axis lines=left,
+    xlabel={$t/\tau$},ylabel={$v_i/V$},xmin=-.4,xmax=4,ymin=-.1,ymax=1.15,
+    xtick={0,1,4},ytick={0,1}]
+    \addplot[ae curve] coordinates {(-.4,0) (0,0) (0,1) (4,1)};
+  \end{axis}
+  \begin{axis}[at={(5.3cm,0)},width=5cm,height=4.5cm,
+    title={低通：电容电压},axis lines=left,
+    xlabel={$t/\tau$},ylabel={$v_C/V$},xmin=0,xmax=4,ymin=-.1,ymax=1.15,
+    xtick={0,1,4},ytick={0,.63212056,1},yticklabels={0,.632,1}]
+    \addplot[ae curve,domain=0:4,samples=161] {1-exp(-x)};
+    \addplot[ae accent,dashed,domain=0:4] {1};
+    \draw[dashed,AEmuted] (axis cs:1,0)--(axis cs:1,{1-exp(-1)})--(axis cs:0,{1-exp(-1)});
+    \addplot[only marks,AEorange] coordinates {(1,{1-exp(-1)})};
+  \end{axis}
+  \begin{axis}[at={(10.6cm,0)},width=5cm,height=4.5cm,
+    title={高通：电阻电压},axis lines=left,
+    xlabel={$t/\tau$},ylabel={$v_R/V$},xmin=0,xmax=4,ymin=-.1,ymax=1.15,
+    xtick={0,1,4},ytick={0,.36787944,1},yticklabels={0,.368,1}]
+    \addplot[ae curve,domain=0:4,samples=161] {exp(-x)};
+    \draw[dashed,AEmuted] (axis cs:1,0)--(axis cs:1,{exp(-1)})--(axis cs:0,{exp(-1)});
+    \addplot[only marks,AEorange] coordinates {(1,{exp(-1)})};
+  \end{axis}
+  \node[align=center] at (7.6,-1.9)
+    {零初值、理想电压阶跃：$v_C=V(1-e^{-t/\tau})$，$v_R=Ve^{-t/\tau}$，$\tau=RC$\\
+     起点斜率幅值最大，此后指数变缓；$s_p=-1/\tau$，$\omega_c=1/\tau$。};
 \end{tikzpicture}

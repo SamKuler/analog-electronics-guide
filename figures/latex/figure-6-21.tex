@@ -1,16 +1,32 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,470.0);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,410) -- (900,410);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,410) -- (90,55);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M110 90L330 90L850 390};
-\draw[draw=AEorange,thick,scale=.28346,yscale=-1] svg {M110 235L625 235L850 390};
-\draw[draw=AEmuted!70,thin,dashed] (330,90) -- (330,410);
-\draw[draw=AEmuted!70,thin,dashed] (625,235) -- (625,410);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (125,78) {开环 $A_0$};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (125,222) {闭环 $A_{f0}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (305,440) {$f_p$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (600,440) {$f_{Hf}$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (350,370) -- (605,370);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (405,355) {$\times(1+T_0)$};
+\begin{tikzpicture}[font=\small]
+  % Exercise F-07: one pole and frequency-independent negative feedback.
+  % Frequency is in kHz; derive the large-gain constants with PGF's FPU.
+  \def\aopen{80000}\def\fp{.012}\def\fbcoef{.02}
+  \begingroup
+    \pgfkeys{/pgf/fpu=true,/pgf/fpu/output format=fixed}
+    \pgfmathparse{1+\aopen*\fbcoef}\global\let\desense\pgfmathresult
+    \pgfmathparse{\aopen/\desense}\global\let\acl\pgfmathresult
+    \pgfmathparse{\fp*\desense}\global\let\fcl\pgfmathresult
+  \endgroup
+  \begin{semilogxaxis}[width=13cm,height=6.5cm,axis lines=left,
+    xlabel={$f/\mathrm{kHz}$},ylabel={幅值 / dB},
+    xmin=.0001,xmax=10000,ymin=-23,ymax=105,
+    xtick={\fp,\fcl,960},xticklabels={$f_p=0.012$,$f_{Hf}=19.212$,960},
+    ytick={0,20,40,60,80,100},ticklabel style={font=\scriptsize},
+    legend style={at={(.98,.98)},anchor=north east,font=\scriptsize,draw=none}]
+    \addplot[ae curve,domain=.0001:10000,samples=401]
+      {20*ln(\aopen)/ln(10)-10*ln(1+(x/\fp)^2)/ln(10)};
+    \addlegendentry{开环精确幅频}
+    \addplot[ae accent,domain=.0001:10000,samples=401]
+      {20*ln(\acl)/ln(10)-10*ln(1+(x/\fcl)^2)/ln(10)};
+    \addlegendentry{闭环精确幅频}
+    \addplot[AEmuted,dashed,domain=30:10000,samples=101] {20*ln(\aopen*\fp/x)/ln(10)};
+    \addlegendentry{共同高频渐近线}
+    \addplot[only marks,AEteal] coordinates {(\fp,{20*ln(\aopen)/ln(10)-10*ln(2)/ln(10)})};
+    \addplot[only marks,AEorange] coordinates {(\fcl,{20*ln(\acl)/ln(10)-10*ln(2)/ln(10)})};
+  \end{semilogxaxis}
+  \node[below=5mm of current bounding box.south,align=center,font=\scriptsize]
+    {F-07：$A_0=8.00\times10^4$，$f_p=12.0\,\mathrm{Hz}$，$\beta=0.0200$。\\
+     $A_{f0}=A_0/(1+A_0\beta)$，$f_{Hf}=f_p(1+A_0\beta)$；\\
+     $A_{f0}f_{Hf}=A_0f_p=960\,\mathrm{kHz}$，两条高频渐近线重合。};
 \end{tikzpicture}

@@ -1,0 +1,48 @@
+\begin{tikzpicture}[font=\small]
+  \def\fz{100}
+  \def\fa{1000}
+  \def\fb{10000}
+  \tikzset{declare function={
+    db(\f)=20+10*ln(1+(\f/\fz)^2)/ln(10)-10*ln(1+(\f/\fa)^2)/ln(10)-10*ln(1+(\f/\fb)^2)/ln(10);
+    dbasym(\f)=20+20*ln(max(1,\f/\fz))/ln(10)-20*ln(max(1,\f/\fa))/ln(10)-20*ln(max(1,\f/\fb))/ln(10);
+    ph(\f)=atan(\f/\fz)-atan(\f/\fa)-atan(\f/\fb);
+    ramp(\f,\c)=max(0,min(90,45*(ln(\f/\c)/ln(10)+1)));
+    phasym(\f)=ramp(\f,\fz)-ramp(\f,\fa)-ramp(\f,\fb);
+  }}
+  \begin{semilogxaxis}[at={(0,5.6cm)},width=14cm,height=5.4cm,
+    axis lines=left,xmin=1,xmax=1000000,ymin=-3,ymax=44,
+    ylabel={$20\log_{10}|H|/\mathrm{dB}$},xtick={1,10,100,1000,10000,100000,1000000},
+    ytick={0,20,40},grid=major,grid style={AEmuted!20},
+    legend style={at={(.98,.97)},anchor=north east,font=\scriptsize,draw=none}]
+    \addplot[ae curve,domain=1:1000000,samples=401] {db(x)};
+    \addlegendentry{精确幅频}
+    \addplot[ae accent,dashed,domain=1:1000000,samples=401] {dbasym(x)};
+    \addlegendentry{逐因子渐近线}
+    \pgfplotsinvokeforeach{100,1000,10000}{
+      \addplot[only marks,AEteal] coordinates {(#1,{db(#1)})};
+    }
+    \node[font=\scriptsize] at (axis cs:8,25) {$0$};
+    \node[font=\scriptsize] at (axis cs:300,36) {$+20$};
+    \node[font=\scriptsize] at (axis cs:3000,42) {$0$};
+    \node[font=\scriptsize] at (axis cs:80000,25) {$-20\,\mathrm{dB/dec}$};
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[at={(0,0)},width=14cm,height=5.4cm,
+    axis lines=left,xmin=1,xmax=1000000,ymin=-100,ymax=60,
+    xlabel={$f/\mathrm{Hz}$},ylabel={$\angle H/{}^\circ$},
+    xtick={1,10,100,1000,10000,100000,1000000},ytick={-90,-45,0,45},
+    grid=major,grid style={AEmuted!20},
+    legend style={at={(.98,.97)},anchor=north east,font=\scriptsize,draw=none}]
+    \addplot[ae curve,domain=1:1000000,samples=401] {ph(x)};
+    \addlegendentry{精确相频}
+    \addplot[ae accent,dashed,domain=1:1000000,samples=401] {phasym(x)};
+    \addlegendentry{$0.1f_c$ 到 $10f_c$ 线性过渡近似}
+    \pgfplotsinvokeforeach{100,1000,10000}{
+      \addplot[only marks,AEteal] coordinates {(#1,{ph(#1)})};
+    }
+  \end{semilogxaxis}
+  \node at (6.5,11.4)
+    {$H(s)=\dfrac{10(1+s/(2\pi100))}{(1+s/(2\pi1000))(1+s/(2\pi10000))}$};
+  \node[align=center,font=\scriptsize] at (6.5,-1.7)
+    {拐点依次为 $100\,\mathrm{Hz}$ 零点、$1\,\mathrm{kHz}$ 极点、$10\,\mathrm{kHz}$ 极点。\\
+     幅频斜率为 $0\to+20\to0\to-20\,\mathrm{dB/dec}$；精确曲线在拐点处连续圆滑。};
+\end{tikzpicture}

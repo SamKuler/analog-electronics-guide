@@ -1,41 +1,62 @@
-\begin{tikzpicture}[font=\small]
-  \node[ae panel,minimum width=5.0cm,minimum height=6.2cm] (p1) at (2.5,0) {};
-  \node[ae panel,minimum width=5.0cm,minimum height=6.2cm] (p2) at (8.0,0) {};
-  \node[ae panel,minimum width=5.0cm,minimum height=6.2cm] (p3) at (13.5,0) {};
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=.85cm]
+  \foreach \x in {2.5,8.1,13.7}
+    \node[ae panel,minimum width=5.25cm,minimum height=6.25cm] at (\x,0) {};
   \node[font=\bfseries] at (2.5,2.65) {1．在 $Q$ 点取切线};
-  \node[font=\bfseries] at (8.0,2.65) {2．BJT 混合-$\pi$ 模型};
-  \node[font=\bfseries] at (13.5,2.65) {3．MOSFET 小信号模型};
-
-  \begin{axis}[at={(.45cm,1.8cm)},anchor=north west,width=4.2cm,height=3.6cm,
-    axis lines=left,xlabel={$v$},ylabel={$i$},xtick=\empty,ytick=\empty,clip=false]
-    \addplot[ae curve,domain=0:3,samples=120] {.3+.22*x^2};
-    \addplot[ae accent,domain=.6:2.9] {-1.02+1.25*x};
-    \addplot[only marks,mark=*,mark size=2pt] coordinates {(1.9,1.094)};
-    \node[anchor=south west] at (axis cs:1.9,1.094) {$Q$};
+  \node[font=\bfseries] at (8.1,2.65) {2．BJT 三端混合-$\pi$ 模型};
+  \node[font=\bfseries] at (13.7,2.65) {3．MOSFET 三端模型};
+  % Curve, tangent slope and Q are computed from one function.
+  \def\qv{1.9}
+  \pgfmathsetmacro{\qi}{.3+.22*\qv^2}
+  \pgfmathsetmacro{\qg}{.44*\qv}
+  \begin{axis}[at={(.35cm,1.95cm)},anchor=north west,width=4.6cm,height=3.7cm,
+    axis lines=left,xlabel={$v$},ylabel={$i$},xmin=0,xmax=3,ymin=0,ymax=2.5,
+    xtick=\empty,ytick=\empty,clip=false]
+    \addplot[ae curve,domain=0:3,samples=121] {.3+.22*x^2};
+    \addplot[ae accent,domain=.65:2.9] {\qi+\qg*(x-\qv)};
+    \addplot[only marks,mark=*,mark size=2pt] coordinates {(\qv,\qi)};
+    \node[anchor=south east] at (axis cs:\qv,\qi) {$Q$};
   \end{axis}
-  \node[text width=4.3cm,align=center,font=\scriptsize] at (2.5,-2.15) {
-    $\Delta i\approx g\,\Delta v$\\
-    扰动过大时，切线不再代表原曲线
+  \node[text width=4.7cm,align=center,font=\scriptsize] at (2.5,-2.05) {
+    $i=.3+.22v^2,\quad g=\left.di/dv\right|_Q$\\
+    $Q=(1.9,1.0942),\quad g=.836$\\
+    $\Delta i\approx g\,\Delta v$：只在 $Q$ 附近有效
   };
-
-  \begin{scope}[shift={(6.05,-1.75)}]
-    \draw (0,3.4) node[left] {$b$} to[R,l={$r_\pi$},v^<={$v_\pi$}] (0,0) node[ground] {};
-    \draw (3.4,3.4) node[right] {$c$} to[cI,l_={$g_m v_\pi$}] (3.4,0) node[ground] {};
-    \draw (2.0,3.4) to[R,l={$r_o$}] (2.0,0);
-    \draw (0,3.4) -- (-.45,3.4);
-    \draw (2.0,3.4) -- (3.85,3.4);
-    \node[align=center,font=\scriptsize] at (1.7,-.65) {
-      $g_m=I_{CQ}/V_T$,\quad $r_\pi=\beta/g_m$
+  \begin{scope}[shift={(6.05,-1.15)}]
+    \draw (0,2.95) node[above] {$b$} to[R,l={$r_\pi$}] (0,0)
+      -- (3.9,0) node[right] {$e$};
+    \draw (1.65,2.95) to[R,l_={$r_o$}] (1.65,0);
+    \draw (3.2,2.95) to[cI,l={$g_m v_\pi$}] (3.2,0);
+    \draw (1.65,2.95) -- (3.9,2.95) node[right] {$c$};
+    \foreach \x in {1.65,3.2} {
+      \fill (\x,0) circle (1.2pt);
+      \fill (\x,2.95) circle (1.2pt);
+    }
+    \node[left] at (-.45,2.55) {$+$};
+    \node[left] at (-.45,1.45) {$v_\pi$};
+    \node[left] at (-.45,.35) {$-$};
+    \node[align=center,font=\scriptsize] at (2,-1.0) {
+      $v_\pi=v_b-v_e$，$i_c=g_m v_\pi+v_{ce}/r_o$\\
+      $g_m=I_{CQ}/V_T,\quad r_\pi=\beta/g_m$
     };
   \end{scope}
-
-  \begin{scope}[shift={(11.55,-1.75)}]
-    \draw (0,3.4) node[left] {$g$} -- (.65,3.4);
-    \draw (3.4,3.4) node[right] {$d$} to[cI,l_={$g_m v_{gs}$}] (3.4,0) node[ground] {};
-    \draw (2.0,3.4) to[R,l={$r_o$}] (2.0,0);
-    \draw (2.0,3.4) -- (3.85,3.4);
-    \node[align=center,font=\scriptsize] at (1.7,-.65) {
-      $i_g\approx0$,\quad $i_d=g_m v_{gs}+v_{ds}/r_o$
+  \begin{scope}[shift={(11.65,-1.15)}]
+    \draw (0,2.95) node[above] {$g$} -- (.45,2.95);
+    \draw (1.65,2.95) to[R,l_={$r_o$}] (1.65,0);
+    \draw (3.2,2.95) to[cI,l={$g_m v_{gs}$}] (3.2,0);
+    \draw (1.65,2.95) -- (3.9,2.95) node[right] {$d$};
+    \draw (0,0) -- (3.9,0) node[right] {$s$};
+    \foreach \x in {1.65,3.2} {
+      \fill (\x,0) circle (1.2pt);
+      \fill (\x,2.95) circle (1.2pt);
+    }
+    \node[left] at (0,2.5) {$+$};
+    \node[left] at (0,1.45) {$v_{gs}$};
+    \node[left] at (0,.35) {$-$};
+    \node[align=center,font=\scriptsize] at (2,-1.0) {
+      $v_{gs}=v_g-v_s,\quad i_g\approx0$\\
+      $i_d=g_m v_{gs}+v_{ds}/r_o$
     };
   \end{scope}
+  \node[font=\scriptsize,align=center] at (10.9,-3.55)
+    {$e/s$ 是第三端口；仅在相应电路中才能将其接交流地。};
 \end{tikzpicture}

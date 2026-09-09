@@ -3,13 +3,13 @@
   \node[font=\bfseries] at (3.0,2.65) {NPN 端子与传统电流方向};
   \node[npn,scale=1.45] (Q) at (3.0,-.2) {};
   \draw (Q.B) -- ++(-1.35,0) node[left] {$B$};
-  \draw (Q.C) -- ++(0,1.25) node[above] {$C$};
-  \draw (Q.E) -- ++(0,-1.25) node[below] {$E$};
+  \draw (Q.C) -- ++(0,.85) node[above right] {$C$};
+  \draw (Q.E) -- ++(0,-.85) node[right] {$E$};
   \draw[ae arrow] ($(Q.B)+(-1.15,.35)$) -- ($(Q.B)+(-.25,.35)$)
     node[midway,above] {$I_B$};
-  \draw[ae arrow] ($(Q.C)+(0,1.05)$) -- ($(Q.C)+(0,.25)$)
+  \draw[ae arrow] ($(Q.C)+(0,.75)$) -- ($(Q.C)+(0,.15)$)
     node[midway,right] {$I_C$};
-  \draw[ae arrow] ($(Q.E)+(0,-.15)$) -- ($(Q.E)+(0,-1.0)$)
+  \draw[ae arrow] ($(Q.E)+(0,-.15)$) -- ($(Q.E)+(0,-.70)$)
     node[midway,right] {$I_E$};
   \node[text width=5.1cm,align=center,font=\scriptsize,text=AEmuted] at (3.0,-2.75) {
     传统电流：$I_B$、$I_C$ 流入器件，$I_E$ 流出；\\

@@ -1,19 +1,12 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (45,115) rectangle (45+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (63,157) {差分输入};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (63,202) {$v_d=v_+-v_-$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (230,190) -- (260,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (270,115) rectangle (270+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (288,157) {开环增益};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (288,202) {控制输出级};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (455,190) -- (485,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (495,115) rectangle (495+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (513,157) {±12 V 电源};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (513,202) {提供负载能量};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (680,190) -- (710,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (738,157) {$R_L=2\,\mathrm{k}\Omega$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (738,202) {8 V 时为 4 mA};
+\begin{tikzpicture}[font=\small]
+  \node[ae block,minimum width=2.7cm] (a) at (2,0) {电压控制\\$A(v_+-v_-)$};
+  \node[ae block,minimum width=2.7cm] (out) at (6.2,0) {输出级\\受控传递能量};
+  \node[ae block,minimum width=2.7cm] (load) at (10.5,0) {负载 $R_L=2\,\mathrm{k}\Omega$\\$v_o=8\,\mathrm V$ 时 $i_L=4\,\mathrm{mA}$};
+  \node[ae block,minimum width=2.7cm] (s) at (6.2,2) {$+12/-12\,\mathrm V$ 电源\\提供负载所需能量};
+  \draw[ae arrow] (-.5,0) node[left] {$v_d$}--(a);
+  \draw[ae arrow] (a)--node[above,font=\scriptsize] {控制}(out);
+  \draw[ae orange arrow,very thick] (s)--(out);
+  \draw[ae orange arrow,very thick] (out)--node[above,font=\scriptsize] {功率路径}(load);
+  \node[font=\scriptsize,align=center] at (5.5,-1.5)
+    {输入端给控制信息；电源不在信号串联通路中。输出能量由电源经输出级送往负载。};
 \end{tikzpicture}

@@ -71,6 +71,12 @@ def _run(command: list[str], *, cwd: Path) -> None:
     )
     if result.returncode:
         raise RuntimeError(f"command failed: {' '.join(command)}\n{result.stdout}")
+    # A legacy math-font slot can be reported as a literal newline (e.g. Omega
+    # as U+000A). Keep the continuation containing its code point and font.
+    missing_glyphs = re.findall(r"Missing character:.*?(?:!|\Z)", result.stdout, re.DOTALL)
+    if missing_glyphs:
+        diagnostics = [" ".join(message.split()) for message in missing_glyphs]
+        raise RuntimeError("LaTeX omitted required glyphs:\n" + "\n".join(diagnostics))
 
 
 def _theme_svg(svg: str, *, source: str, title: str, description: str) -> str:
@@ -209,7 +215,10 @@ def main() -> None:
 
     stale: list[str] = []
     for entry in selected:
-        generated = render(entry, audit_dir=args.audit_dir)
+        try:
+            generated = render(entry, audit_dir=args.audit_dir)
+        except RuntimeError as error:
+            raise RuntimeError(f"Failed to render {entry['source']}:\n{error}") from error
         output = ROOT / entry["output"]
         if args.check:
             if not output.exists() or output.read_text(encoding="utf-8") != generated:

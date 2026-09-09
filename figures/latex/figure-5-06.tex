@@ -16,6 +16,6 @@
 \path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
 \node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (738,157) {\(v_o\) 继续上升};
 \node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (738,202) {强化原变化};
-\draw[draw=AEorange,thick,-{Stealth[length=2.2mm]}] svg {M865 285C840 345 135 345 65 285};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (350,365) {返回变化沿闭环抵消或强化原扰动};
+\draw[draw=AEorange,thick,-{Stealth[length=2.2mm]}] (865,265) .. controls (840,345) and (135,345) .. (65,265);
+\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (350,365) {返回变化强化原扰动：正反馈};
 \end{tikzpicture}

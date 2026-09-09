@@ -1,20 +1,15 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (45,115) rectangle (45+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (61,157) {$v_{id}>0$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (61,202) {$v_1$ 高于 $v_2$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (230,190) -- (260,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (270,115) rectangle (270+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (286,157) {$i_{c1}\uparrow,\ v_{o1}\downarrow$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (286,202) {左 \(R_C\) 压降增加};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (455,190) -- (485,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (495,115) rectangle (495+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (511,157) {$i_{c2}\downarrow,\ v_{o2}\uparrow$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (511,202) {右 \(R_C\) 压降减少};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (680,190) -- (710,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (736,157) {差分输出为负};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (736,190) {$v_{od}=v_{o1}-v_{o2}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (736,214) {$|A_d|\approx g_mR_C$};
+\begin{tikzpicture}[font=\small]
+  \node[ae block,minimum width=2cm] (in) at (0,0) {$v_{id}>0$\\$v_1>v_2$};
+  \node[ae block,minimum width=4.5cm] (l) at (4.5,1.3)
+    {左支路：$\Delta i_{c1}=+g_m v_{id}/2$\\$\Delta v_{o1}=-g_m R_Cv_{id}/2$};
+  \node[ae block,minimum width=4.5cm] (r) at (4.5,-1.3)
+    {右支路：$\Delta i_{c2}=-g_m v_{id}/2$\\$\Delta v_{o2}=+g_m R_Cv_{id}/2$};
+  \node[ae block,minimum width=4cm] (out) at (10.2,0)
+    {差分读出\\$v_{od}=v_{o1}-v_{o2}$\\$A_d=-g_mR_C$};
+  \draw[ae arrow] (in.east)--(1.7,0)|-(l);
+  \draw[ae arrow] (in.east)--(1.7,0)|-(r);
+  \draw[ae arrow] (l.east)--(7.4,1.3)--(out.west);
+  \draw[ae arrow] (r.east)--(7.4,-1.3)--(out.west);
+  \node[font=\scriptsize,align=center] at (5.3,-2.6)
+    {匹配纯差模、相同 $R_C$、忽略晶体管 $r_o$：两侧同时反向摆动，差分幅值是单端的两倍。};
 \end{tikzpicture}

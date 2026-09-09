@@ -363,6 +363,29 @@ class ValidateGuideTests(unittest.TestCase):
             errors,
         )
 
+    def test_html_links_resolve_mkdocs_directory_pages_and_validate_fragments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            labs = root / "docs" / "labs"
+            guide = root / "docs" / "guide"
+            labs.mkdir(parents=True)
+            guide.mkdir()
+            (guide / "电路.md").write_text("# 电路\n\n## 工作点\n", encoding="utf-8")
+            (labs / "demo.html").write_text(
+                '<a href="../guide/%E7%94%B5%E8%B7%AF/#工作点">chapter</a>\n'
+                '<a href="../guide/电路/index.html#工作点">explicit index</a>\n',
+                encoding="utf-8",
+            )
+            self.assertEqual([], validator.find_broken_html_resources(root))
+            (labs / "demo.html").write_text(
+                '<a href="../guide/电路/#不存在">bad anchor</a>\n'
+                '<a href="../guide/缺章/">missing page</a>\n', encoding="utf-8",
+            )
+            errors = validator.find_broken_html_resources(root)
+            self.assertEqual(2, len(errors))
+            self.assertIn("片段不存在", errors[0])
+            self.assertIn("资源不存在", errors[1])
+
     def test_pure_fragment_link_is_ignored_even_when_heading_is_absent(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

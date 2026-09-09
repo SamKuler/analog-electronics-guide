@@ -5,15 +5,24 @@
   \node[below right=4pt] at (QP) {$Q_{P}$};
   \draw (QN.C) -- ++(0,1.3) node[vcc] {$+V_{CC}$};
   \draw (QP.C) -- ++(0,-1.3) node[vee] {$-V_{EE}$};
-  \draw (4.1,4.3) to[D,l_=$D_{1}$] (4.1,3.0)
-        to[D,l_=$D_{2}$] (4.1,1.7);
+  \draw (4.1,4.3) to[D,l_={$D_{1}$}] (4.1,3.0)
+        to[D,l_={$D_{2}$}] (4.1,1.7);
+  \draw (4.1,6.1) node[vcc] {$+V_{CC}$}
+        to[R,l_={$R_{B+}$},i>^={$I_{B+}$}] (4.1,4.3);
+  \draw (4.1,1.7) to[R,l_={$R_{B-}$},i>^={$I_{B-}$}]
+        (4.1,-.1) node[vee] {$-V_{EE}$};
   \draw (4.1,4.3) -- (QN.B);
   \draw (4.1,1.7) -- (QP.B);
-  \draw (1.3,3.0) node[left] {$v_{i}$} -- (4.1,3.0);
+  \draw (1.3,3.0) to[V,l_={$v_i$}] (1.3,.6) node[ground] {};
+  \draw (1.3,3.0) -- (4.1,3.0);
   \fill (4.1,3.0) circle (1.3pt);
-  \draw (QN.E) to[R,l=$R_{E}$] (8.2,3.5) -- (9.0,3.0) coordinate (out);
-  \draw (QP.E) to[R,l_=$R_{E}$] (8.2,2.5) -- (out);
+  \draw (QN.E) to[R,l={$R_{E}$}] (8.2,3.5) -- (9.0,3.0) coordinate (out);
+  \draw (QP.E) to[R,l_={$R_{E}$}] (8.2,2.5) -- (out);
   \fill (out) circle (1.3pt);
   \draw (out) node[right=4pt] {$v_{o}$}
-        to[R,l=$R_{L}$] ++(0,-2.2) node[ground] {};
+        to[R,l={$R_{L}$}] ++(0,-2.2) node[ground] {};
+  \node[font=\scriptsize,align=center] at (5.4,-1.9)
+    {偏置路径：$+V_{CC}\to R_{B+}\to D_1\to D_2\to R_{B-}\to -V_{EE}$。\\
+     输入源表示低输出阻抗驱动；电阻电流还须供给基流。\\
+     $V_{D1}+V_{D2}=V_{BE,N}+|V_{BE,P}|+2I_QR_E$（近似对称）。};
 \end{tikzpicture}

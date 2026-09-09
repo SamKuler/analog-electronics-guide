@@ -39,12 +39,22 @@ export function loopResponse(parameters, frequencyHz) {
 
 export function stabilityMetrics(parameters) {
   const model = normalizedParameters(parameters);
+  const omega1 = 2 * Math.PI * model.pole1Hz;
+  const omega2 = 2 * Math.PI * model.pole2Hz;
+  const naturalFrequencyRadPerSecond = Math.sqrt((1 + model.dcLoopGain) * omega1 * omega2);
+  const dampingRatio = (omega1 + omega2) / (2 * naturalFrequencyRadPerSecond);
+  const closedLoop = {
+    naturalFrequencyRadPerSecond,
+    dampingRatio,
+    closedLoopDcGain: model.dcLoopGain / (1 + model.dcLoopGain),
+    stable: true,
+  };
   if (model.dcLoopGain <= 1) {
     return {
+      ...closedLoop,
       hasCrossover: false,
       crossoverHz: null,
       phaseMarginDeg: null,
-      dampingRatio: 1,
       status: "无 0 dB 交越",
     };
   }
@@ -53,10 +63,10 @@ export function stabilityMetrics(parameters) {
   let high = Math.max(model.pole1Hz, model.pole2Hz) * 1e8;
   if (loopResponse(model, high).magnitude >= 1) {
     return {
+      ...closedLoop,
       hasCrossover: false,
       crossoverHz: null,
       phaseMarginDeg: null,
-      dampingRatio: 0.05,
       status: "交越超出显示范围",
     };
   }
@@ -73,24 +83,49 @@ export function stabilityMetrics(parameters) {
   const crossoverHz = Math.sqrt(low * high);
   const atCrossover = loopResponse(model, crossoverHz);
   const phaseMarginDeg = 180 + atCrossover.phaseDeg;
-  const dampingRatio = Math.min(
-    1.2,
-    Math.max(0.05, phaseMarginDeg / 100),
-  );
   let status = "裕度充足";
-  if (phaseMarginDeg <= 0) {
-    status = "不稳定";
-  } else if (phaseMarginDeg < 30) {
+  if (phaseMarginDeg < 30) {
     status = "低裕度";
-  } else if (phaseMarginDeg < 60) {
+  } else if (dampingRatio < 1) {
     status = "有振铃";
   }
 
   return {
+    ...closedLoop,
     hasCrossover: true,
     crossoverHz,
     phaseMarginDeg,
-    dampingRatio,
     status,
+  };
+}
+
+
+export function closedLoopStep(parameters, timeSeconds) {
+  const metrics = stabilityMetrics(parameters);
+  const time = Math.max(0, finite(timeSeconds, 0));
+  const normalizedTime = metrics.naturalFrequencyRadPerSecond * time;
+  const damping = metrics.dampingRatio;
+  let normalizedOutput;
+  if (Math.abs(damping - 1) < 1e-8) {
+    normalizedOutput = 1 - (1 + normalizedTime) * Math.exp(-normalizedTime);
+  } else if (damping < 1) {
+    const frequency = Math.sqrt(1 - damping ** 2);
+    normalizedOutput = 1 - Math.exp(-damping * normalizedTime) * (
+      Math.cos(frequency * normalizedTime)
+      + damping / frequency * Math.sin(frequency * normalizedTime)
+    );
+  } else {
+    const sum = damping + Math.sqrt(damping ** 2 - 1);
+    const slowPole = -1 / sum;
+    const fastPole = -sum;
+    normalizedOutput = 1 + (
+      fastPole * Math.exp(slowPole * normalizedTime)
+      - slowPole * Math.exp(fastPole * normalizedTime)
+    ) / (slowPole - fastPole);
+  }
+  return {
+    timeSeconds: time,
+    normalizedTime,
+    output: metrics.closedLoopDcGain * normalizedOutput,
   };
 }

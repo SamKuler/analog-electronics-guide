@@ -17,6 +17,7 @@
       <h1>晶体管放大器信号链</h1>
       <p class="lede">把源分压、级内增益、输出加载和 Q 点摆幅串成一条因果链；公式给出候选输出，抽象输出窗口检查它是否越界。</p>
       <p class="method"><strong>先预测：</strong>判断增益符号和哪侧摆幅较小，再一次只改一个参数；最后指出变化发生在三个因子中的哪一个。</p>
+      <a class="chapter-link" href="../guide/04-基本放大电路/#7-p0耦合旁路加载与总增益链">返回第 4 章：源—级—负载增益链</a>
     </header>
 
     <section class="controls" aria-label="晶体管放大器参数">
@@ -32,26 +33,34 @@
       <label for="qVoltage"><span>静态输出 Q 点 <small>V</small></span><input id="qVoltage" type="number" min="0" max="30" step="0.1" value="6"></label>
     </section>
 
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img id="circuitImage" src="../assets/figures/figure-4-11.svg" alt="带发射极退化电阻的共射小信号电路">
+      <figcaption id="circuitCaption">共射中频模型：输出取集电极对地电压，未旁路 R<sub>E</sub> 对应退化电阻。输入电阻、g<sub>m</sub> 与 Q 点由控件独立指定，不从图中偏置重新求得；信号源在输入端串联 R<sub>s</sub>。</figcaption>
+    </figure>
+
     <section class="metrics" aria-live="polite" aria-label="放大器信号链读数">
       <div class="metric"><span>源分压 × 级内 × 加载</span><strong id="chainReadout">0.900 × −8.889 × 0.833</strong></div>
       <div class="metric"><span>总电压增益</span><strong id="gainReadout">−6.667 V/V</strong></div>
-      <div class="metric"><span>摆幅 / 状态</span><strong id="headroomReadout">5.800 / 6.000 V · 线性</strong></div>
+      <div class="metric"><span>抽象窗口余量 / 状态</span><strong id="headroomReadout">5.800 / 6.000 V · 未越窗口</strong></div>
     </section>
     <p class="detail" id="detailLine">候选输出仍位于抽象输出窗口；橙色实线与灰色候选线重合。</p>
 
     <figure>
       <svg id="plot" class="lab-plot" viewBox="0 0 960 560" role="img" aria-labelledby="plotTitle plotDesc">
-        <title id="plotTitle">晶体管放大器输入、候选输出和受抽象输出窗口限制的实际输出</title>
+        <title id="plotTitle">晶体管放大器输入、线性候选和抽象窗口输出</title>
         <desc id="plotDesc">上图为源输入电压，下图为晶体管输出节点电压；灰色虚线是小信号候选，橙色实线是受抽象硬边界限制后的输出。</desc>
       </svg>
-      <figcaption>上面板是源输入；下面板是带 DC Q 点的输出节点。候选线超出抽象输出窗口时，硬限幅提示“小信号外推已失效”，但不把边界冒充为精确器件工作区。</figcaption>
+      <figcaption>上面板是源输入；下面板是带 DC Q 点的输出节点，纵轴同时容纳完整候选与窗口边界。候选线超出抽象输出窗口时，硬限幅提示“小信号外推已失效”，但不把边界冒充为精确器件工作区。</figcaption>
     </figure>
 
     <p class="formula">总增益 = R<sub>in</sub>/(R<sub>s</sub>+R<sub>in</sub>) × [−g<sub>m</sub>R/(1+g<sub>m</sub>R<sub>deg</sub>)] × R<sub>L</sub>/(R+R<sub>L</sub>)。</p>
-    <footer>模型限制：使用中频线性跨导、单一输出电阻和抽象输出窗口；低侧边界未由发射极/源极偏置与过驱动电压求得，不能据此判定精确的饱和或三极管区。模型还忽略 β、r<sub>o</sub>、体效应、器件电容、自热及耦合/旁路电容的频率变化。</footer>
+    <footer>模型限制：使用中频线性跨导、单一输出电阻和抽象输出窗口；BJT 的 0.2 V 与 MOS 的 0 V 是窗口下限，不是由发射极/源极偏置与过驱动电压求得的真实区间边界。未越窗口也不保证小信号条件成立，g<sub>m</sub> 与 Q 点仍须由实际偏置校核。模型忽略有限 β、r<sub>o</sub>、体效应、器件电容、自热及耦合/旁路电容的频率变化。</footer>
   </main>
 
   <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
     import { amplifierModel, amplifierSample } from "../assets/javascripts/labs/transistor-amplifier.mjs";
 
     const ids = ["mode", "gm", "stageResistance", "degeneration", "sourceResistance", "inputResistance", "loadResistance", "inputPeak", "supply", "qVoltage"];
@@ -61,6 +70,8 @@
     const gainReadout = document.getElementById("gainReadout");
     const headroomReadout = document.getElementById("headroomReadout");
     const detailLine = document.getElementById("detailLine");
+    const circuitImage = document.getElementById("circuitImage");
+    const circuitCaption = document.getElementById("circuitCaption");
 
     const svgElement = (name, attributes = {}, text = "") => {
       const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -92,20 +103,28 @@
     }
 
     function render() {
+      if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
       const model = currentModel();
       const points = Array.from({ length: 361 }, (_, index) =>
         amplifierSample(model, index / 360 * 4 * Math.PI));
       const clipped = points.filter((point) => point.clippedRegion !== "linear");
+      const isBjt = model.mode === "bjt";
+      circuitImage.src = `../assets/figures/${isBjt ? "figure-4-11" : "figure-4-18"}.svg`;
+      const topology = isBjt
+        ? "共射：使用图中的 CE 退化回路，R_E 为未旁路退化电阻，vπ 为 rπ 上端对下端的电压；增益取大 β 近似，忽略 r_o。"
+        : "共源：使用图 (a) CS；若退化电阻非零，将交流接地的源极改为经 R_deg 接地。忽略体效应与 r_o。";
+      circuitImage.alt = topology;
+      circuitCaption.textContent = `${topology} 输出取集/漏节点对地电压；信号源在输入端串联 Rs。输入电阻、gm 和 Q 点由控件独立指定，不从图中偏置重新求得。`;
       chainReadout.textContent = `${model.sourceFactor.toFixed(3)} × ${signed(model.stageGain)} × ${model.loadFactor.toFixed(3)}`;
       gainReadout.textContent = `${signed(model.totalGain)} V/V`;
-      headroomReadout.textContent = `${model.lowerHeadroom.toFixed(3)} / ${model.upperHeadroom.toFixed(3)} V · ${clipped.length ? "削顶" : "线性"}`;
+      headroomReadout.textContent = `${model.lowerHeadroom.toFixed(3)} / ${model.upperHeadroom.toFixed(3)} V · ${clipped.length ? "窗口削顶" : "未越窗口"}`;
       detailLine.classList.toggle("is-warning", clipped.length > 0);
       if (clipped.length) {
         const lower = clipped.some((point) => point.clippedRegion === "lower");
         const upper = clipped.some((point) => point.clippedRegion === "upper");
         detailLine.textContent = `候选输出越过${lower && upper ? "抽象窗口上下两侧" : lower ? "抽象窗口低侧" : "高侧电源"}边界；小信号增益不再能外推整条波形。`;
       } else {
-        detailLine.textContent = "候选输出仍位于抽象输出窗口；橙色实线与灰色候选线重合。";
+        detailLine.textContent = "候选输出未越抽象窗口；橙色线与灰色候选线重合。这只排除了窗口越界，未验证真实器件的小信号条件。";
       }
 
       const title = plot.querySelector("title").cloneNode(true);
@@ -123,7 +142,13 @@
       const x = (phase) => left + phase / (4 * Math.PI) * innerWidth;
       const inputScale = Math.max(0.01, model.inputPeakVoltage * 1.25);
       const yInput = (value) => topA + (inputScale - value) / (2 * inputScale) * (bottomA - topA);
-      const yOutput = (value) => topB + (model.supplyVoltage - value) / model.supplyVoltage * (bottomB - topB);
+      const candidates = points.map((point) => point.candidateOutputVoltage);
+      let outputMin = Math.min(0, ...candidates);
+      let outputMax = Math.max(model.supplyVoltage, ...candidates);
+      const outputSpan = outputMax - outputMin;
+      outputMin -= outputSpan * 0.08;
+      outputMax += outputSpan * 0.08;
+      const yOutput = (value) => topB + (outputMax - value) / (outputMax - outputMin) * (bottomB - topB);
 
       for (let index = 0; index <= 4; index += 1) {
         const phase = index * Math.PI;
@@ -140,10 +165,16 @@
       plot.append(svgElement("path", { d: pathFrom(points, x, yInput, "input"), class: "trace-a" }));
       plot.append(svgElement("path", { d: pathFrom(points, x, yOutput, "candidateOutputVoltage"), class: "candidate" }));
       plot.append(svgElement("path", { d: pathFrom(points, x, yOutput, "outputVoltage"), class: "trace-b" }));
-      plot.append(svgElement("text", { x: 18, y: topA + 12, class: "tick-label" }, "源输入 / V"));
-      plot.append(svgElement("text", { x: 18, y: topB + 12, class: "tick-label" }, "输出节点 / V"));
+      plot.append(svgElement("text", { x: left, y: topA - 12, class: "tick-label" }, "源输入 / V"));
+      [-inputScale, 0, inputScale].forEach((value) => {
+        plot.append(svgElement("text", { x: left - 8, y: yInput(value) + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(inputScale < 1 ? 3 : 2)));
+      });
+      plot.append(svgElement("text", { x: 18, y: topB - 12, class: "tick-label" }, "输出节点 / V"));
+      [outputMin, outputMax].forEach((value) => {
+        plot.append(svgElement("text", { x: left - 8, y: yOutput(value) + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(1)));
+      });
       plot.append(svgElement("text", { x: width - right, y: yOutput(model.quiescentOutputVoltage) - 7, "text-anchor": "end", class: "label" }, `Q = ${model.quiescentOutputVoltage.toFixed(2)} V`));
-      plot.append(svgElement("text", { x: width - right, y: topB + 18, "text-anchor": "end", class: "label" }, "候选 · 灰虚线 / 实际 · 橙实线"));
+      plot.append(svgElement("text", { x: width - right, y: topB + 18, "text-anchor": "end", class: "label" }, "候选 · 灰虚线 / 窗口输出 · 橙实线"));
     }
 
     Object.values(fields).forEach((field) => field.addEventListener("input", render));

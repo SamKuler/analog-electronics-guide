@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { calculateRC, capacitorVoltage, describeRCTransition, rcTimeWindow } from "../../docs/assets/javascripts/labs/rc-step-response.mjs";
 
 import {
   loopResponse,
   stabilityMetrics,
+  closedLoopStep,
 } from "../../docs/assets/javascripts/labs/bode-stability.mjs";
 
 
@@ -15,6 +17,63 @@ test("one dominant pole contributes minus 3.0103 dB at its corner", () => {
 
   assert.ok(Math.abs(response.magnitudeDb - (-3.0102999566)) < 1e-8);
   assert.ok(Math.abs(response.phaseDeg - (-45)) < 1e-8);
+});
+
+
+test("fixed RC time window keeps physical time unchanged when R or C changes", () => {
+  const fast = calculateRC(1, 100, 5, 0);
+  const slow = calculateRC(2, 100, 5, 0);
+  const fixedFast = rcTimeWindow(fast, "fixed", 0.5);
+  const fixedSlow = rcTimeWindow(slow, "fixed", 0.5);
+  assert.deepEqual(fixedFast, fixedSlow);
+  assert.equal(fixedFast.maximum, 0.5);
+  assert.ok(capacitorVoltage(fast, 0.1) > capacitorVoltage(slow, 0.1));
+  assert.ok(Math.abs(rcTimeWindow(slow, "normalized", 0.5).maximum - 1) < 1e-12);
+  assert.ok(Math.abs(rcTimeWindow(fast, "normalized", 0.5).maximum - 0.5) < 1e-12);
+});
+
+
+test("RC response preserves initial voltage, time-constant units and direction", () => {
+  const rising = calculateRC(1, 100, 5, 0);
+  assert.ok(Math.abs(rising.tauSeconds - 0.1) < 1e-12);
+  assert.equal(capacitorVoltage(rising, 0), 0);
+  assert.ok(Math.abs(capacitorVoltage(rising, rising.tauSeconds) - 5 * (1 - Math.exp(-1))) < 1e-12);
+  const falling = calculateRC(1, 100, -5, 2);
+  assert.equal(capacitorVoltage(falling, 0), 2);
+  assert.ok(capacitorVoltage(falling, 1) < 2);
+  assert.ok(describeRCTransition(falling).startsWith("电压下降"));
+  assert.equal(describeRCTransition(calculateRC(1, 100, 5, 5)), "无暂态 · 初值等于终值");
+});
+
+
+test("closed-loop poles determine damping independently of phase-margin heuristics", () => {
+  const metrics = stabilityMetrics({ dcLoopGain: 3, pole1Hz: 10, pole2Hz: 10 });
+  assert.ok(Math.abs(metrics.dampingRatio - 0.5) < 1e-12);
+  assert.ok(Math.abs(metrics.naturalFrequencyRadPerSecond - 40 * Math.PI) < 1e-10);
+  assert.equal(metrics.closedLoopDcGain, 0.75);
+  assert.equal(metrics.stable, true);
+});
+
+
+test("two-pole unit step has correct final gain and underdamped peak", () => {
+  const params = { dcLoopGain: 3, pole1Hz: 10, pole2Hz: 10 };
+  const wn = 40 * Math.PI;
+  const peakTime = Math.PI / (wn * Math.sqrt(0.75));
+  const peak = closedLoopStep(params, peakTime);
+  assert.equal(closedLoopStep(params, 0).output, 0);
+  assert.ok(Math.abs(peak.output - 0.75 * (1 + Math.exp(-Math.PI / Math.sqrt(3)))) < 1e-12);
+  assert.ok(Math.abs(closedLoopStep(params, 10).output - 0.75) < 1e-10);
+});
+
+
+test("critical and overdamped closed-loop steps retain their two-pole response", () => {
+  const critical = { dcLoopGain: 16 / 9, pole1Hz: 1, pole2Hz: 9 };
+  const wn = 10 * Math.PI;
+  assert.ok(Math.abs(closedLoopStep(critical, 1 / wn).output - (16 / 25) * (1 - 2 / Math.E)) < 1e-12);
+  const lowGain = { dcLoopGain: 0.5, pole1Hz: 10, pole2Hz: 100 };
+  assert.ok(Math.abs(closedLoopStep(lowGain, 10).output - 1 / 3) < 1e-10);
+  const values = Array.from({ length: 101 }, (_, index) => closedLoopStep(lowGain, index / 100).output);
+  assert.ok(values.every((value, index) => !index || value >= values[index - 1]));
 });
 
 

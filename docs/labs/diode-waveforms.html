@@ -17,6 +17,7 @@
       <h1>二极管状态与波形</h1>
       <p class="lede">把一个周期切成导通与截止两种状态，观察整流、限幅和钳位究竟改变了波形的哪一部分。</p>
       <p class="method"><strong>先预测：</strong>写出门槛与导通区，再一次只改一个参数；最后用阴影区、关键电平和输出波形解释预测。</p>
+      <a class="chapter-link" href="../guide/02-二极管与半导体基础/#6-p0整流限幅与钳位波形被怎样改变">返回第 2 章：整流、限幅与钳位</a>
     </header>
 
     <section class="controls" aria-label="二极管波形参数">
@@ -27,6 +28,13 @@
       <label for="reference"><span>参考电平 <small>V</small></span><input id="reference" type="number" min="-10" max="10" step="0.1" value="0"></label>
       <label for="rcPeriods"><span>钳位 RC/T <small>周期</small></span><input id="rcPeriods" type="number" min="0.1" max="50" step="0.1" value="10"></label>
     </section>
+
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img id="circuitImage" src="../assets/figures/lab-diode-rectifier.svg" alt="半波整流：二极管阳极接输入，阴极接输出，输出负载接地">
+      <figcaption id="circuitCaption">半波整流：A 接输入，K 接输出，R<sub>L</sub> 接公共地。所有电压均以公共地为参考。</figcaption>
+    </figure>
 
     <section class="metrics" aria-live="polite" aria-label="二极管状态读数">
       <div class="metric"><span>状态门槛</span><strong id="thresholdReadout">0.700 V</strong></div>
@@ -44,10 +52,11 @@
     </figure>
 
     <p class="formula" id="formulaLine">半波整流：v<sub>o</sub>=max(0, v<sub>i</sub>−V<sub>D</sub>)。</p>
-    <footer>模型限制：采用恒压降与理想开关近似；钳位下垂使用稳态指数保持量，只表达 RC/T 趋势。由于忽略源内阻，钳位模式只标重充时刻，不给导通角。模型还忽略结电容、反向恢复、负载反馈与温度变化。</footer>
+    <footer>模型限制：输入和参考均为零内阻理想电压源；钳位的 R<sub>L</sub> 接公共地，τ=R<sub>L</sub>C，参考源允许供给或吸收电流。采用恒压降二极管和电容状态的隐式离散 ON/OFF 计算（每周期至少 5760 步），显示周期稳态；阴影是这个理想模型的 ON 区，按教材约定包含电流恰为零的导通边界，不能把 ON 标签理解为一定有非零电流。忽略真实源内阻、结电容、反向恢复、漏电与温度变化；不据此预测真实充电脉冲峰值。</footer>
   </main>
 
   <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
     import { diodeWaveform } from "../assets/javascripts/labs/diode-waveforms.mjs";
 
     const fields = Object.fromEntries(
@@ -61,6 +70,8 @@
     const dutyReadout = document.getElementById("dutyReadout");
     const detailLine = document.getElementById("detailLine");
     const formulaLine = document.getElementById("formulaLine");
+    const circuitImage = document.getElementById("circuitImage");
+    const circuitCaption = document.getElementById("circuitCaption");
 
     const svgElement = (name, attributes = {}, text = "") => {
       const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -85,29 +96,34 @@
     }
 
     function render() {
+      fields.rcPeriods.disabled = fields.mode.value !== "clamper";
+      fields.reference.disabled = fields.mode.value === "rectifier";
+      if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
       const model = parameters();
       const points = diodeWaveform(model, 361);
-      fields.rcPeriods.disabled = model.mode !== "clamper";
       const outputs = points.map((point) => point.output);
-      const conductingCount = points.filter((point) => point.conducting).length;
-      const threshold = model.mode === "rectifier" ? model.drop : model.reference + model.drop;
+      const conductingCount = points.slice(0, -1).filter((point) => point.conducting).length;
+      const threshold = points[0].threshold;
       thresholdReadout.textContent = `${threshold.toFixed(3)} V`;
       rangeReadout.textContent = `${Math.min(...outputs).toFixed(3)}～${Math.max(...outputs).toFixed(3)} V`;
-      if (model.mode === "clamper") {
-        dutyLabel.textContent = "重充标记";
-        dutyReadout.textContent = "负峰附近";
-      } else {
-        dutyLabel.textContent = "导通占比";
-        dutyReadout.textContent = `${(100 * conductingCount / points.length).toFixed(1)}%`;
-      }
+      dutyLabel.textContent = "模型导通占比";
+      dutyReadout.textContent = `${(100 * conductingCount / (points.length - 1)).toFixed(1)}%`;
 
       const copy = {
         rectifier: ["输出只保留超过正向门槛的正半周，并扣除简化压降。", "半波整流：v<sub>o</sub>=max(0, v<sub>i</sub>−V<sub>D</sub>)。"],
         limiter: ["输入超过参考电平与正向压降之和时，输出被钳在上门槛。", "上限幅：v<sub>o</sub>=min(v<sub>i</sub>, V<sub>ref</sub>+V<sub>D</sub>)。"],
-        clamper: ["电容保存的电压平移整条波形；RC/T 变小会增加峰间下垂。紫色仅标记负峰附近的理想重充时刻，不表示可计算的导通角。", "正钳位稳态：负峰约钳在 V<sub>ref</sub>+V<sub>D</sub>；峰间保持量按 e<sup>−t/RC</sup> 衰减。"],
+        clamper: ["电容电压随 ON/OFF 状态连续演化，不在负峰处重置。RC/T 变小会改变下垂和导通区；串联电容隔离输入直流偏置。参考过低时二极管可整周期截止，输出不必接触下界。", "正钳位：A 接参考、K 接输出，v<sub>o</sub>≥V<sub>ref</sub>−V<sub>D</sub>；ON 时取等号且 i<sub>D</sub>≥0；OFF 时 C·d(v<sub>i</sub>−v<sub>o</sub>)/dt=v<sub>o</sub>/R<sub>L</sub>。"],
       }[model.mode];
       detailLine.textContent = copy[0];
       formulaLine.innerHTML = copy[1];
+      const circuit = {
+        rectifier: ["lab-diode-rectifier", "半波整流：A 接输入，K 接输出；负载 R_L 接公共地。导通时 vi−vo=VD，截止时负载把输出拉到 0 V。"],
+        limiter: ["lab-diode-upper-limiter", "上限幅：输入经限流 R 接 vo，D 的 A 接 vo、K 接 Vref；输出为高阻测量端。ON 时 vo−Vref=VD；R 使理想源之间不发生直接短接。"],
+        clamper: ["lab-diode-positive-clamper", "正钳位：输入经串联 C 接 vo，R_L 从 vo 接地；D 的 A 接 Vref、K 接 vo。定义电容电压 uC=vi−vo。Vref=0 时 A 接地，ON 电平为 −VD。"],
+      }[model.mode];
+      circuitImage.src = `../assets/figures/${circuit[0]}.svg`;
+      circuitImage.alt = circuit[1];
+      circuitCaption.textContent = `${circuit[1]} 图中 Vγ 对应控件的正向压降 VD。`;
 
       const title = plot.querySelector("title").cloneNode(true);
       const desc = plot.querySelector("desc").cloneNode(true);
@@ -153,7 +169,7 @@
       plot.append(svgElement("text", { x: width - 142, y: margin.top + 40, class: "label" }, "vo · 实线"));
       plot.append(svgElement("text", { x: width - 142, y: y(threshold) - 7, class: "label" }, `门槛 ${threshold.toFixed(2)} V`));
       plot.append(svgElement("text", { x: width - margin.right, y: height - 8, "text-anchor": "end", class: "tick-label" }, "相位"));
-      plot.append(svgElement("text", { x: 18, y: margin.top, class: "tick-label" }, "电压 / V"));
+      plot.append(svgElement("text", { x: 18, y: 15, class: "tick-label" }, "电压 / V"));
     }
 
     Object.values(fields).forEach((field) => field.addEventListener("input", render));

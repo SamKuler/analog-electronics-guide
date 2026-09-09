@@ -259,8 +259,8 @@ description = "共地交流源经源电阻和串联耦合电容驱动输入节�
 [[figures]]
 source = "latex/figure-4-23.tex"
 output = "docs/assets/figures/figure-4-23.svg"
-title = "用于故障定位的完整 DC 与 AC 测量基准"
-description = "左侧为保留直流电源的偏置基准，右侧为电源交流接地后的中频小信号基准。"
+title = "用于故障定位的无额外负载 DC 与 AC 端口示意"
+description = "左侧保留直流电源并以 bias 端口表示偏置，右侧为电源交流接地后的中频增量端口；两图不含额外负载 RL，不代表耦合和偏置网络齐全的实际电路。"
 
 [[figures]]
 source = "latex/figure-6-13.tex"
@@ -308,7 +308,7 @@ description = "NPN 与 PNP 基极由同一输入驱动，两个发射极汇合�
 source = "latex/figure-7-17.tex"
 output = "docs/assets/figures/figure-7-17.svg"
 title = "带预偏置和发射极电阻的互补 AB 类核心"
-description = "两个串联二极管在上下功率管基极间建立预偏置，发射极分别经小电阻汇合为输出。"
+description = "正负电源经两只偏置电阻为串联二极管提供直流通路，低输出阻抗输入驱动中点；上下功率管发射极分别经小电阻汇合为输出。"
 
 [[figures]]
 source = "latex/figure-7-21.tex"
@@ -362,7 +362,7 @@ description = "共源从栅极输入、漏极输出；源极跟随器从栅极�
 source = "latex/differential-power.tex"
 output = "docs/assets/figures/differential-power.svg"
 title = "差分输入级与互补推挽输出级"
-description = "左侧为带双电阻负载和尾电流源的差分对，右侧为带二极管预偏置的互补 AB 推挽级。"
+description = "左侧为带双电阻负载和尾电流源的差分对；右侧为带二极管、偏置供流电阻、输入驱动源及发射极电阻的互补AB推挽级。"
 
 [[figures]]
 source = "latex/reference-directions.tex"
@@ -428,7 +428,7 @@ description = "左侧使用带发射极箭头的标准NPN符号标出基极、�
 source = "latex/bode-solved-examples.tex"
 output = "docs/assets/figures/bode-solved-examples.svg"
 title = "一阶RC与多拐点Bode图"
-description = "三幅图依次展示一阶低通的精确角频率和阶跃时间常数、带通网络的斜率变化、以及零点和极点造成的渐近斜率与相位方向。"
+description = "三幅图依次展示F-04低通的精确幅频与渐近线、F-06四拐点带通的精确幅频与渐近线、以及同幅LHP/RHP零点的相反相位；曲线直接来自各题函数。"
 
 [[figures]]
 source = "latex/bode-stability.tex"
@@ -458,7 +458,7 @@ description = "左图在同一坐标显示指数特性、恒压降门槛和外�
 source = "latex/diode-solved-waveforms.tex"
 output = "docs/assets/figures/diode-solved-waveforms.svg"
 title = "二极管分段题的三类波形"
-description = "三幅图分别给出带偏置半波输出、双向限幅传输与时间波形、以及钳位电路首周期到稳态的关键电平。"
+description = "三幅图分别给出D-03四伏峰值输入的负半波输出、D-04双向限幅传输特性、D-05无下垂稳态的相位波形；启动与两周期题另有专用答案图。"
 
 [[figures]]
 source = "latex/figure-3-02.tex"
@@ -572,7 +572,7 @@ description = "输入分压、反相级增益和输出加载依次作用于同�
 source = "latex/figure-4-24.tex"
 output = "docs/assets/figures/figure-4-24.svg"
 title = "统一电压参考下的 CE 和 CS 削顶画廊"
-description = "三幅波形分别表示线性反相输出、截止侧的顶部削平和强导通侧的底部削平，纵轴均为集电极或漏极对地电压。"
+description = "三幅波形分别表示线性反相输出、截止侧的顶部削平和强导通侧的底部削平，纵轴均为集电极或漏极对地电压；截止上限由交流负载决定，仅无额外负载时接近供电电压。"
 
 [[figures]]
 source = "latex/figure-5-03.tex"
@@ -758,13 +758,13 @@ description = "低频由输入输出耦合和发射极或源极旁路电容主�
 source = "latex/figure-6-20.tex"
 output = "docs/assets/figures/figure-6-20.svg"
 title = "多低频、多高频转折的放大器 Bode 包络"
-description = "总幅频曲线在多个低频转折后进入中频平台，再在多个高频极点后以更陡斜率下降；总负三分贝点不一定等于任一单独拐点。"
+description = "使用F-06的中频增益40与50赫兹、200赫兹、20千赫兹、200千赫兹四个拐点，逐因子计算渐近包络，斜率依次为正40、正20、零、负20、负40分贝每十倍频；整体半功率点仍须由总函数求得。"
 
 [[figures]]
 source = "latex/figure-6-21.tex"
 output = "docs/assets/figures/figure-6-21.svg"
 title = "单主极点负反馈的增益—带宽交换"
-description = "负反馈把低频增益除以一加T0，同时把闭环极点提高相同倍数；仅在单主极点和常数反馈系数模型中增益带宽乘积近似不变。"
+description = "使用F-07的开环直流增益80000、12赫兹主极点和0.02常数反馈系数，计算开环与闭环精确幅频；低频增益降低1601倍，闭环带宽增至19.212千赫兹，高频渐近线重合，增益带宽乘积为960千赫兹。"
 
 [[figures]]
 source = "latex/figure-6-22.tex"
@@ -776,13 +776,13 @@ description = "原桥接阻抗连接输入和输出；在给定电压增益Av下
 source = "latex/figure-6-23.tex"
 output = "docs/assets/figures/figure-6-23.svg"
 title = "闭环分母与环路增益测试概念"
-description = "闭环信号沿A和β回到比较点；测环路增益需在保持直流偏置与端口加载的断点注入测试量并测返回量。"
+description = "从测试注入量xt经过A和β测得返回量xr，T=xr/xt的定义不包含比较点另置的减号；断口不直接短接，实际测试须保持直流偏置与端口加载。"
 
 [[figures]]
 source = "latex/figure-6-24.tex"
 output = "docs/assets/figures/figure-6-24.svg"
 title = "同一环路的相位裕度与增益裕度读图"
-description = "幅值图在二十千赫兹穿越零分贝，对应相位负一百三十五度并给出四十五度相位裕度；相位在八十千赫兹到负一百八十度时幅值为负十三点九八分贝。"
+description = "幅值与相位图共用对数频率轴和给定交越点：20千赫兹为零分贝与负135度，80千赫兹为负180度与负13.98分贝；其间连线只作读图示意，不代表精确系统拟合。"
 
 [[figures]]
 source = "latex/figure-6-25.tex"
@@ -812,7 +812,7 @@ description = "差模输入从负到正时，固定尾电流从Q2支路逐渐转
 source = "latex/figure-7-06.tex"
 output = "docs/assets/figures/figure-7-06.svg"
 title = "差模小信号的完整符号链"
-description = "纯差模时两输入分别为正负半个差模电压，理想尾源令增量尾电流为零，因此两支集电极电流增量等大反向。"
+description = "两支路由正负半个差模电压并行驱动；匹配、纯差模且忽略输入管输出电阻时，公共发射极KCL给出零增量电压，即使尾阻有限也有两支电流等大反向。"
 
 [[figures]]
 source = "latex/figure-7-07.tex"
@@ -836,13 +836,13 @@ description = "实际电流源在最低顺从电压之前不能维持设定电�
 source = "latex/figure-7-13.tex"
 output = "docs/assets/figures/figure-7-13.svg"
 title = "A、B、AB 类的导通角波形"
-description = "同一零到三百六十度周期中，A类器件全周期导通，B类上下管各导通一百八十度，AB类每只超过一百八十度并在过零附近重叠。"
+description = "同一零到三百六十度输入周期中，A类器件全周期导通，B类上下管各导通一百八十度；AB示意由正弦阈值正负0.2确定，每只约导通203.1度，在零度和180度附近重叠。"
 
 [[figures]]
 source = "latex/figure-7-16.tex"
 output = "docs/assets/figures/figure-7-16.svg"
 title = "B 类交越失真的时域机制"
-description = "理想输出是平滑正弦；实际B类互补跟随器在每次过零附近两管均截止，输出出现平段和尖锐误差。"
+description = "理想与恒压降B类互补跟随器使用同一正弦输入和时间轴；示意VBE与输入峰值之比为0.15，在输入绝对值不超过VBE时两管均截止，输出为零，死区外输出减去对应符号的VBE。"
 
 [[figures]]
 source = "latex/figure-7-18.tex"
@@ -854,13 +854,13 @@ description = "负载电压是完整正弦，正轨与负轨电流各为半波�
 source = "latex/figure-7-19.tex"
 output = "docs/assets/figures/figure-7-19.svg"
 title = "功率级的能量与热路径"
-description = "电源输入功率分为负载平均功率和输出管损耗，器件热量再沿结、壳、界面、散热器到环境；平均热估算不能替代SOA检查。"
+description = "9.55瓦电源输入并行分成6.25瓦负载输出与3.30瓦两管损耗；管耗作为散热及SOA校验的依据，不把负载功率画成再次流入管耗。"
 
 [[figures]]
 source = "latex/figure-7-23.tex"
 output = "docs/assets/figures/figure-7-23.svg"
 title = "桥式整流、滤波电压与二极管脉冲电流"
-description = "四幅同轴波形依次为交流次级电压、全波整流电压、电容负载上的充放电纹波和峰值附近的窄二极管充电脉冲。"
+description = "理想桥和恒流负载的稳态归一化模型共享时间参数；两个交流输入周期对应四个整流峰，电容充放电和桥路总导通电流由同一切换条件计算，脉冲位于峰值附近。"
 
 [[figures]]
 source = "latex/figure-7-24.tex"
@@ -884,7 +884,7 @@ description = "线调整测试固定负载只改变输入，负载调整测试�
 source = "latex/mosfet-regions.tex"
 output = "docs/assets/figures/mosfet-regions.svg"
 title = "NMOS 反型沟道、输出特性与工作区边界"
-description = "左侧为增强型 NMOS 的栅、漏、源、体和反型沟道；右侧为多条漏电流输出特性，三极管区与饱和区由 VDS 等于过驱动电压 VOV 的边界分开。"
+description = "左侧在p型体区表面、氧化层下方画出连接源漏的反型电子层，体端接源；右侧由同一长沟道平方律计算输出特性族与抛物线边界，各转折点同时满足VDS等于VOV和ID等于二分之一kn乘VOV平方。"
 
 [[figures]]
 source = "latex/opamp-feedback.tex"
@@ -908,7 +908,7 @@ description = "左图展示电压源、开关、电阻和电容构成的完整�
 source = "latex/rectifier-filter.tex"
 output = "docs/assets/figures/rectifier-filter.svg"
 title = "桥式整流与电容滤波的电流路径、充放电和纹波"
-description = "左侧标出桥式整流在输入正负半周各有两只二极管导通，负载电流方向不变；右侧将全波整流波形、电容峰值充电和负载放电造成的纹波对齐，并给出近似关系。"
+description = "左侧为桥式整流、电容和阻性负载，补充充电时有两管导通，其余时间桥路可全截止；右侧采用理想桥、稳态和ωRLC等于10，由导通时跟随整流输入、截止时指数放电的同一分段模型生成电容波形与纹波。"
 
 [[figures]]
 source = "latex/semiconductor-foundations.tex"
@@ -920,10 +920,106 @@ description = "左图显示导带、禁带和价带，右图比较n型与p型半
 source = "latex/small-signal-models.tex"
 output = "docs/assets/figures/small-signal-models.svg"
 title = "从静态工作点线性化到 BJT 与 MOSFET 小信号模型"
-description = "左侧展示非线性曲线在 Q 点的切线近似；中间是 BJT 的混合-π 模型；右侧是 MOSFET 的跨导模型，并标出模型成立的微小扰动条件。"
+description = "左侧曲线、Q点与切线斜率来自同一函数；BJT与MOS面板分别保留完整b/c/e与g/d/s三端连接，ro两端接通，控制电压上正下负，发射极和源极不默认接地。"
 
 [[figures]]
 source = "latex/zener-recovery.tex"
 output = "docs/assets/figures/zener-recovery.svg"
 title = "齐纳反向稳压与二极管反向恢复"
 description = "左图展示齐纳二极管反向击穿时由串联电阻限流的回路；右图展示换向后出现反向恢复电流并在trr后回到漏电。"
+
+[[figures]]
+source = "latex/exercise-c-01.tex"
+output = "docs/assets/figures/exercise-c-01.svg"
+title = "C-01 中性二端元件的非关联参考方向"
+description = "中性二端元件的上端为a、下端为b，电压Va减Vb为12伏，0.5安参考电流从b进入元件并由a流出。"
+
+[[figures]]
+source = "latex/exercise-c-05.tex"
+output = "docs/assets/figures/exercise-c-05.svg"
+title = "C-05 两独立源叠加的完整节点电路"
+description = "节点a经2千欧电阻接对地10伏电源、经3千欧接地，另有对地1毫安电流源向节点注入。"
+
+[[figures]]
+source = "latex/exercise-c-07.tex"
+output = "docs/assets/figures/exercise-c-07.svg"
+title = "C-07 初始电容电压与RC切换电路"
+description = "对地2伏源经开关和5千欧电阻接20微法电容，电容初始上端电压为8伏；只给完整电路、题设参数与参考方向，不展示响应曲线或计算答案。"
+
+[[figures]]
+source = "latex/exercise-a-14.tex"
+output = "docs/assets/figures/exercise-a-14.svg"
+title = "A-14 含发射极电阻的目标偏置电路"
+description = "NPN集电极经2千欧接12伏，发射极经1千欧接地，基极接待定的对地偏置源；只标目标集电极电流约2毫安，不给节点电压答案。"
+
+[[figures]]
+source = "latex/lab-diode-rectifier.tex"
+output = "docs/assets/figures/lab-diode-rectifier.svg"
+title = "恒压降半波整流实验电路"
+description = "输入交流电压源与正向二极管串联后驱动对地负载；二极管阳极接输入、阴极接输出，输出为负载上端对地电压。"
+
+[[figures]]
+source = "latex/lab-diode-upper-limiter.tex"
+output = "docs/assets/figures/lab-diode-upper-limiter.svg"
+title = "带参考电平的上限幅实验电路"
+description = "输入经限流电阻接输出，二极管阳极接输出、阴极接对地参考电压源的正参考端，形成上限幅。"
+
+[[figures]]
+source = "latex/lab-diode-positive-clamper.tex"
+output = "docs/assets/figures/lab-diode-positive-clamper.svg"
+title = "正钳位实验的电容与二极管参考方向"
+description = "输入串联电容后接输出，负载由输出接地，二极管阳极接对地参考电压源、阴极接输出；电容电压定义为输入减输出。"
+
+[[figures]]
+source = "latex/complementary-transistors.tex"
+output = "docs/assets/figures/complementary-transistors.svg"
+title = "PNP与PMOS的完整偏置及幅值参考"
+description = "左图PNP发射极接5伏、基极经100千欧接地、集电极经1千欧接地；右图PMOS源和体接5伏、栅接3伏对地源、漏经2千欧接地。标明PNP电流由E流入且B/C流出，PMOS电流幅值由S流向D。"
+
+[[figures]]
+source = "latex/solved-d-04.tex"
+output = "docs/assets/figures/solved-d-04.svg"
+title = "D-04 精确传输特性与两周期限幅波形"
+description = "上限2.15伏、下限负2.65伏；输入为正负4伏、周期1毫秒且初始从负峰上升的三角波。两周期八个绝对换区时刻与输入输出共轴标出。"
+
+[[figures]]
+source = "latex/phasor-tools.tex"
+output = "docs/assets/figures/phasor-tools.svg"
+title = "复幅值、幅角与余弦投影"
+description = "复幅值3加j4伏的模为5伏，相位为53.13度；左侧复平面标实部、虚部、幅值、相位与旋转方向，右侧从同一复幅值得到5cos(ωt加相位)伏的实部波形。"
+
+[[figures]]
+source = "latex/bode-tools-example.tex"
+output = "docs/assets/figures/bode-tools-example.svg"
+title = "03A完整Bode手绘例的精确曲线与渐近线"
+description = "H(s)=10(1+s/(2π100))/[(1+s/(2π1000))(1+s/(2π10000))]。幅频和相频使用共同频率轴，分别对比精确函数与零极点逐项累加的渐近近似。"
+
+[[figures]]
+source = "latex/mos-complete-example.tex"
+output = "docs/assets/figures/mos-complete-example.svg"
+title = "共源级从偏置到带载增益的完整算例电路"
+description = "12伏供电；1兆欧和500千欧栅分压，2千欧漏电阻，1千欧源电阻及完全旁路电容；20毫伏峰值信号经1千欧与耦合电容输入，输出耦合至10千欧负载。"
+
+[[figures]]
+source = "latex/solved-d-05.tex"
+output = "docs/assets/figures/solved-d-05.svg"
+title = "D-05 正钳位器首周期与有限负载稳态"
+description = "左侧为电容零初值、无负载首周期的输入输出及电容电压，右侧为220千欧负载与0.47微法电容的有限负载精确分段稳态；另注明45毫伏是题设高时间常数近似而非精确峰峰值。"
+
+[[figures]]
+source = "latex/exercise-d-02.tex"
+output = "docs/assets/figures/exercise-d-02.svg"
+title = "D-02 分段线性二极管串联限流题设"
+description = "有符号电压源Vs从负1伏扫至5伏，经820欧电阻接二极管阳极，阴极接地；电流参考为阳极到阴极，导通模型为0.60伏加20欧乘电流。"
+
+[[figures]]
+source = "latex/exercise-t-03.tex"
+output = "docs/assets/figures/exercise-t-03.svg"
+title = "T-03 九伏固定基极偏置电路"
+description = "NPN发射极接地，9伏供电分别通过330千欧基极电阻和1.80千欧集电极电阻接晶体管；标出三个端口电流和题设模型参数，无计算答案。"
+
+[[figures]]
+source = "latex/exercise-t-07.tex"
+output = "docs/assets/figures/exercise-t-07.svg"
+title = "T-07 九伏栅分压源极电阻偏置"
+description = "NMOS采用9伏供电，2兆欧与1兆欧栅分压、1.50千欧漏极电阻和0.750千欧源极电阻，体端明确接源极；模型阈值1伏，kn为1.20毫安每平方伏。"

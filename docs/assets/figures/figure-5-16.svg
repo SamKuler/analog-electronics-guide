@@ -47,10 +47,10 @@
 <path fill="none" stroke-width="0.3985" stroke-linecap="butt" stroke-linejoin="miter" stroke="currentColor" stroke-opacity="1" stroke-miterlimit="10" d="M 86.881571 90.284331 L 63.594635 90.284331 M 42.140576 90.284331 L 18.849723 90.284331 " transform="matrix(0.997407, 0, 0, -0.997407, 3.874928, 146.194792)"/>
 <path fill="none" stroke-width="0.797" stroke-linecap="butt" stroke-linejoin="bevel" stroke="currentColor" stroke-opacity="1" stroke-miterlimit="10" d="M 63.990191 90.284331 L 61.804838 86.262185 L 58.229162 94.306478 L 54.653485 86.262185 L 51.077809 94.306478 L 47.502132 86.262185 L 43.926456 94.306478 L 41.741102 90.284331 " transform="matrix(0.997407, 0, 0, -0.997407, 3.874928, 146.194792)"/>
 <g fill="currentColor" fill-opacity="1">
-<use xlink:href="#glyph-2-0" x="50.399994" y="73.686266"/>
+<use xlink:href="#glyph-2-0" x="50.399994" y="48.345136"/>
 </g>
 <g fill="currentColor" fill-opacity="1">
-<use xlink:href="#glyph-3-0" x="58.351326" y="75.256185"/>
+<use xlink:href="#glyph-3-0" x="58.351326" y="49.915055"/>
 </g>
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#glyph-2-1" x="9.453427" y="57.613045"/>

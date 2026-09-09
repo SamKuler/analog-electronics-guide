@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   amplifierModel,
   amplifierSample,
+  calculateLoadLine,
 } from "../../docs/assets/javascripts/labs/transistor-amplifier.mjs";
 
 
@@ -28,6 +29,16 @@ test("amplifier model exposes the three gain-chain factors", () => {
   assert.ok(Math.abs(model.stageGain - (-80 / 21)) < 1e-12);
   assert.ok(Math.abs(model.loadFactor - 0.5) < 1e-12);
   assert.ok(Math.abs(model.totalGain - (-12 / 7)) < 1e-12);
+});
+
+
+test("load-line candidate below VBE is a shallow-saturation transition, not active", () => {
+  const line = calculateLoadLine(10, 2, 4.8);
+  assert.ok(Math.abs(line.vceVolts - 0.4) < 1e-12);
+  assert.equal(line.region, "浅饱和过渡");
+  assert.equal(line.activeModelValid, false);
+  assert.equal(calculateLoadLine(10, 2, 2).activeModelValid, true);
+  assert.equal(calculateLoadLine(10, 2, 6).region, "深饱和近似");
 });
 
 

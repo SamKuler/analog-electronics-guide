@@ -53,7 +53,9 @@ flowchart TD
 8. 求两类 NMOS 偏置 Q 点，在 NMOS 饱和区推出 \(g_m\)，并说明 \(r_o\) 与体效应的边界；
 9. 用端口控制关系、输入电流、跨导、阻抗和非理想参数比较 BJT 与 MOSFET。
 
-| 路线 | 阅读范围 | 一个月备考动作 |
+下表是完整教材的阅读与练习预算，不是 30 天冲刺的当日计时；一个月路线请按[每日任务与统一学习目标](../学习路线与使用方法.md#priority-outcomes)取舍。折叠的复盘与第二遍内容可在首次贯通后返回，不必每到一节就重复完成。
+
+| 路线 | 阅读范围 | 教材阅读建议 |
 |---|---|---|
 | 第一遍 | 所有 P0、四个完整直流例题、每类至少 3 个代表状态案例、30 秒回答，以及 T-01～T-14 中标为 P0 的题 | 7～9 小时，分 4～5 次；每次计算都写工作区检查 |
 | 完整掌握 | 十二个状态案例全做、90 秒回答、Early 效应、沟道长度调制、体效应、反向有源与全部追问 | 合计约 14～18 小时；以陌生偏置电路能独立判区为准 |
@@ -128,6 +130,9 @@ I_C\approx I_S\exp\!\left(\frac{V_{BE}}{V_T}\right).
 
 不要在同一道饱和题里一边用 \(I_C=\beta I_B\) 强制集电流，一边又用两个结都正偏的饱和模型；两套假设互相冲突。\(V_{BE}\approx0.70\ \mathrm V\) 也只是所选直流分段模型，不是硅的普适常数。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 2.3 完整分析链
 
 - **假设：** NPN 在 \(300\ \mathrm K\) 附近，先讨论低频、低到中等注入、未击穿、无显著自热。
@@ -139,17 +144,29 @@ I_C\approx I_S\exp\!\left(\frac{V_{BE}}{V_T}\right).
 - **极限检查：** \(\alpha\to1^-\) 时 \(\beta\to\infty\)，显示很小的基区复合比例可对应很大的 \(\beta\)；这不表示真实器件能提供无限电流。
 - **失效条件：** 截止、饱和、反向有源、高注入、击穿、自热、高频存储电荷或显著 Early 效应下，简单正向有源关系不足。
 
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 结构图给出的是普通 NPN 的一阶物理图像。精确电流还受基区宽度调制、复合、串联电阻、结温和制造工艺影响。任何使用 \(\beta\) 的计算都应说明其取值来源和允许范围。
+
+</details>
 
 ### 30 秒回答
 
 “NPN 的发射极重掺杂、基区薄且轻掺杂、集电极用于收集并承受反偏。正向有源时，\(V_{BE}\) 降低 BE 势垒，电子由发射极注入并穿过薄基区；少量复合对应基极电流，大部分被反偏 BC 结收集成集电极电流。KCL 恒有 \(I_E=I_B+I_C\)，而 \(I_C\approx\beta I_B\) 只是在正向有源区的近似，\(\beta\) 会变化。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
 “我先区分恒等式和器件模型。按 \(I_B,I_C\) 流入、\(I_E\) 流出的参考方向，电荷守恒永远给 \(I_E=I_B+I_C\)。在正向有源区，BE 结正偏、BC 结反偏，\(V_{BE}\) 控制发射极注入；因为基区很薄，大部分电子到达 BC 耗尽区并被收集，只有少量在基区复合。因此可定义 \(\alpha=I_C/I_E\)、\(\beta=I_C/I_B\)，由 KCL 得 \(\beta=\alpha/(1-\alpha)\)。输运上 \(I_C\approx I_Se^{V_{BE}/V_T}\)，端口计算常用 \(I_C\approx\beta I_B\)。后者不是 BJT 饱和区规律，\(\beta\) 也随个体、偏置和温度变化，所以不能把它当精密常数。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -171,9 +188,9 @@ I_C\approx I_S\exp\!\left(\frac{V_{BE}}{V_T}\right).
 
 | 工作区 | BE 结 | BC 结 | 常用计算模型 | 检查要点 |
 |---|---|---|---|---|
-| 截止区 | 未正偏 | 未正偏 | \(I_B\approx I_C\approx0\) | 求得 \(V_{BE}<V_{BE,\mathrm{on}}\)，且 BC 也未正偏 |
-| 正向有源区 | 正偏 | 反偏 | \(V_{BE}\approx0.70\ \mathrm V,\ I_C\approx\beta I_B\) | \(I_B\ge0,\ V_{BC}<0\)，等价于 \(V_{CE}>V_{BE}\) 的严格结偏置检查 |
-| BJT 饱和区 | 正偏 | 正偏 | 可选 \(V_{BE,\mathrm{sat}}\approx0.80\ \mathrm V,\ V_{CE,\mathrm{sat}}\approx0.20\ \mathrm V\) | \(I_B\ge0,I_C\ge0,\ V_{BC}\approx0.60\ \mathrm V>0\) |
+| 截止区 | 未正偏 | 未正偏 | \(I_B\approx I_C\approx0\) | 求得 \(V_{BE}\lt V_{BE,\mathrm{on}}\)，且 BC 也未正偏 |
+| 正向有源区 | 正偏 | 反偏 | \(V_{BE}\approx0.70\ \mathrm V,\ I_C\approx\beta I_B\) | \(I_B\ge0,\ V_{BC}\lt 0\)，等价于 \(V_{CE}>V_{BE}\) 的严格结偏置检查 |
+| BJT 饱和区 | 正偏 | 正偏 | 深饱和手算可选 \(V_{BE,\mathrm{sat}}\approx0.80\ \mathrm V,\ V_{CE,\mathrm{sat}}\approx0.20\ \mathrm V\) | 除 \(I_B>0,I_C\ge0,V_{BC}>0\) 外，检查 \(\beta_{\mathrm{forced}}=I_C/I_B\lt \beta_F\)；压降精度还取决于实际器件和驱动裕量 |
 
 <figure class="ae-figure-frame" markdown="1">
 
@@ -183,6 +200,12 @@ I_C\approx I_S\exp\!\left(\frac{V_{BE}}{V_T}\right).
 </figure>
 
 门槛和压降是所选模型参数，不是突然跳变的自然常数。工程题也常用 \(V_{CE}\lesssim0.2\ \mathrm V\) 作为“BJT 深饱和”标志，但定义本质仍是两个结都正偏。
+
+**物理分区与手算近似要分开。** BC 结刚从反偏变为零偏、轻微正偏时，不代表 \(V_{CE}\) 已经降到 0.2 V。固定的 0.8/0.2 V 只适合有足够基极驱动的深饱和候选；不能用“两个电流都是正的”作为唯一验收条件。这里 \(\beta_F\) 是同一模型中的正向有源电流增益；\(\beta_{\mathrm{forced}}\lt \beta_F\) 用来排除明显驱动不足，并不保证实际饱和压降恰好等于 0.2 V。设计开关时还要按最小 \(\beta_F\) 和数据手册规定的 \(I_C/I_B\) 留裕量。
+
+例如 \(V_{BB}=1\ \mathrm V,R_B=100\ \mathrm{k\Omega},V_{CC}=5\ \mathrm V,R_C=1\ \mathrm{k\Omega}\)，发射极接地，\(\beta_F=100\)。有源候选为 \(I_B=3\ \mu\mathrm A,I_C=0.30\ \mathrm{mA},V_{CE}=4.70\ \mathrm V\)，满足 BC 反偏。若错误地先套深饱和压降，会得到 \(I_B=2\ \mu\mathrm A,I_C=4.80\ \mathrm{mA}\)，虽然电流非负，却要求 \(\beta_{\mathrm{forced}}=2400\)：基极不能提供这样的驱动，应否决该候选。
+
+若有源候选已出现 BC 轻微正偏，而固定深饱和候选又不能通过驱动检查，应写“粗分段模型处于过渡区，需更连续的器件模型或测量”，不要在两套常数之间循环套算。\(V_{BC}=0\) 是两区域边界；二极管连接的 BJT 电流镜参考管就在这个边界，可使用有源输运式的边界极限，但不应声称它的 BC 结严格反偏。
 
 <figure class="ae-figure-frame" markdown="1">
 ![图 3-4　由 BE、BC 两个结偏置构成的 BJT 工作区地图](../assets/figures/figure-3-04.svg){ .ae-figure }
@@ -197,13 +220,15 @@ flowchart TD
     A["假设：截止 / 正向有源 / 饱和"] --> B["只代入该区模型"]
     B --> C["按既定 IB、IC、IE 与电压方向列方程"]
     C --> D["求节点电压和支路电流"]
-    D --> E{"VBE、VBC、VCE 与电流<br/>满足该区条件吗？"}
+    D --> E{"结偏置、电流方向及<br/>饱和驱动检查通过吗？"}
     E -- "是" --> F["接受结果并写 Q 点"]
     E -- "否" --> G["指出矛盾，切换工作区"]
-    G --> B
+    G --> H{"其余候选已检查完吗？"}
+    H -- "否" --> B
+    H -- "是" --> I["报告模型过渡或失效，改用连续模型"]
 ~~~
 
-**图 3-5　BJT 状态判断闭环。** 若正向有源假设算出 \(V_{BC}>0\) 或 \(V_{CE}<V_{CE,\mathrm{sat}}\)，就必须停止使用 \(I_C=\beta I_B\) 并换饱和模型。
+**图 3-5　BJT 状态判断闭环。** 若有源候选违反结偏置条件，应尝试饱和模型并检查基极驱动；不把“有源式失效”直接等同于“0.2 V 深饱和式一定成立”。没有候选自洽时要报告模型边界。
 
 ### 3.2 BJT 饱和与 MOS 饱和不是同一件事
 
@@ -213,28 +238,43 @@ BJT 饱和时 BE、BC 两结都正偏，集电极电流被外部电路限制，�
 
 若 BE 结反偏、BC 结正偏，集电极与发射极角色互换，称反向有源区。因为器件掺杂和几何不对称，反向电流增益通常远小于正向 \(\beta\)。冲刺题若未明确反接，不使用该区；但工作区地图保留它，避免误以为只有三种数学可能。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 3.3 完整分析链
 
 - **假设：** 低频直流、普通硅 NPN、未击穿；题目若未另说，分段参数取 \(V_{BE,\mathrm{on}}=0.70\ \mathrm V\)、\(V_{BE,\mathrm{sat}}=0.80\ \mathrm V\)、\(V_{CE,\mathrm{sat}}=0.20\ \mathrm V\)。
 - **模型：** 截止开路；正向有源用 BE 恒压降加 \(\beta\)；饱和用两个给定端电压，不使用 \(\beta\) 强制集电流。
 - **变量与参考方向：** 沿用图 3-2；另有 \(V_{BC}=V_B-V_C\)。
 - **基本方程：** 外电路 KCL/KVL、\(I_E=I_B+I_C\) 和候选工作区模型。
-- **求解：** 对候选区求节点电压与电流，再用结偏置和电流方向检查。
+- **求解：** 对候选区求节点电压与电流，再用结偏置和电流方向检查；深饱和还检查 \(I_C/I_B\lt \beta_F\)，驱动不足或所有候选不自洽时，不强行接受常数压降解。
 - **量纲检查：** 电阻压降 \(IR\) 为 V；由 V/\(\Omega\) 求得 A；\(\beta\) 无量纲。
 - **极限检查：** 基极驱动趋零时应走向截止；基极驱动不断增大而集电极电阻固定时，\(I_C\) 最终受负载限制并进入 BJT 饱和区。
 - **失效条件：** 击穿、自热、快速开关的存储电荷、准饱和和器件参数离散会使简单分段模型不足。
+
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
 
 ### 第二遍：适用边界
 
 工作区边界在真实器件上是连续过渡，不是一条无限锋利的线。题目若给了不同 \(V_{BE}\)、\(V_{CE,\mathrm{sat}}\) 或 Ebers–Moll 模型，应以题设为准。
 
+</details>
+
 ### 30 秒回答
 
 “我用两个结判断 NPN：BE、BC 都未正偏是截止；BE 正偏且 BC 反偏是正向有源，此时才可用 \(I_C\approx\beta I_B\)；两个结都正偏是 BJT 饱和，此时集电流主要由外电路限制。算法是先假设区域、代模型、列式求解，再检查 \(V_{BE}\)、\(V_{BC}\) 或给定 \(V_{CE}\) 边界，不一致就换区。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
-“先定义 \(V_{BE}=V_B-V_E\)、\(V_{BC}=V_B-V_C\)。在分段模型里，截止要求两个结不正偏；正向有源要求 BE 正偏、BC 反偏，所以除 \(V_{BE}\approx0.7\ \mathrm V\) 外还要检查 \(V_{BC}<0\)，这时 \(I_C=\beta I_B\) 才自洽；饱和时两个结都正偏，常用 \(V_{BE,\mathrm{sat}}\approx0.8\ \mathrm V,V_{CE,\mathrm{sat}}\approx0.2\ \mathrm V\)，不能继续强迫 \(I_C=\beta I_B\)。我会把假设、求解、结偏置检查写成闭环。BJT 饱和意味着两结正偏，而 MOS 饱和是沟道夹断后仍有电流，两者不能混同。”
+“先定义 \(V_{BE}=V_B-V_E\)、\(V_{BC}=V_B-V_C\)。在分段模型里，截止要求两个结不正偏；正向有源要求 BE 正偏、BC 反偏，所以除 \(V_{BE}\approx0.7\ \mathrm V\) 外还要检查 \(V_{BC}\lt 0\)，这时 \(I_C=\beta I_B\) 才自洽；饱和时两个结都正偏，常用 \(V_{BE,\mathrm{sat}}\approx0.8\ \mathrm V,V_{CE,\mathrm{sat}}\approx0.2\ \mathrm V\)，不能继续强迫 \(I_C=\beta I_B\)。我会把假设、求解、结偏置检查写成闭环。BJT 饱和意味着两结正偏，而 MOS 饱和是沟道夹断后仍有电流，两者不能混同。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -246,7 +286,7 @@ BJT 饱和时 BE、BC 两结都正偏，集电极电流被外部电路限制，�
 
 !!! abstract "偏置题固定顺序"
 
-    先假设正向有源并求 $I_B,I_C,I_E$，再求 $V_B,V_C,V_E$，最后用 $V_{BC}<0$ 检查。图 3-6 训练基本流程，图 3-8 再加入发射极反馈；第一次先完成 Q 点，不必同时消化全部温漂和参数敏感性。
+    先假设正向有源并求 $I_B,I_C,I_E$，再求 $V_B,V_C,V_E$，最后用 $V_{BC}\lt 0$ 检查。图 3-6 训练基本流程，图 3-8 再加入发射极反馈；第一次先完成 Q 点，不必同时消化全部温漂和参数敏感性。
 
 静态工作点（quiescent point，Q 点）通常写作 \((I_{CQ},V_{CEQ})\)。偏置网络提供没有交流输入时的直流电压与电流；它的任务不是“制造信号”，而是让后来叠加的小信号不轻易撞进截止或饱和。
 
@@ -270,7 +310,7 @@ BJT 饱和时 BE、BC 两结都正偏，集电极电流被外部电路限制，�
 5. **求解：** <span class="arithmatex ae-display-math">\(\displaystyle I_B=\frac{10.0-0.70}{470\ \mathrm{k\Omega}} =19.8\ \mu\mathrm A,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle I_C=100I_B=1.98\ \mathrm{mA},\quad I_E=2.00\ \mathrm{mA},\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_{CE}=V_C=10.0-(1.98\ \mathrm{mA})(2.00\ \mathrm{k\Omega}) =6.04\ \mathrm V.\)</span>
 
 6. **量纲：** \(\mathrm{V/k\Omega=mA}\)，\(\beta\) 无量纲，故各电流与压降单位正确。
-7. **工作区检查：** \(V_B=0.70\ \mathrm V\)，所以 \(V_{BC}=0.70-6.04=-5.34\ \mathrm V<0\)；BE 正偏、BC 反偏，正向有源假设成立。Q 点为 <span class="arithmatex ae-display-math">\(\displaystyle \boxed{I_{CQ}=1.98\ \mathrm{mA},\quad V_{CEQ}=6.04\ \mathrm V}.\)</span>
+7. **工作区检查：** \(V_B=0.70\ \mathrm V\)，所以 \(V_{BC}=0.70-6.04=-5.34\ \mathrm V\lt 0\)；BE 正偏、BC 反偏，正向有源假设成立。Q 点为 <span class="arithmatex ae-display-math">\(\displaystyle \boxed{I_{CQ}=1.98\ \mathrm{mA},\quad V_{CEQ}=6.04\ \mathrm V}.\)</span>
 
 8. **极限与失效：** \(R_B\to\infty\) 时 \(I_B,I_C\to0\)；若把 \(R_B\) 降得很小，\(\beta I_B\) 可能超过集电回路能提供的电流，必须换饱和模型。
 
@@ -321,7 +361,7 @@ R_{\mathrm{TH}}=R_1\parallel R_2
 
     因而 <span class="arithmatex ae-display-math">\(\displaystyle I_C=1.261\ \mathrm{mA},\quad I_E=1.274\ \mathrm{mA},\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_E=I_ER_E=1.274\ \mathrm V,\quad V_B=V_E+0.70=1.974\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_C=12.0-I_CR_C=9.225\ \mathrm V,\quad V_{CE}=V_C-V_E=7.951\ \mathrm V.\)</span>
 
-4. **量纲与检查：** 电压除以电阻得到电流；用未舍入值计算得 \(V_{BC}=-7.251\ \mathrm V<0\)，所以正向有源成立。Q 点是 <span class="arithmatex ae-display-math">\(\displaystyle \boxed{I_{CQ}=1.261\ \mathrm{mA},\quad V_{CEQ}=7.951\ \mathrm V}.\)</span>
+4. **量纲与检查：** 电压除以电阻得到电流；用未舍入值计算得 \(V_{BC}=-7.251\ \mathrm V\lt 0\)，所以正向有源成立。Q 点是 <span class="arithmatex ae-display-math">\(\displaystyle \boxed{I_{CQ}=1.261\ \mathrm{mA},\quad V_{CEQ}=7.951\ \mathrm V}.\)</span>
 
 5. **负载线与极限：** 精确 KVL 为 <span class="arithmatex ae-display-math">\(\displaystyle V_{CE}=V_{CC}-I_CR_C-I_ER_E.\)</span>
 
@@ -330,6 +370,9 @@ R_{\mathrm{TH}}=R_1\parallel R_2
 #### 第二遍：为什么更稳
 
 当 \(I_C\) 因 \(\beta\) 或温度趋向增大时，\(I_E\) 增大使 \(V_E=I_ER_E\) 上升；在 \(V_B\) 近似固定时 \(V_{BE}=V_B-V_E\) 被压低，反过来抑制电流。这是直流负反馈。直接重算可见：\(\beta=50\) 时 \(I_C=1.110\ \mathrm{mA},V_{CE}=8.425\ \mathrm V\)；\(\beta=150\) 时 \(I_C=1.321\ \mathrm{mA},V_{CE}=7.763\ \mathrm V\)。相比图 3-6 的固定偏置，集电流变化明显变小。若模型参数 \(V_{BE}\) 降低 \(0.10\ \mathrm V\)，分子只由 \(1.46\) 增至 \(1.56\ \mathrm V\)，所选模型下电流约增 \(6.85\%\)；真实温漂还须结合 \(\beta,I_S\)、自热和元件公差。
+
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
 
 ### 4.3 完整分析链与边界
 
@@ -342,18 +385,30 @@ R_{\mathrm{TH}}=R_1\parallel R_2
 - **极限检查：** 基极驱动趋零时截止；预测电流碰到负载线低 \(V_{CE}\) 端时应检查饱和；\(R_E\) 增大能提高稳定性，但也会改变可用电压余量。
 - **失效条件：** 工作区检查失败、器件自热、参数超出题设范围、交流旁路与动态电容显著时，当前直流模型不足。
 
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 这里比较的是直流 Q 点稳定性，不分析共射电压增益、输入/输出电阻和旁路电容；这些属于第 4 章。负载线是外电路约束，不依赖晶体管是否服从恒定 \(\beta\)。
 
+</details>
+
 ### 30 秒回答
 
-“求 BJT 偏置时，我先假设正向有源，用给定 \(V_{BE}\) 和 \(\beta\) 求 \(I_B,I_C,I_E\) 与节点电压，再以 \(V_{BC}<0\) 检查。固定基极电阻的 Q 点直接随 \(\beta\) 变；分压加发射极电阻时，电流增大会抬高 \(V_E\)、压低 \(V_{BE}\)，形成直流负反馈，因此对 \(\beta\) 和温度更稳。外电路 KVL 给出负载线，Q 点是它与器件特性的交点。”
+“求 BJT 偏置时，我先假设正向有源，用给定 \(V_{BE}\) 和 \(\beta\) 求 \(I_B,I_C,I_E\) 与节点电压，再以 \(V_{BC}\lt 0\) 检查。固定基极电阻的 Q 点直接随 \(\beta\) 变；分压加发射极电阻时，电流增大会抬高 \(V_E\)、压低 \(V_{BE}\)，形成直流负反馈，因此对 \(\beta\) 和温度更稳。外电路 KVL 给出负载线，Q 点是它与器件特性的交点。”
+
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
 
 ### 第二遍：90 秒回答
 
 “以分压偏置为例，我先把基极网络化成 \(V_{\mathrm{TH}},R_{\mathrm{TH}}\)，而不是忽略基极加载。正向有源假设下，\(I_E=(\beta+1)I_B\)，所以
-\(I_B=(V_{\mathrm{TH}}-V_{BE})/[R_{\mathrm{TH}}+(\beta+1)R_E]\)。再算 \(V_E=I_ER_E,V_C=V_{CC}-I_CR_C,V_{CE}=V_C-V_E\)，最后检查 \(V_{BC}=V_B-V_C<0\)。\(R_E\) 让电流上升转化为发射极电压上升，从而降低 \(V_{BE}\)，这是稳定 Q 点的负反馈。若检查落入饱和，就丢弃 \(I_C=\beta I_B\)，改用饱和端压模型。负载线始终由 \(V_{CC}=I_CR_C+V_{CE}+I_ER_E\) 给出。”
+\(I_B=(V_{\mathrm{TH}}-V_{BE})/[R_{\mathrm{TH}}+(\beta+1)R_E]\)。再算 \(V_E=I_ER_E,V_C=V_{CC}-I_CR_C,V_{CE}=V_C-V_E\)，最后检查 \(V_{BC}=V_B-V_C\lt 0\)。\(R_E\) 让电流上升转化为发射极电压上升，从而降低 \(V_{BE}\)，这是稳定 Q 点的负反馈。若检查落入饱和，就丢弃 \(I_C=\beta I_B\)，改用饱和端压模型。负载线始终由 \(V_{CC}=I_CR_C+V_{CE}+I_ER_E\) 给出。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -481,6 +536,9 @@ g_o=\left.\frac{\partial I_C}{\partial V_{CE}}\right|_Q
 
 这里 \(I_{CQ}\) 是包含 \((1+V_{CEQ}/V_A)\) 因子后的实际偏置电流；因此第一式是所显示 Early 模型在 Q 点的局部结果，只有 \(V_{CEQ}\ll V_A\) 时才化成常用的 \(r_o\approx V_A/I_{CQ}\)。按 \(I_C\) 流入集电极、\(V_{CE}\) 为正的定义，\(V_{CE}\) 增大使 \(I_C\) 略增，输出电导为正。该模型还要求器件仍在正向有源，且 \(V_A\) 作为正幅值使用；靠近饱和、击穿或高注入时不能外推。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 5.3 完整分析链
 
 - **假设：** 已有正向有源 Q 点，\(T=300\ \mathrm K\)，\(|\tilde v_{be}|/V_T\ll1\)，低频且先忽略 Early 效应。
@@ -492,17 +550,29 @@ g_o=\left.\frac{\partial I_C}{\partial V_{CE}}\right|_Q
 - **极限检查：** \(I_{CQ}\to0\) 时本模型给 \(g_m\to0,r_\pi\to\infty\)；这提示器件走向截止，不能继续依赖同一有源线性模型。
 - **失效条件：** 增量太大、轨迹跨入截止/饱和、温度显著变化、频率高到结电容重要，或 Early 效应不能忽略。
 
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 本节只得到器件的增量参数，不计算任何共射/共基/共集放大器的完整增益。\(r_e\approx1/g_m\) 是内在发射结增量关系，不等于外接发射极电阻，也不是用万用表在任意偏置下测得的直流电阻。
+
+</details>
 
 ### 30 秒回答
 
 “晶体管先由直流偏置建立 Q 点，再在 Q 点把指数特性作一阶泰勒展开。写 \(v_{BE}=V_{BEQ}+\tilde v_{be}\)、\(i_C=I_{CQ}+\tilde i_c\)，由 \(i_C=I_Se^{v_{BE}/V_T}\) 得 \(\tilde i_c=g_m\tilde v_{be}\)，其中 \(g_m=I_{CQ}/V_T\)。若局部 \(\beta\) 已知，\(r_\pi=\beta/g_m\)，且 \(\beta\) 大时 \(r_e\approx1/g_m\)。只在增量足够小且不跨工作区时有效。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
 “放大的器件基础是偏置加局部线性化。正向有源时 \(i_C=I_Se^{v_{BE}/V_T}\)。令 \(v_{BE}=V_{BEQ}+\tilde v_{be}\)，则 \(i_C=I_{CQ}e^{\tilde v_{be}/V_T}\)。当 \(|\tilde v_{be}|\ll V_T\) 时保留一阶项，得到 \(\tilde i_c=(I_{CQ}/V_T)\tilde v_{be}\)，所以 \(g_m=I_{CQ}/V_T\)。再用 \(\tilde i_c=\beta\tilde i_b\) 得 \(r_\pi=\tilde v_{be}/\tilde i_b=\beta/g_m\)，KCL 给 \(r_e=\alpha/g_m\approx1/g_m\)。它们都是 Q 点附近的增量参数；信号过大、跨区、高频寄生或 Early 效应明显时要换更完整模型。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -537,7 +607,7 @@ i_G=C\,\frac{\mathrm dv}{\mathrm dt}
 ![图 3-10　增强型 NMOS 的截面直觉与端口参考](../assets/figures/figure-3-10.svg){ .ae-figure }
 </figure>
 
-**图 3-10　增强型 NMOS 的截面直觉与端口参考。** 栅氧把直流输入端绝缘；截面中的沟道箭头只表示形成位置，端口传统电流 \(I_D\) 仍从 D 进入、从 S 流出。
+**图 3-10　增强型 NMOS 的截面直觉与端口参考。** 栅氧把直流输入端绝缘；氧化层下的沟道细带表示反型层的位置，不是一根跨接导线。端口传统电流 \(I_D\) 从 D 进入、从 S 流出，与电子运动方向相反。
 
 当 \(V_{GS}=0\) 时，源与漏之间隔着 p 型体区，没有现成的 n 型导电沟道。栅相对源逐渐变正时：
 
@@ -554,28 +624,43 @@ i_G=C\,\frac{\mathrm dv}{\mathrm dt}
 
 **图 3-11　增强型 NMOS 的零栅偏、耗尽与反型序列。** 长沟道平方律把 \(V_{GS}=V_{TH}\) 作为强反型导电模型的分界，真实过渡连续。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 6.2 完整分析链
 
 - **假设：** 增强型长沟道 NMOS，体接源，\(V_{DS}\ge0\)，温度近似固定，氧化层未击穿。
 - **模型：** 栅—氧—半导体形成电容结构；栅场先耗尽空穴，再建立电子反型层。
 - **变量与参考方向：** \(I_D\) 流入 D、流出 S；\(V_{GS}=V_G-V_S,\ V_{DS}=V_D-V_S\)。
 - **基本方程：** 直流理想 \(I_G=0\)；动态有位移/充电电流 \(i_G=C\,\mathrm dv/\mathrm dt\)；定义 \(V_{OV}=V_{GS}-V_{TH}\)。
-- **求解：** \(V_{OV}<0\) 时强反型沟道模型关闭；\(V_{OV}\ge0\) 后由沟道电荷和 \(V_{DS}\) 决定 \(I_D\)。
+- **求解：** \(V_{OV}\lt 0\) 时强反型沟道模型关闭；\(V_{OV}\ge0\) 后由沟道电荷和 \(V_{DS}\) 决定 \(I_D\)。
 - **量纲检查：** \(V_{OV}\) 是电压；\(C\,\mathrm dv/\mathrm dt\) 为 \(\mathrm{F\cdot V/s=A}\)。
 - **极限检查：** 栅电压恒定时理想电容电流趋零；电压变化越快，充放电电流越大。
 - **失效条件：** 亚阈值电流、栅漏电、氧化层击穿、高频寄生、体偏置、短沟道和强场效应显著时需更完整模型。
+
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
 
 ### 第二遍：适用边界
 
 “\(I_G=0\)”只属于理想直流模型。真实数字开关即使平均栅漏很小，也必须反复搬运栅电荷；真实模拟输入也受栅电容和偏置泄漏限制。
 
+</details>
+
 ### 30 秒回答
 
 “增强型 NMOS 的栅由氧化层绝缘。正 \(V_{GS}\) 先排斥 p 型表面的空穴形成耗尽层，再吸引电子形成反型 n 沟道；超过 \(V_{TH}\) 后，用 \(V_{OV}=V_{GS}-V_{TH}\) 表示过驱动。理想直流栅电流近零，但栅有电容，所以电压变化时需要 \(C\,\mathrm dv/\mathrm dt\) 的充放电电流，也受漏电和氧化层耐压限制。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
 “我先定义 \(V_{GS}=V_G-V_S,V_{DS}=V_D-V_S\)，并让 \(I_D\) 从漏极流入、源极流出，暂取体接源且 \(V_{DS}\ge0\)。器件在 p 型体区里有两个 \(n^+\) 区，栅与半导体由氧化层绝缘。正栅场先使表面耗尽空穴，再吸引电子形成反型层；达到模型定义的 \(V_{TH}\) 后，反型层连接源漏，\(V_{OV}=V_{GS}-V_{TH}\) 描述沟道电荷尺度。稳态时绝缘层使理想 \(I_G=0\)，但栅本质是电容端，切换和交流下有充放电电流。阈值随工艺、温度和体偏压变化，亚阈值也不是严格零电流。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -587,7 +672,7 @@ i_G=C\,\frac{\mathrm dv}{\mathrm dt}
 
 !!! abstract "工作区只看两个量"
 
-    先算 $V_{OV}=V_{GS}-V_{TH}$。若 $V_{OV}\le0$，候选截止；若 $V_{OV}>0$，再比较 $V_{DS}$ 与 $V_{OV}$，前者较小时用三极管区式，前者不小时用饱和区式。公式算完还要重新检查不等式。
+    先算 $V_{OV}=V_{GS}-V_{TH}$。若 $V_{OV}\lt 0$，候选截止；若 $V_{OV}>0$，再比较 $V_{DS}$ 与 $V_{OV}$，前者较小时用三极管区式，前者不小时用饱和区式。本书把 $V_{OV}=0$ 归为饱和侧的零电流边界，不把边界标签当作存在非零电流的证据。公式算完还要重新检查不等式。
 
 ### 7.1 三个工作区
 
@@ -601,8 +686,8 @@ i_G=C\,\frac{\mathrm dv}{\mathrm dt}
 
 | 工作区 | 条件 | 漏电流模型 |
 |---|---|---|
-| 截止区 | \(V_{GS}<V_{TH}\) | \(I_D\approx0\) |
-| 三极管区（线性/欧姆区） | \(V_{GS}\ge V_{TH},\ 0\le V_{DS}<V_{OV}\) | \(I_D=k_n[V_{OV}V_{DS}-V_{DS}^2/2]\) |
+| 截止区 | \(V_{GS}\lt V_{TH}\) | \(I_D\approx0\) |
+| 三极管区（线性/欧姆区） | \(V_{GS}\ge V_{TH},\ 0\le V_{DS}\lt V_{OV}\) | \(I_D=k_n[V_{OV}V_{DS}-V_{DS}^2/2]\) |
 | NMOS 饱和区 | \(V_{GS}\ge V_{TH},\ V_{DS}\ge V_{OV}\) | \(I_D=\frac12k_nV_{OV}^2\) |
 
 <figure class="ae-figure-frame" markdown="1">
@@ -686,6 +771,9 @@ flowchart TD
 
 **图 3-14　NMOS 工作区判断闭环。** “先用饱和式算电流”只是候选假设；必须用算出的 \(V_{DS}\) 检查 \(V_{DS}\ge V_{OV}\)。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 7.4 完整分析链
 
 - **假设：** 长沟道、强反型、渐变沟道、低场迁移率近似常数，体接源，\(V_{DS}\ge0\)，忽略沟道长度调制。
@@ -697,17 +785,29 @@ flowchart TD
 - **极限检查：** 三极管式在 \(V_{DS}=0\) 给 \(I_D=0\)；在 \(V_{DS}=V_{OV}\) 与饱和式连续；\(V_{OV}\to0^+\) 时强反型平方律电流趋零。
 - **失效条件：** 亚阈值、速度饱和、迁移率退化、短沟道、沟道长度调制、体效应、自热或反向 \(V_{DS}\) 显著时需更完整模型。
 
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 平方律是长沟道近似。现代短沟道器件常因速度饱和等效应明显偏离平方律，实际设计应使用工艺模型或数据手册。本章最初假设 \(V_{DS}\ge0\)；若漏源反接，体二极管、端子互换和负电流参考都必须重新处理。
 
+</details>
+
 ### 30 秒回答
 
-“先算 \(V_{OV}=V_{GS}-V_{TH}\)。若 \(V_{GS}<V_{TH}\)，长沟道强反型模型给 NMOS 截止区；若 \(V_{GS}\ge V_{TH}\) 且 \(0\le V_{DS}<V_{OV}\)，是 NMOS 三极管区，用 \(I_D=k_n(V_{OV}V_{DS}-V_{DS}^2/2)\)；若 \(V_{DS}\ge V_{OV}\)，是 NMOS 饱和区，用 \(I_D=k_nV_{OV}^2/2\)。漏端夹断不等于零电流，边界代入两式得到相同电流。”
+“先算 \(V_{OV}=V_{GS}-V_{TH}\)。若 \(V_{GS}\lt V_{TH}\)，长沟道强反型模型给 NMOS 截止区；若 \(V_{GS}\ge V_{TH}\) 且 \(0\le V_{DS}\lt V_{OV}\)，是 NMOS 三极管区，用 \(I_D=k_n(V_{OV}V_{DS}-V_{DS}^2/2)\)；若 \(V_{DS}\ge V_{OV}\)，是 NMOS 饱和区，用 \(I_D=k_nV_{OV}^2/2\)。漏端夹断不等于零电流，边界代入两式得到相同电流。”
+
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
 
 ### 第二遍：90 秒回答
 
 “我先声明体接源、\(V_{DS}\ge0\) 和长沟道平方律。栅源过驱动 \(V_{OV}=V_{GS}-V_{TH}\) 决定反型电荷。三极管区的局部沟道电荷与 \(V_{OV}-V(x)\) 成正比，沿沟道积分得到 \(I_D=k_n[V_{OV}V_{DS}-V_{DS}^2/2]\)。当 \(V_{DS}=V_{OV}\) 时漏端电荷趋零而夹断，把边界代入得到 \(I_D=k_nV_{OV}^2/2\)，与饱和式连续。夹断后载流子仍由源端注入并被漏端电场扫走，不是开路。每题仍要假设区域、求解、重算 \(V_{GS},V_{DS},V_{OV}\) 并检查不等式。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -744,7 +844,7 @@ flowchart TD
 
 5. **负载线与极限：** <span class="arithmatex ae-display-math">\(\displaystyle I_D=\frac{V_{DD}-V_{DS}}{R_D}.\)</span>
 
-    它连接 \((V_{DS}=10.0\ \mathrm V,I_D=0)\) 与 \((V_{DS}=0,I_D=5.00\ \mathrm{mA})\)。\(V_G\) 降到阈值以下时 Q 点趋向截止端；增大 \(V_G\) 时平方律预测电流增加，但若算出的 \(V_{DS}<V_{OV}\)，就必须切到三极管区。
+    它连接 \((V_{DS}=10.0\ \mathrm V,I_D=0)\) 与 \((V_{DS}=0,I_D=5.00\ \mathrm{mA})\)。\(V_G\) 降到阈值以下时 Q 点趋向截止端；增大 \(V_G\) 时平方律预测电流增加，但若算出的 \(V_{DS}\lt V_{OV}\)，就必须切到三极管区。
 
 #### 第二遍：阈值敏感性
 
@@ -774,11 +874,14 @@ V_G=V_{DD}\frac{R_2}{R_1+R_2}
 
 3. **求解。** 用 mA、k\(\Omega\)、V 为一致单位，令 \(x=I_D/\mathrm{mA}\)，则 \(V_S=x\ \mathrm V\)： <span class="arithmatex ae-display-math">\(\displaystyle x=\frac12(3-x)^2 \quad\Longrightarrow\quad x^2-8x+9=0,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle x=4\pm\sqrt7.\)</span>
 
-    两个代数根约为 \(1.354\) 与 \(6.646\)。第二根会给 \(V_{OV}=3-6.646<0\)，违反饱和模型先决条件，必须排除。因此 <span class="arithmatex ae-display-math">\(\displaystyle I_D=1.354\ \mathrm{mA},\quad V_S=1.354\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_{GS}=4.00-1.354=2.646\ \mathrm V,\quad V_{OV}=1.646\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_D=12.0-(1.354\ \mathrm{mA})(2.00\ \mathrm{k\Omega}) =9.292\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_{DS}=V_D-V_S=7.937\ \mathrm V.\)</span>
+    两个代数根约为 \(1.354\) 与 \(6.646\)。第二根会给 \(V_{OV}=3-6.646\lt 0\)，违反饱和模型先决条件，必须排除。因此 <span class="arithmatex ae-display-math">\(\displaystyle I_D=1.354\ \mathrm{mA},\quad V_S=1.354\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_{GS}=4.00-1.354=2.646\ \mathrm V,\quad V_{OV}=1.646\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_D=12.0-(1.354\ \mathrm{mA})(2.00\ \mathrm{k\Omega}) =9.292\ \mathrm V,\)</span> <span class="arithmatex ae-display-math">\(\displaystyle V_{DS}=V_D-V_S=7.937\ \mathrm V.\)</span>
 
 4. **区域与量纲检查：** \(V_{GS}>V_{TH}\)，且 \(7.937\ \mathrm V\ge1.646\ \mathrm V\)，饱和假设成立；Q 点为 <span class="arithmatex ae-display-math">\(\displaystyle \boxed{I_{DQ}=1.354\ \mathrm{mA},\quad V_{DSQ}=7.937\ \mathrm V}.\)</span>
 
 5. **极限与稳定性：** 若 \(I_D\) 趋向增大，\(V_S=I_DR_S\) 上升，使 \(V_{GS}\) 和 \(V_{OV}\) 下降，抑制原来的变化；这是源极退化的直流负反馈。\(R_S\to0\) 时回到固定 \(V_{GS}\) 的强参数敏感偏置。若体不是接源而是接地，\(V_S>0\) 会产生体偏置并改变 \(V_{TH}\)，本题结果不再自洽。
+
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
 
 ### 8.3 完整分析链与边界
 
@@ -788,20 +891,32 @@ V_G=V_{DD}\frac{R_2}{R_1+R_2}
 - **基本方程：** 分压、KCL/KVL、\(V_{OV}=V_{GS}-V_{TH}\) 和候选区电流式。
 - **求解：** 允许出现非线性方程；保留全部代数根后，再按物理电压和区域条件筛选。
 - **量纲检查：** 用 mA 与 k\(\Omega\) 时乘积为 V；平方律参数为 \(\mathrm{mA/V^2}\)。
-- **极限检查：** \(V_G<V_{TH}+V_S\) 时趋向截止；负载线预测的 \(V_{DS}\) 降到 \(V_{OV}\) 以下时转三极管区；\(R_S\) 增大能增强直流反馈，但会消耗电压余量。
+- **极限检查：** \(V_G\lt V_{TH}+V_S\) 时趋向截止；负载线预测的 \(V_{DS}\) 降到 \(V_{OV}\) 以下时转三极管区；\(R_S\) 增大能增强直流反馈，但会消耗电压余量。
 - **失效条件：** 短沟道、体偏置、沟道长度调制、栅漏电、自热、器件阈值范围超出题设时需重建模型。
+
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
 
 ### 第二遍：适用边界
 
 这里仍只求器件 Q 点，不计算共源、源极跟随器等完整拓扑的增益。分压器可因 \(I_G\approx0\) 选得很大，但电阻热噪声、漏电和栅电容形成的带宽限制会阻止它无限增大。
 
+</details>
+
 ### 30 秒回答
 
 “NMOS 偏置也按假设—求解—检查。先由外电路求 \(V_G,V_S,V_D\)，算 \(V_{GS},V_{OV},V_{DS}\)，再用候选区方程求 \(I_D\)，最后检查全部不等式。固定栅压对 \(V_{TH}\) 很敏感；加入 \(R_S\) 后，电流上升会抬高源极电压、降低 \(V_{GS}\) 和 \(V_{OV}\)，形成直流负反馈。非线性方程有多个根时，必须排除违反区域条件的根。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
 “以栅分压加源电阻为例，理想直流 \(I_G=0\)，所以先由分压得到 \(V_G\)，但分压电阻仍有直流功耗。假设饱和后，写 \(V_S=I_DR_S\)、\(V_{OV}=V_G-I_DR_S-V_{TH}\)，再与 \(I_D=k_nV_{OV}^2/2\) 联立。二次方程的根不能照单全收，要逐个检查 \(V_{OV}\ge0\)；随后算 \(V_D=V_{DD}-I_DR_D\) 和 \(V_{DS}=V_D-V_S\)，验证 \(V_{DS}\ge V_{OV}\)。若失败就切换三极管式。源电阻通过 \(I_D\uparrow\to V_S\uparrow\to V_{GS}\downarrow\to I_D\downarrow\) 稳定 Q 点。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -900,14 +1015,22 @@ I_D\approx\frac12k_nV_{OV}^2(1+\lambda V_{DS}),
 
 \[
 g_o=\left.\frac{\partial I_D}{\partial V_{DS}}\right|_Q
-\approx\frac{\lambda I_{DQ}}{1+\lambda V_{DSQ}}>0,
+\approx\frac{\lambda I_{DQ}}{1+\lambda V_{DSQ}}\ge0,
 \qquad
 \boxed{r_o=\frac{1+\lambda V_{DSQ}}{\lambda I_{DQ}}}
 \approx\frac1{\lambda I_{DQ}}
 \quad(\lambda V_{DSQ}\ll1).
 \]
 
-所以增量漏电流更完整地写成
+严格正输出电导要求 \(\lambda>0\) 且 \(I_{DQ}>0\)；\(\lambda=0\) 时 \(g_o=0,r_o\to\infty\)，上面的电阻式按极限理解。同一模型下，固定 \(V_{DS}\) 对 \(V_{GS}\) 求偏导，跨导也要同步更新：
+
+\[
+g_m=\left.\frac{\partial I_D}{\partial V_{GS}}\right|_Q
+=k_nV_{OVQ}(1+\lambda V_{DSQ})
+=\frac{2I_{DQ}}{V_{OVQ}}.
+\]
+
+只有忽略沟道长度调制因子时，才退回上一节的 \(g_m=k_nV_{OVQ}\)。所以增量漏电流更完整地写成
 
 \[
 \tilde i_d\approx g_m\tilde v_{gs}+\frac{\tilde v_{ds}}{r_o}.
@@ -922,7 +1045,12 @@ V_{TH}=V_{TH0}+\gamma
 \left(\sqrt{2\phi_F+V_{SB}}-\sqrt{2\phi_F}\right)
 \]
 
+其中 \(V_{TH0}\) 是体接源时的阈值，\(\phi_F>0\) 表示本式采用的体区费米势**幅值**，\(\gamma\) 是体效应系数；\(\phi_F,V_{SB},V_{TH}\) 都以 V 为单位，\(\gamma\) 以 \(\mathrm{V^{1/2}}\) 为单位。
+
 该式要求源—体 PN 结保持反偏；按本章 NMOS 约定，通常取 \(V_{SB}=V_S-V_B\ge0\)。此时 \(V_{SB}>0\) 通常提高 \(V_{TH}\)，减小同一 \(V_{GS}\) 下的电流；小信号会额外出现体跨导 \(g_{mb}\)。\(\gamma\) 的单位为 \(\mathrm{V^{1/2}}\)，根号内是电压。若 \(V_{SB}\) 足够负，源—体结会正偏；若体接源而漏端反向到足够低的电位，漏—体寄生二极管也会正偏。此时只调整阈值的体效应模型以及最初的 \(V_{DS}\ge0\) 方程都失效，必须显式加入体二极管。图 3-16 明确体接源且 \(V_{DS}\ge0\)，因而不启用这些效应。
+
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
 
 ### 9.3 完整分析链
 
@@ -930,29 +1058,117 @@ V_{TH}=V_{TH0}+\gamma
 - **模型：** \(i_D=\frac12k_n(v_{GS}-V_{TH})^2\)，在 Q 点作一阶泰勒展开。
 - **变量与参考方向：** 总量为大写直流量加带波浪号增量；\(I_D\) 入 D 出 S。
 - **基本方程：** \(\tilde i_d=(\partial i_D/\partial v_{GS})_Q\tilde v_{gs}\)；深入轨再加 \((\partial i_D/\partial v_{DS})_Q\tilde v_{ds}\)。
-- **求解：** \(g_m=k_nV_{OVQ}=2I_{DQ}/V_{OVQ}\)；有沟道长度调制时 \(r_o=(1+\lambda V_{DSQ})/(\lambda I_{DQ})\)，在 \(\lambda V_{DSQ}\ll1\) 时近似为 \(1/(\lambda I_{DQ})\)。
+- **求解：** 忽略沟道长度调制时 \(g_m=k_nV_{OVQ}\)；保留时 \(g_m=k_nV_{OVQ}(1+\lambda V_{DSQ})\)。两者都可写成 \(2I_{DQ}/V_{OVQ}\)，但电流必须来自同一个模型。有沟道长度调制时 \(r_o=(1+\lambda V_{DSQ})/(\lambda I_{DQ})\)，在 \(\lambda V_{DSQ}\ll1\) 时近似为 \(1/(\lambda I_{DQ})\)。
 - **量纲检查：** \(k_nV_{OV}\) 与 \(I_D/V_{OV}\) 均为 S；\(1/(\lambda I_D)\) 为 \(\Omega\)。
 - **极限检查：** \(V_{OVQ}\to0^+\) 时平方律给 \(I_D\to0,g_m\to0\)，器件接近截止；\(\lambda\to0\) 时 \(r_o\to\infty\)。
 - **失效条件：** 增量跨入截止/三极管、短沟道偏离平方律、体不接源、高频电容、自热或大信号失真显著。
+
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
 
 ### 第二遍：适用边界
 
 \(g_m=2I_D/V_{OV}\) 不是所有 MOSFET 在所有工艺和反型程度下的精确规律；它来自本章长沟道强反型平方律。现代短沟道器件要用工艺模型或测得的 \(g_m/I_D\)。
 
+</details>
+
 ### 30 秒回答
 
 “在长沟道 NMOS 饱和区，\(I_D=k_nV_{OV}^2/2\)。在 Q 点对 \(V_{GS}\) 求导，得到 \(g_m=k_nV_{OVQ}\)；再利用 Q 点电流式，得到等价形式 \(g_m=2I_{DQ}/V_{OVQ}\)。于是小信号有 \(\tilde i_d\approx g_m\tilde v_{gs}\)。它只在偏置点附近、增量远小于过驱动且不跨工作区时成立。”
+
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
 
 ### 第二遍：90 秒回答
 
 “先写 \(v_{GS}=V_{GSQ}+\tilde v_{gs}\)、\(i_D=I_{DQ}+\tilde i_d\)。饱和平方律是 \(i_D=k_n(v_{GS}-V_{TH})^2/2\)，所以 Q 点斜率
 \(g_m=(\partial i_D/\partial v_{GS})_Q=k_nV_{OVQ}\)。因为 \(I_{DQ}=k_nV_{OVQ}^2/2\)，也可写成 \(2I_{DQ}/V_{OVQ}\)。精确展开的二阶/一阶尺度是 \(|\tilde v_{gs}|/(2V_{OVQ})\)，这给出小信号边界。若考虑沟道长度调制，\(I_D\) 还乘 \(1+\lambda V_{DS}\)，局部结果为 \(r_o=(1+\lambda V_{DSQ})/(\lambda I_{DQ})\)；只有 \(\lambda V_{DSQ}\ll1\) 时才近似为 \(1/(\lambda I_{DQ})\)。体不接源时还会有阈值变化和 \(g_{mb}\)。”
 
+</details>
+
 ### 本节练习与递进追问
 
 1. 在相同 \(I_{DQ}\) 下把 \(V_{OVQ}\) 减半，长沟道平方律的 \(g_m\) 怎样变化？为保持同一电流，\(k_n\) 必须怎样变化？
 2. 只把 \(\lambda\) 加倍而 Q 点电流近似不变，\(r_o\) 怎样变化？
 3. 为什么 MOS 的“小信号足够小”应与 \(V_{OVQ}\) 比较，而 BJT 常与 \(V_T\) 比较？
+
+<a id="complementary-transistors"></a>
+
+## 9A. 从 N 型器件迁移到 PNP 与 PMOS
+
+后面电流镜和互补输出级会用到 P 型器件。不能只把符号中的 N 改成 P，再照抄同一组电压和电流方向。先把“哪个端更高”“正电流沿哪里流”重新定义，方程才不会丢负号。
+
+<figure class="ae-figure-frame" markdown="1">
+![PNP 与 PMOS 的偏置、端口方向和公共地](../assets/figures/complementary-transistors.svg){ .ae-figure }
+<figcaption markdown="1">下面两套例题的完整连接。PNP 的基流从器件流向基极电阻；PMOS 的直流栅流近零。高侧器件把电源电流送到下方负载，与第 7 章低侧镜吸收电流的角色互补。</figcaption>
+</figure>
+
+### 9A.1 PNP：发射极电位最高，传统电流从 E 流入
+
+NPN 正向有源时通常 $V_C>V_B>V_E$；PNP 对应为 $V_E>V_B>V_C$。PNP 符号的发射极箭头**指向基极侧**，与 NPN 的向外箭头相反。
+
+本节用正的电流幅值 $I_{EP},I_{CP},I_{BP}$：$I_{EP}$ 从 E 流入器件，$I_{CP}$ 从 C 流出、$I_{BP}$ 从 B 流出。以发射极对基极电压 $V_{EB}=V_E-V_B$ 表示正向驱动，有
+
+\[
+V_{EB}\approx0.70\,\mathrm V,\qquad
+I_{CP}\approx\beta I_{BP},\qquad I_{EP}=I_{CP}+I_{BP}.
+\]
+
+若坚持使用 NPN 时“流入 C 为正”的参考，则 PNP 的 $I_C$ 是负数；两种记法都可以，但不能把带符号电流与幅值混算。PNP 饱和同样指两个结正偏；检查的是 C 相对 B 的 PN 结偏置，不能只看 $V_{CE}$ 是否为负。
+
+**完整偏置例。** PNP 的 E 接 $+5.00\,\mathrm V$，B 经 $100\,\mathrm{k\Omega}$ 接地，C 经 $1.00\,\mathrm{k\Omega}$ 接地，取 $\beta=50,V_{EB}=0.70\,\mathrm V$。假设有源：
+
+\[
+V_B=5.00-0.70=4.30\,\mathrm V,\qquad
+I_{BP}=\frac{4.30}{100\,\mathrm{k\Omega}}=43.0\,\mu\mathrm A,
+\]
+
+\[
+I_{CP}=2.15\,\mathrm{mA},\qquad
+V_C=I_{CP}R_C=2.15\,\mathrm V,\qquad V_{EC}=2.85\,\mathrm V.
+\]
+
+自检：$5.00>4.30>2.15$，E–B 正偏、C–B 反偏，有源假设自洽；C 电流经电阻流向地，故 $V_C$ 为正。这里不能用 NPN 的 $V_C=V_{CC}-I_CR_C$，因为本例集电电阻另一端是地，不是正电源。
+
+### 9A.2 PMOS：用源对栅电压和漏电流幅值
+
+令 $V_{SG}=V_S-V_G$、$V_{SD}=V_S-V_D$，用 $I_P\ge0$ 表示由 S 流向 D 的传统电流幅值，体接源。PMOS 的带符号阈值 $V_{TH,p}\lt 0$，定义
+
+\[
+V_{OV,p}=V_{SG}-|V_{TH,p}|,\qquad k_p=\mu_pC_{ox}W/L>0.
+\]
+
+在长沟道、忽略沟道长度调制且 $V_{SD}\ge0$ 的模型中：
+
+| 状态 | 条件 | 电流幅值 |
+|---|---|---|
+| 截止 | $V_{OV,p}\lt 0$ | $I_P\approx0$ |
+| 三极管区 | $V_{OV,p}>0,\ 0\le V_{SD}\lt V_{OV,p}$ | $I_P=k_p(V_{OV,p}V_{SD}-V_{SD}^2/2)$ |
+| 饱和区 | $V_{OV,p}\ge0,\ V_{SD}\ge V_{OV,p}$ | $I_P=k_pV_{OV,p}^2/2$ |
+
+等号仍按本章约定归饱和侧；若电流仍定义为“流入漏极”，则 $I_D=-I_P$。源保持不变、栅电位下降时，$V_{SG}$ 增大，导通增强；“栅电压升高使电流增大”的 NMOS 直觉不能直接迁移。
+
+**完整偏置例。** PMOS 的 S 与体接 $+5.00\,\mathrm V$，G 接理想 $+3.00\,\mathrm V$，D 经 $2.00\,\mathrm{k\Omega}$ 接地；$V_{TH,p}=-1.00\,\mathrm V,k_p=1.00\,\mathrm{mA/V^2}$。先假设饱和：
+
+\[
+V_{SG}=2.00\,\mathrm V,\quad V_{OV,p}=1.00\,\mathrm V,\quad
+I_P=0.500\,\mathrm{mA},
+\]
+
+\[
+V_D=I_PR_D=1.00\,\mathrm V,\quad
+V_{SD}=5.00-1.00=4.00\,\mathrm V\ge V_{OV,p}.
+\]
+
+因此候选自洽。把 G 提高到 $4.50\,\mathrm V$ 后，$V_{SG}=0.50\,\mathrm V\lt |V_{TH,p}|$，模型转为截止，D 被电阻拉到地。
+
+**独立变式：** 仅把 PNP 例中的 $R_C$ 改为 $3.00\,\mathrm{k\Omega}$，原有源候选还成立吗？
+
+??? success "完成后核对"
+
+    基流候选仍为 $43.0\,\mu\mathrm A$，但 $V_C=2.15\,\mathrm{mA}\times3.00\,\mathrm{k\Omega}=6.45\,\mathrm V$，高于发射极电源，且 C–B 不再反偏。有源候选失效；须重新用饱和模型求电流并检查驱动，不能宣称无源集电电阻把节点抬到电源以上。
 
 ## 10. P0：BJT 与 MOSFET 的严谨比较
 
@@ -995,6 +1211,9 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 这个算例只比较给定模型和给定过驱动，不证明“任何 BJT 永远优于任何 MOSFET”。若改变反型程度、器件尺寸、噪声目标、速度或工艺，结论可能变化。
 
+<details markdown="1">
+<summary>复盘：假设、方程与自检（展开）</summary>
+
 ### 10.2 完整分析链
 
 - **假设：** 两器件都已偏置在可线性化的放大工作区，比较低频小信号，BJT 取正向有源，NMOS 取长沟道强反型饱和。
@@ -1006,17 +1225,29 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 - **极限检查：** 理想 MOS 频率趋零时栅电容电流趋零；频率升高时输入不再表现为纯开路。
 - **失效条件：** 弱反型、短沟道、高频、噪声、功率、击穿或热约束成为主导时，表中一阶比较不够。
 
+</details>
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 比较表用于建立选择维度，不是器件选型结论。实际电路还要比较封装、成本、匹配、输入共模、输出摆幅、可靠性和制造平台。
+
+</details>
 
 ### 30 秒回答
 
 “更严谨地说，正向有源 BJT 的 \(I_C\) 主要由 \(V_{BE}\) 的指数输运决定，\(I_C\approx\beta I_B\) 是端口近似；NMOS 的 \(I_D\) 由 \(V_{GS}-V_{TH}\)、\(V_{DS}\) 和工作区决定。小信号时二者都可写成跨导受控电流源。BJT 需要非零基极输入电流并有 \(r_\pi\)，理想 MOS 直流栅电流近零但有动态栅电容。”
 
+<details markdown="1">
+<summary>口述训练：90 秒展开（第二遍）</summary>
+
 ### 第二遍：90 秒回答
 
 “我不会只说 BJT 电流控制、MOS 电压控制。BJT 微观上由 \(V_{BE}\) 改变载流子注入，正向有源端口关系可写 \(I_C\approx\beta I_B\)，但 \(\beta\) 不稳定；MOS 由绝缘栅电场改变反型沟道，直流 \(I_G\approx0\)，动态仍要搬运栅电荷。偏置后，两者都线性化成 \(\tilde i_o=g_m\tilde v_i\)。同电流时 BJT 模型有 \(g_m/I=1/V_T\)，长沟道强反型 MOS 有 \(g_m/I=2/V_{OV}\)，所以要给温度和过驱动才能比较。还要区分各自工作区，特别是 BJT 饱和是两结正偏，而 MOS 饱和是夹断后仍有电流。”
+
+</details>
 
 ### 本节练习与递进追问
 
@@ -1044,7 +1275,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 B-1"
 
-    截止假设给 \(I_B=I_C=0,V_B=0,V_C=5\ \mathrm V\)；\(V_{BE}=0<0.70\ \mathrm V,V_{BC}=-5\ \mathrm V\)，故答案为**截止**。
+    截止假设给 \(I_B=I_C=0,V_B=0,V_C=5\ \mathrm V\)；\(V_{BE}=0\lt 0.70\ \mathrm V,V_{BC}=-5\ \mathrm V\)，故答案为**截止**。
 
 #### 状态案例 B-2：小基极驱动
 
@@ -1056,7 +1287,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 B-2"
 
-    假设正向有源，\(I_B=(1.0-0.70)/100\ \mathrm{k\Omega}=3.0\ \mu\mathrm A\)，\(I_C=0.300\ \mathrm{mA}\)，\(V_C=4.70\ \mathrm V\)。\(V_{BC}=0.70-4.70=-4.00\ \mathrm V<0\)，故答案为**正向有源**。
+    假设正向有源，\(I_B=(1.0-0.70)/100\ \mathrm{k\Omega}=3.0\ \mu\mathrm A\)，\(I_C=0.300\ \mathrm{mA}\)，\(V_C=4.70\ \mathrm V\)。\(V_{BC}=0.70-4.70=-4.00\ \mathrm V\lt 0\)，故答案为**正向有源**。
 
 #### 状态案例 B-3：强驱动导致饱和
 
@@ -1080,7 +1311,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 B-4"
 
-    截止假设给 \(V_B=1.2\ \mathrm V,V_E=1.0\ \mathrm V\)，故 \(V_{BE}=0.20\ \mathrm V<0.70\ \mathrm V\)；\(V_C=5.0\ \mathrm V,V_{BC}=-3.8\ \mathrm V\)。答案为**截止**。
+    截止假设给 \(V_B=1.2\ \mathrm V,V_E=1.0\ \mathrm V\)，故 \(V_{BE}=0.20\ \mathrm V\lt 0.70\ \mathrm V\)；\(V_C=5.0\ \mathrm V,V_{BC}=-3.8\ \mathrm V\)。答案为**截止**。
 
 #### 状态案例 B-5：抬高发射极但仍有源
 
@@ -1104,7 +1335,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 B-6"
 
-    有源假设给 \(I_B=10.0\ \mu\mathrm A,I_C=1.00\ \mathrm{mA},V_C=-0.50\ \mathrm V\)，从而 \(V_{BC}>0\)，失败。饱和模型给 \(I_B=9.0\ \mu\mathrm A,I_C=0.300\ \mathrm{mA},V_{BC}=0.60\ \mathrm V\)；答案为**饱和**，强迫电流增益 \(I_C/I_B=33.3<100\)。
+    有源假设给 \(I_B=10.0\ \mu\mathrm A,I_C=1.00\ \mathrm{mA},V_C=-0.50\ \mathrm V\)，从而 \(V_{BC}>0\)，失败。饱和模型给 \(I_B=9.0\ \mu\mathrm A,I_C=0.300\ \mathrm{mA},V_{BC}=0.60\ \mathrm V\)；答案为**饱和**，强迫电流增益 \(I_C/I_B=33.3\lt 100\)。
 
 ### 11.2 NMOS 六例
 
@@ -1118,7 +1349,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 M-1"
 
-    \(V_{GS}=0.50\ \mathrm V<V_{TH}\)，截止模型给 \(I_D=0,V_D=5.0\ \mathrm V,V_{DS}=5.0\ \mathrm V\)。答案为**截止**。
+    \(V_{GS}=0.50\ \mathrm V\lt V_{TH}\)，截止模型给 \(I_D=0,V_D=5.0\ \mathrm V,V_{DS}=5.0\ \mathrm V\)。答案为**截止**。
 
 #### 状态案例 M-2：有足够漏源余量
 
@@ -1142,7 +1373,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 M-3"
 
-    饱和假设给 \(I_D=4.50\ \mathrm{mA},V_{DS}=0.50\ \mathrm V<3.0\ \mathrm V\)，失败。三极管区联立负载线 \(I_D=(5-V_{DS})/1\ \mathrm{k\Omega}\) 得 \(V_{DS}^2-8V_{DS}+10=0\)。根为 \(4\pm\sqrt6\ \mathrm V\)，只保留 \(V_{DS}=1.551\ \mathrm V<3.0\ \mathrm V\)，于是 \(I_D=3.449\ \mathrm{mA}\)。答案为**三极管区**。
+    饱和假设给 \(I_D=4.50\ \mathrm{mA},V_{DS}=0.50\ \mathrm V\lt 3.0\ \mathrm V\)，失败。三极管区联立负载线 \(I_D=(5-V_{DS})/1\ \mathrm{k\Omega}\) 得 \(V_{DS}^2-8V_{DS}+10=0\)。根为 \(4\pm\sqrt6\ \mathrm V\)，只保留 \(V_{DS}=1.551\ \mathrm V\lt 3.0\ \mathrm V\)，于是 \(I_D=3.449\ \mathrm{mA}\)。答案为**三极管区**。
 
 #### 状态案例 M-4：源极抬高造成截止
 
@@ -1154,7 +1385,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 M-4"
 
-    \(V_{GS}=1.8-1.0=0.80\ \mathrm V<V_{TH}\)，所以 \(I_D=0,V_D=5.0\ \mathrm V,V_{DS}=4.0\ \mathrm V\)。答案为**截止**。
+    \(V_{GS}=1.8-1.0=0.80\ \mathrm V\lt V_{TH}\)，所以 \(I_D=0,V_D=5.0\ \mathrm V,V_{DS}=4.0\ \mathrm V\)。答案为**截止**。
 
 #### 状态案例 M-5：源极抬高后仍饱和
 
@@ -1178,7 +1409,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
 ??? success "核对 M-6"
 
-    饱和式给 \(I_D=2.00\ \mathrm{mA},V_{DS}=0<2.0\ \mathrm V\)，失败。三极管式与 \(I_D=(2-V_{DS})/1\ \mathrm{k\Omega}\) 联立，得 \(V_{DS}^2-6V_{DS}+4=0\)。只保留 \(V_{DS}=3-\sqrt5=0.764\ \mathrm V<2.0\ \mathrm V\)，于是 \(I_D=1.236\ \mathrm{mA}\)。答案为**三极管区**。
+    饱和式给 \(I_D=2.00\ \mathrm{mA},V_{DS}=0\lt 2.0\ \mathrm V\)，失败。三极管式与 \(I_D=(2-V_{DS})/1\ \mathrm{k\Omega}\) 联立，得 \(V_{DS}^2-6V_{DS}+4=0\)。只保留 \(V_{DS}=3-\sqrt5=0.764\ \mathrm V\lt 2.0\ \mathrm V\)，于是 \(I_D=1.236\ \mathrm{mA}\)。答案为**三极管区**。
 
 ### 11.3 状态画廊的共同检查
 
@@ -1186,9 +1417,14 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 - 六个 MOS 案例都先算 \(V_{OV}\)，再比较 \(V_{DS}\)；大 \(V_G\) 不保证饱和，负载可能把 \(V_D\) 拉低而进入三极管区。
 - 每个二次方程都同时用了器件方程和负载线；排除根的依据是候选区不等式与电源可实现范围，而不是“挑看起来顺眼的根”。
 
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
+
 ### 第二遍：适用边界
 
 画廊使用统一的分段 BJT 模型和长沟道 NMOS 模型，只用于状态训练。真实边界连续，且参数、温度、体效应、自热、击穿及短沟道效应会移动结果。
+
+</details>
 
 ## 12. 面试高频口答索引
 
@@ -1200,13 +1436,18 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 | \(\beta\) 是什么，为什么不可靠？ | 正向有源时 \(\beta=I_C/I_B\)，且 \(\beta=\alpha/(1-\alpha)\)；它随个体、偏置、温度和 \(V_{CE}\) 变，不能当精密常数。 | 从 \(I_E=I_B+I_C\) 推出与 \(\alpha\) 的关系；强调 \(\beta I_B\) 是端口近似，饱和时集电流由外电路限制，应靠发射极反馈稳定偏置。 | 边界：只在给定正向有源工作点附近。追问一：\(\alpha\) 接近 1 时为何 \(\beta\) 很敏感？追问二：怎样降低偏置对 \(\beta\) 的依赖？ |
 | 怎样判断 BJT 工作区？ | 假设区域、代模型、列 KCL/KVL、求解，再检查 \(V_{BE},V_{BC}\) 和电流方向；矛盾就换区。 | 截止是两结不正偏，正向有源是 BE 正偏/BC 反偏，饱和是两结都正偏；有源假设若给 \(V_{BC}>0\)，立即停止使用 \(\beta I_B\)。 | 边界：结偏置过渡连续，分段压降由题设决定。追问一：为何只看 \(V_{CE}\) 不够根本？追问二：BJT 饱和与 MOS 饱和有何不同？ |
 | 为什么 MOS 栅电流约为零？ | 栅与半导体之间有绝缘氧化层，理想稳态没有导电通路，所以 \(I_G\approx0\)。 | 栅电场仍能通过电容耦合改变表面电荷，先耗尽再反型；动态时有 \(i=C\,\mathrm dv/\mathrm dt\) 和栅电荷，实际还有漏电与氧化层击穿。 | 边界：只指理想低频直流。追问一：开关损耗为何仍与栅电荷有关？追问二：输入电阻能否在任意频率都视为无穷大？ |
-| NMOS 三个区怎样区分？ | 先算 \(V_{OV}=V_{GS}-V_{TH}\)：低于阈值截止；\(0\le V_{DS}<V_{OV}\) 为三极管；\(V_{DS}\ge V_{OV}\) 为饱和。 | 给出两区电流式，说明 \(V_{DS}=V_{OV}\) 时连续；夹断是漏端反型电荷趋零，载流子仍被电场扫到漏端。 | 边界：体接源、\(V_{DS}\ge0\)、长沟道强反型。追问一：为何大 \(V_G\) 仍可能处于三极管区？追问二：夹断为何不是断路？ |
+| NMOS 三个区怎样区分？ | 先算 \(V_{OV}=V_{GS}-V_{TH}\)：低于阈值截止；\(0\le V_{DS}\lt V_{OV}\) 为三极管；\(V_{DS}\ge V_{OV}\) 为饱和。 | 给出两区电流式，说明 \(V_{DS}=V_{OV}\) 时连续；夹断是漏端反型电荷趋零，载流子仍被电场扫到漏端。 | 边界：体接源、\(V_{DS}\ge0\)、长沟道强反型。追问一：为何大 \(V_G\) 仍可能处于三极管区？追问二：夹断为何不是断路？ |
 | 怎样推导 \(g_m\)？ | 在 Q 点对控制电压求导：BJT 得 \(I_{CQ}/V_T\)，长沟道饱和 NMOS 得 \(k_nV_{OVQ}=2I_{DQ}/V_{OVQ}\)。 | 先写总量=直流+增量，再作一阶泰勒展开；BJT 的小量尺度是 \(V_T\)，MOS 平方律的尺度是 \(V_{OVQ}\)，并说明二阶项和跨区边界。 | 边界：必须已有稳定 Q 点且增量足够小。追问一：同电流时两者 \(g_m/I\) 如何比较？追问二：信号变大后首先丢失什么？ |
 | 怎样严谨表述 BJT 与 MOS 的“控制”？ | BJT 正向有源电流主要由 \(V_{BE}\) 指数输运决定，\(\beta I_B\) 是端口关系；MOS 漏电流由栅场建立的 \(V_{OV}\) 与 \(V_{DS}\) 决定。 | 小信号时两者都可写电压控制的跨导源；BJT 基极有非零电流和 \(r_\pi\)，理想 MOS 直流栅电流近零但有电容。选择还受噪声、速度、功率与工艺约束。 | 边界：口语简称不能替代模型。追问一：为何 MOS 不是“完全不需要输入电流”？追问二：为何不能无条件说 BJT 的 \(g_m\) 总更大？ |
+
+<details markdown="1">
+<summary>第二遍：适用边界与反例（展开）</summary>
 
 ### 第二遍：适用边界
 
 口答索引不能替代题图。面试官一旦改变温度、参考方向、体连接、漏源极性、频率或器件模型，应回到“假设 → 模型 → 变量与参考方向 → 基本方程 → 求解 → 量纲 → 极限 → 失效条件”重新作答。
+
+</details>
 
 ## 13. 章末概念检查表
 
@@ -1241,7 +1482,7 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 | 二次方程两个根都保留 | 某根常违反 \(V_{OV}\ge0\) 或区域范围 | 把每个根代回全部不等式 |
 | 混淆 Q 点总量和小信号增量 | \(g_m,r_\pi\) 是切线参数，不是直流比值 | 明写 \(v=V_Q+\tilde v\)、\(i=I_Q+\tilde i\) |
 | 无条件套用平方律 | 现代短沟道、弱反型会明显偏离 | 先声明长沟道强反型，否则用工艺模型 |
-| 忽略 \(r_o\) 的正负号与参考 | 输出电流随输出电压的斜率依方向而定 | 沿本章方向写 \(g_o>0,r_o=1/g_o>0\) |
+| 忽略 \(r_o\) 的正负号与参考 | 输出电流随输出电压的斜率依方向而定 | 沿本章方向输出电导非负；\(g_o>0\) 时 \(r_o=1/g_o>0\)，忽略输出调制时 \(g_o=0,r_o\to\infty\) |
 | 用典型 \(\beta\) 或 \(V_{TH}\) 做唯一偏置结论 | 器件和温度离散会移动 Q 点 | 做参数范围分析并引入发射极/源极反馈 |
 
 ## 15. 章末练习：使用带图题库
@@ -1252,4 +1493,4 @@ g_{m,\mathrm{MOS}}=\frac{2(1.00\ \mathrm{mA})}{0.20\ \mathrm V}
 
     先判工作区，再选模型和列方程；算完必须回查 BJT 两个结或 MOS 的 $V_{GS},V_{DS},V_{OV}$。独立完成后再打开[详细解答 T-01～T-14](../exercises/详细解答.md#t-01)。
 
-能从 Q 点进入小信号模型后，再进入[第 4 章](04-基本放大电路.md)。
+能从 Q 点进入小信号模型后，先完成 [03A 频域工具章](03A-交流相量与频域工具.md)的复数、相量、阻抗与分贝入门，再进入[第 4 章](04-基本放大电路.md)。拉普拉斯与多零极点推导可随第 6 章第二遍补读。

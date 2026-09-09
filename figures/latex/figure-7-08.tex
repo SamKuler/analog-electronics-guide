@@ -1,19 +1,16 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (45,115) rectangle (45+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (61,157) {$v_1$、$v_2$ 同升};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (61,202) {纯共模};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (230,190) -- (260,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (270,115) rectangle (270+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (286,157) {尾源有限 $r_o$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (286,202) {$\Delta i_t\ne0$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (455,190) -- (485,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (495,115) rectangle (495+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (511,157) {完全对称};
-\node[align=center,text width=1.55cm,text=AEmuted,inner sep=0pt,font={\tiny}] at (587,208) {$v_{o1}$、$v_{o2}$\\同向移动};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (680,190) -- (710,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (736,157) {存在失配};
-\node[align=center,text width=1.55cm,text=AEmuted,inner sep=0pt,font={\tiny}] at (812,208) {差分输出也\\出现 $A_c$};
+\begin{tikzpicture}[font=\small]
+  \matrix (m) [matrix of nodes,nodes={align=center,minimum height=14mm,inner sep=3mm},
+    column 1/.style={nodes={minimum width=3cm}},
+    column 2/.style={nodes={minimum width=4cm}},
+    column 3/.style={nodes={minimum width=4.2cm}},row sep=1mm] {
+    同一纯共模输入 $v_1=v_2$ & 尾部与单端响应 & 差分输出\\
+    理想尾源、完全匹配 & $\Delta i_t=0$，$A_{c1}=A_{c2}=0$ & $v_{od}=0$\\
+    有限尾阻、完全匹配 & $\Delta i_t\ne0$，两侧同向移动 & $v_{o1}=v_{o2}$，仍有 $v_{od}=0$\\
+    有限尾阻、存在失配 & 两侧共模增益通常不相等 & $A_{c,\mathrm{diff}}$ 通常不为 $0$\\
+  };
+  \draw[AEmuted] (m-1-1.south west)--(m-1-3.south east);
+  \foreach \r in {2,3}
+    \draw[AEmuted!40] (m-\r-1.south west)--(m-\r-3.south east);
+  \node[below=5mm of m,font=\scriptsize]
+    {三种条件是并列比较，不是先后发生的过程；使用低频模型并忽略输入管 $r_o$。};
 \end{tikzpicture}

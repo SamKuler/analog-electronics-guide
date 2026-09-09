@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>运算放大器反馈实验</title>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
   <style>
     :root {
       color-scheme: light dark;
@@ -76,6 +77,7 @@
       <p class="eyebrow">AE · FEEDBACK BENCH 03</p>
       <h1>运放闭环与削顶</h1>
       <p class="lede">把“理想电阻比”与“有限开环增益”分开看；若计算输出越过电源轨，图中按简化的对称轨限幅。</p>
+      <a class="chapter-link" id="chapterLink" href="../guide/05-运算放大器/#4-p0反相放大器kcl-主模板">返回第 5 章：反相放大器</a>
     </header>
 
     <section class="controls" aria-label="运算放大器反馈参数">
@@ -86,6 +88,13 @@
       <label for="openLoopGain"><span>开环增益 A <small>V/V</small></span><input id="openLoopGain" type="number" min="1" max="10000000" step="100" value="100000" inputmode="numeric"></label>
       <label for="supplyRail"><span>对称电源轨 ±V<sub>S</sub> <small>V</small></span><input id="supplyRail" type="number" min="1" max="30" step="0.1" value="12" inputmode="decimal"></label>
     </section>
+
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img id="circuitImage" src="../assets/figures/figure-5-08.svg" alt="反相放大器：输入经Rin进入反相端，Rf从输出返回反相端，同相端接地">
+      <figcaption id="circuitCaption">反相：输入经 R<sub>in</sub> 接反相端，R<sub>f</sub> 从输出返回反相端，同相端接公共地。图示电源取 ±V<sub>S</sub>；有限 A 计算保留 v<sub>+</sub>−v<sub>−</sub>，不预先强令虚短。</figcaption>
+    </figure>
 
     <section class="metrics" aria-live="polite" aria-label="闭环读数">
       <div class="metric"><span>理想闭环增益</span><strong id="idealGainReadout">−4.000 V/V</strong></div>
@@ -106,7 +115,8 @@
     <footer>模型限制：只演示低频、纯电阻负反馈和对称理想轨限；忽略 GBW、压摆率、输入共模范围、输出电流、失调、噪声及距离真实电源轨的余量。</footer>
   </main>
 
-  <script>
+  <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
     "use strict";
     function clampNumber(value, minimum, maximum, fallback) {
       const number = Number(value);
@@ -155,6 +165,9 @@
       const detailLine = document.getElementById("detailLine");
       const formulaLine = document.getElementById("formulaLine");
       const inputResistanceLabel = document.getElementById("inputResistanceLabel");
+      const circuitImage = document.getElementById("circuitImage");
+      const circuitCaption = document.getElementById("circuitCaption");
+      const chapterLink = document.getElementById("chapterLink");
 
       function svgElement(name, attributes = {}, text = "") {
         const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -184,8 +197,17 @@
       }
 
       function render() {
+        if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
         const model = sanitizedModel();
         const isInverting = model.mode === "inverting";
+        circuitImage.src = `../assets/figures/${isInverting ? "figure-5-08" : "figure-5-11"}.svg`;
+        const topology = isInverting
+          ? "反相：输入经 Rin 接反相端，Rf 从输出返回反相端，同相端接公共地。"
+          : "同相：输入直接接同相端，反相端由 Rf 接输出、Rg 接公共地，构成反馈分压。";
+        circuitImage.alt = topology;
+        circuitCaption.textContent = `${topology} 图示电源取 ±VS；有限 A 计算保留差模误差，负载不影响本理想零输出电阻模型。`;
+        chapterLink.href = `../guide/05-运算放大器/#${isInverting ? "4-p0反相放大器kcl-主模板" : "5-p0同相放大器与电压跟随器"}`;
+        chapterLink.textContent = `返回第 5 章：${isInverting ? "反相放大器" : "同相放大器"}`;
         inputResistanceLabel.innerHTML = `${isInverting ? "输入电阻 R<sub>in</sub>" : "接地电阻 R<sub>g</sub>"} <small>kΩ</small>`;
         idealGainReadout.textContent = `${signed(model.idealGain, 3)} V/V`;
         finiteGainReadout.textContent = `${signed(model.finiteGain, 4)} V/V`;

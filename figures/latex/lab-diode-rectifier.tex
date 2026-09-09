@@ -1,0 +1,7 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=.9cm]
+  \draw (0,0) node[ground] {} to[sV,l_={$v_i(t)$}] (0,2.4)
+    to[D,l={$D$},a={$\mathrm{A}\quad\mathrm{K}$}] (3.2,2.4) coordinate (o)
+    to[R,l={$R_L$}] (3.2,0) node[ground] {};
+  \draw (o)--(4.2,2.4) node[ocirc,label=right:$v_o$] {};
+  \node[below,align=center] at (1.9,-.5) {输出参考：对公共地；导通时 $v_A-v_K=V_\gamma$。};
+\end{tikzpicture}

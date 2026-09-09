@@ -24,12 +24,18 @@ function loadMathJaxConfig() {
     {},
   ];
   const context = {
+    location: { hash: "" },
+    events: {},
+    addEventListener(name, callback) {
+      this.events[name] = callback;
+    },
     document$: {
       subscribe(callback) {
         subscribers.push(callback);
       },
     },
     document: {
+      getElementById() { return null; },
       querySelectorAll(selector) {
         assert.equal(selector, ".md-nav--secondary");
         return navigations.map(() => ({
@@ -84,4 +90,27 @@ test("table-of-contents TeX is wrapped in a dedicated MathJax node", async () =>
   );
   assert.ok(formula);
   assert.equal(formula.textContent, "\\(g_m\\)");
+});
+
+test("a section link reveals every enclosing detail on navigation and hash change", async () => {
+  const { context, subscribers } = loadMathJaxConfig();
+  const outer = { tagName: "DETAILS", open: false, parentElement: null };
+  const inner = { tagName: "DETAILS", open: false, parentElement: outer };
+  let scrolls = 0;
+  const heading = {
+    tagName: "H3", parentElement: inner,
+    scrollIntoView() { scrolls += 1; },
+  };
+  context.location.hash = "#%E5%A4%8D%E7%9B%98";
+  context.document.getElementById = id => id === "复盘" ? heading : null;
+  context.MathJax.typesetPromise = async () => {};
+  await subscribers[0]();
+  assert.equal(outer.open, true);
+  assert.equal(inner.open, true);
+  assert.equal(scrolls, 1);
+  outer.open = inner.open = false;
+  context.events.hashchange();
+  assert.equal(outer.open, true);
+  assert.equal(inner.open, true);
+  assert.equal(scrolls, 2);
 });

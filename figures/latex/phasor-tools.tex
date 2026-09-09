@@ -1,0 +1,32 @@
+\begin{tikzpicture}[font=\small]
+  \def\re{3}
+  \def\im{4}
+  \pgfmathsetmacro{\amp}{sqrt(\re^2+\im^2)}
+  \pgfmathsetmacro{\phideg}{atan2(\im,\re)}
+  \begin{scope}[x=.6cm,y=.6cm]
+    \draw[ae axis] (-1,0)--(6.5,0) node[right] {$\mathrm{Re}$};
+    \draw[ae axis] (0,-1)--(0,6) node[above] {$\mathrm{Im}$};
+    \draw[AEmuted!50,dashed] (0,0) circle (\amp);
+    \draw[ae arrow,very thick] (0,0)--(\re,\im) node[above right] {$\tilde V=3+j4$};
+    \draw[dashed,AEmuted] (\re,\im)--(\re,0) node[below] {$3$};
+    \draw[dashed,AEmuted] (\re,\im)--(0,\im) node[left] {$j4$};
+    \draw[ae orange arrow] (1.4,0) arc[start angle=0,end angle=\phideg,radius=1.4];
+    \node at (2.5,1) {$\phi$};
+    \node[rotate=\phideg,above] at (1.5,2) {$|\tilde V|=5$};
+    \draw[ae orange arrow] (5.4,0) arc[start angle=0,end angle=32,radius=5.4];
+    \node[align=center] at (5.5,2.8) {$e^{j\omega t}$\\逆时针旋转};
+  \end{scope}
+  \begin{axis}[at={(7cm,-1.8cm)},anchor=south west,width=8cm,height=6.5cm,
+    axis lines=middle,xlabel={$\omega t/{}^\circ$},ylabel={$v(t)/\mathrm V$},
+    xmin=0,xmax=370,ymin=-5.8,ymax=5.8,xtick={0,90,180,270,360},ytick={-5,0,3,5},
+    ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=0:360,samples=361] {\amp*cos(x+\phideg)};
+    \addplot[only marks,AEorange] coordinates {(0,\re)};
+    \node[anchor=south west,font=\scriptsize] at (axis cs:0,3) {$v(0)=\mathrm{Re}\,\tilde V=3$};
+  \end{axis}
+  \node[align=center] at (7,-4.1) {
+    $\tilde V=3+j4=5\angle53.13^\circ\,\mathrm V$（峰值约定）\\
+    $v(t)=\mathrm{Re}\{\tilde V e^{j\omega t}\}=5\cos(\omega t+53.13^\circ)\,\mathrm V$\\
+    模是旋转半径；瞬时电压是旋转相量在实轴上的投影。
+  };
+\end{tikzpicture}

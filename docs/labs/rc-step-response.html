@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RC 阶跃响应实验</title>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
   <style>
     :root {
       color-scheme: light dark;
@@ -55,11 +56,11 @@
     label { display: grid; gap: 6px; font-weight: 500; }
     label span { display: block; }
     label small { float: right; margin-left: 8px; color: var(--muted); font: 400 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    input {
+    input, select {
       width: 100%; min-width: 0; padding: 9px 10px; color: var(--ink); background: var(--field);
       border: 1px solid var(--rule); border-radius: 2px; font: 500 16px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0 6px; }
     .reading strong { font: 500 clamp(17px, 3vw, 22px)/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
     .reading span { color: var(--muted); font-size: 12px; }
@@ -94,6 +95,7 @@
       <p class="eyebrow">AE · TRANSIENT BENCH 01</p>
       <h1>RC 阶跃响应</h1>
       <p class="lede">先预测时间常数和曲线方向，再一次只改一个量。输入阶跃用虚线，电容电压用实线。</p>
+      <a class="chapter-link" href="../guide/01-最小电路基础/#7-p0一阶-rc-暂态">返回第 1 章：一阶 RC 暂态</a>
     </header>
 
     <section class="controls" aria-label="RC 参数">
@@ -101,7 +103,16 @@
       <label for="capacitance"><span>电容 C <small>μF</small></span><input id="capacitance" type="number" min="0.1" max="10000" step="0.1" value="100" inputmode="decimal"></label>
       <label for="stepVoltage"><span>输入阶跃 V<sub>f</sub> <small>V</small></span><input id="stepVoltage" type="number" min="-20" max="20" step="0.1" value="5" inputmode="decimal"></label>
       <label for="initialVoltage"><span>初始电压 V<sub>0</sub> <small>V</small></span><input id="initialVoltage" type="number" min="-20" max="20" step="0.1" value="0" inputmode="decimal"></label>
+      <label for="axisMode"><span>时间轴 <small>MODE</small></span><select id="axisMode"><option value="fixed">固定时间：比较快慢</option><option value="normalized">归一化：比较 5τ</option></select></label>
+      <label for="timeWindow"><span>固定窗口终点 <small>s</small></span><input id="timeWindow" type="number" min="0.000001" max="5000" step="0.1" value="0.5"></label>
     </section>
+
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img src="../assets/figures/rc-transient.svg" alt="理想阶跃源经串联电阻驱动接地电容，电容上端为电压正端">
+      <figcaption>t≥0 时：理想源 V<sub>f</sub> → R → 电容上端 b；电容下端接公共地，v<sub>C</sub>=v<sub>b</sub>，i<sub>C</sub> 流入其正端。V<sub>0</sub> 指换路前已建立的电容电压。旁图只是归一化示意，下面的曲线和控件使用当前数值。</figcaption>
+    </figure>
 
     <div class="reading" aria-live="polite">
       <strong id="tauReadout">τ = 100 ms</strong>
@@ -112,54 +123,31 @@
     <figure>
       <svg id="plot" role="img" aria-labelledby="plotTitle plotDesc">
         <title id="plotTitle">RC 电路输入阶跃与电容电压曲线</title>
-        <desc id="plotDesc">横轴为以时间常数表示的时间，虚线是输入阶跃，实线是电容电压，并标出初值、一个时间常数处的值和终值。</desc>
+        <desc id="plotDesc">横轴可选择固定实际时间或五个时间常数；虚线是输入阶跃，实线是电容电压，时间常数在窗口内时标出对应值。</desc>
       </svg>
-      <figcaption>读图法：τ 只决定“横向快慢”；V<sub>0</sub> 与 V<sub>f</sub> 决定起点、终点和变化方向。</figcaption>
+      <figcaption>固定时间轴下改变 R/C，能直接比较同一时刻的电压；归一化轴下形状相同，适合核对 1τ 与 5τ。V<sub>0</sub> 与 V<sub>f</sub> 决定起点、终点和变化方向。</figcaption>
     </figure>
 
     <p class="formula" id="formulaLine">τ = RC；vC(t) = Vf + (V0 − Vf)e<sup>−t/τ</sup>，适用于单一等效电阻驱动的一阶线性 RC，且 t ≥ 0。</p>
     <footer>模型限制：忽略电源内阻、电容漏电/ESR、寄生参数与元件容差；电容电压连续的前提是没有理想冲激电流。</footer>
   </main>
 
-  <script>
-    "use strict";
+  <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { calculateRC, capacitorVoltage, describeRCTransition, rcTimeWindow } from "../assets/javascripts/labs/rc-step-response.mjs";
     function clampNumber(value, minimum, maximum, fallback) {
       const number = Number(value);
       return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, number)) : fallback;
     }
-
-    function calculateRC(resistanceKOhm, capacitanceMicroF, finalVoltage, initialVoltage) {
-      const resistanceOhm = resistanceKOhm * 1000;
-      const capacitanceFarad = capacitanceMicroF * 1e-6;
-      const tauSeconds = resistanceOhm * capacitanceFarad;
-      const voltageAtTau = finalVoltage + (initialVoltage - finalVoltage) * Math.exp(-1);
-      return { resistanceOhm, capacitanceFarad, tauSeconds, finalVoltage, initialVoltage, voltageAtTau };
-    }
-
-    function capacitorVoltage(model, timeSeconds) {
-      if (timeSeconds < 0) return model.initialVoltage;
-      return model.finalVoltage + (model.initialVoltage - model.finalVoltage) * Math.exp(-timeSeconds / model.tauSeconds);
-    }
-
-    function describeRCTransition(model) {
-      const delta = model.finalVoltage - model.initialVoltage;
-      if (Math.abs(delta) < 1e-9) return "无暂态 · 初值等于终值";
-      return `${delta > 0 ? "电压上升" : "电压下降"} · 完成总变化的 63.2%`;
-    }
-
-    const defaultRC = calculateRC(1, 100, 5, 0);
-    console.assert(Math.abs(defaultRC.tauSeconds - 0.1) < 1e-12, "默认 RC 时间常数应为 0.1 s");
-    console.assert(Math.abs(defaultRC.voltageAtTau - 3.160602794) < 1e-6, "t=τ 时应达到总变化的约 63.2%");
-    console.assert(describeRCTransition(defaultRC) === "电压上升 · 完成总变化的 63.2%", "默认正阶跃应显示电压上升");
-    console.assert(describeRCTransition(calculateRC(1, 100, -5, 0)) === "电压下降 · 完成总变化的 63.2%", "负方向阶跃应显示电压下降");
-    console.assert(describeRCTransition(calculateRC(1, 100, 5, 5)) === "无暂态 · 初值等于终值", "初值等于终值时应明确显示无暂态");
 
     document.addEventListener("DOMContentLoaded", () => {
       const fields = {
         resistance: document.getElementById("resistance"),
         capacitance: document.getElementById("capacitance"),
         stepVoltage: document.getElementById("stepVoltage"),
-        initialVoltage: document.getElementById("initialVoltage")
+        initialVoltage: document.getElementById("initialVoltage"),
+        axisMode: document.getElementById("axisMode"),
+        timeWindow: document.getElementById("timeWindow")
       };
       const plot = document.getElementById("plot");
       const tauReadout = document.getElementById("tauReadout");
@@ -192,11 +180,17 @@
       }
 
       function render() {
+        fields.timeWindow.disabled = fields.axisMode.value === "normalized";
+        if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
         const model = sanitizedModel();
         tauReadout.textContent = `τ = ${formatTime(model.tauSeconds)}`;
         tauPointReadout.textContent = `vC(τ) = ${model.voltageAtTau.toFixed(3)} V`;
         const delta = model.finalVoltage - model.initialVoltage;
         directionReadout.textContent = describeRCTransition(model);
+        const normalizedAxis = fields.axisMode.value === "normalized";
+        const duration = clampNumber(fields.timeWindow.value, 0.000001, 5000, 0.5);
+        fields.timeWindow.value = String(duration);
+        const timeWindow = rcTimeWindow(model, fields.axisMode.value, duration);
 
         const title = plot.querySelector("title").cloneNode(true);
         const desc = plot.querySelector("desc").cloneNode(true);
@@ -207,8 +201,8 @@
         const margin = { left: width < 430 ? 48 : 62, right: width < 430 ? 14 : 30, top: 30, bottom: 48 };
         const innerWidth = width - margin.left - margin.right;
         const innerHeight = height - margin.top - margin.bottom;
-        const tMin = -0.4 * model.tauSeconds;
-        const tMax = 5 * model.tauSeconds;
+        const tMin = timeWindow.minimum;
+        const tMax = timeWindow.maximum;
         const allVoltages = [0, model.initialVoltage, model.finalVoltage, model.voltageAtTau];
         let yMin = Math.min(...allVoltages);
         let yMax = Math.max(...allVoltages);
@@ -218,12 +212,13 @@
         const x = t => margin.left + ((t - tMin) / (tMax - tMin)) * innerWidth;
         const y = voltage => margin.top + ((yMax - voltage) / (yMax - yMin)) * innerHeight;
 
-        const ticksX = [-0.4, 0, 1, 2, 3, 4, 5];
+        const ticksX = [0, 1, 2, 3, 4, 5];
         const ticksY = [yMin, yMin + (yMax - yMin) / 2, yMax];
         ticksX.forEach(multiplier => {
-          const px = x(multiplier * model.tauSeconds);
+          const time = multiplier / 5 * tMax;
+          const px = x(time);
           plot.append(svgElement("line", { x1: px, y1: margin.top, x2: px, y2: height - margin.bottom, class: "gridline" }));
-          if (multiplier >= 0) plot.append(svgElement("text", { x: px, y: height - 20, "text-anchor": "middle", class: "tick-label" }, multiplier === 0 ? "0" : `${multiplier}τ`));
+          plot.append(svgElement("text", { x: px, y: height - 20, "text-anchor": "middle", class: "tick-label" }, multiplier === 0 ? "0" : normalizedAxis ? `${multiplier}τ` : formatTime(time)));
         });
         ticksY.forEach(value => {
           const py = y(value);
@@ -244,12 +239,18 @@
 
         const tauX = x(model.tauSeconds);
         const tauY = y(model.voltageAtTau);
-        plot.append(svgElement("line", { x1: tauX, y1: margin.top, x2: tauX, y2: height - margin.bottom, class: "guide" }));
-        plot.append(svgElement("circle", { cx: tauX, cy: tauY, r: 4.5, class: "dot" }));
+        if (model.tauSeconds <= tMax) {
+          const tauAnchorEnd = tauX > width * 0.7;
+          const tauLabelX = tauX + (tauAnchorEnd ? -7 : 7);
+          plot.append(svgElement("line", { x1: tauX, y1: margin.top, x2: tauX, y2: height - margin.bottom, class: "guide" }));
+          plot.append(svgElement("circle", { cx: tauX, cy: tauY, r: 4.5, class: "dot" }));
+          plot.append(svgElement("text", { x: tauLabelX, y: margin.top + 16, "text-anchor": tauAnchorEnd ? "end" : "start", class: "label" }, "τ"));
+          plot.append(svgElement("text", { x: tauLabelX, y: tauY + (delta >= 0 ? -10 : 18), "text-anchor": tauAnchorEnd ? "end" : "start", class: "label" }, `vC(τ) ${model.voltageAtTau.toFixed(2)} V`));
+        } else {
+          tauPointReadout.textContent += "（τ 在当前窗口外）";
+        }
         plot.append(svgElement("circle", { cx: x(0), cy: y(model.initialVoltage), r: 4.5, class: "dot" }));
-        plot.append(svgElement("text", { x: tauX + 7, y: margin.top + 16, class: "label" }, "τ"));
         plot.append(svgElement("text", { x: x(0) + 7, y: y(model.initialVoltage) + (delta >= 0 ? 18 : -10), class: "label" }, `vC(0+) ${model.initialVoltage.toFixed(2)} V`));
-        plot.append(svgElement("text", { x: tauX + 7, y: tauY + (delta >= 0 ? -10 : 18), class: "label" }, `vC(τ) ${model.voltageAtTau.toFixed(2)} V`));
         plot.append(svgElement("text", { x: width - margin.right - 4, y: y(model.finalVoltage) - 9, "text-anchor": "end", class: "label" }, `终值 ${model.finalVoltage.toFixed(2)} V`));
         plot.append(svgElement("text", { x: width - margin.right - 4, y: y(model.finalVoltage) + 18, "text-anchor": "end", class: "label" }, "vi ··· / vC ━"));
         plot.append(svgElement("text", { x: width - margin.right, y: height - 5, "text-anchor": "end", class: "tick-label" }, `时间（τ = ${formatTime(model.tauSeconds)}）`));

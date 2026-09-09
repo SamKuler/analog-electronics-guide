@@ -1,18 +1,28 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,470.0);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,410) -- (900,410);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (90,410) -- (90,55);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M105 365L220 235L330 120L650 120L760 210L860 385};
-\draw[draw=AEorange,thick,dashed] (220,70) -- (220,410);
-\draw[draw=AEorange,thick,dashed] (330,70) -- (330,410);
-\draw[draw=AEorange,thick,dashed] (650,70) -- (650,410);
-\draw[draw=AEorange,thick,dashed] (760,70) -- (760,410);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (195,440) {$f_{L1}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (305,440) {$f_{L2}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (625,440) {$f_{H1}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (735,440) {$f_{H2}$};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (430,105) {中频增益 $A_M$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (110,330) {$+40\to+20\,\mathrm{dB/dec}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (690,330) {$-20\to-40\,\mathrm{dB/dec}$};
+\begin{tikzpicture}[font=\small]
+  % The four corner frequencies and midband gain are those of exercise F-06.
+  \def\am{40}\def\fla{50}\def\flb{200}\def\fha{20000}\def\fhb{200000}
+  \tikzset{declare function={
+    asym(\f)=20*ln(\am)/ln(10)+20*ln(min(1,\f/\fla))/ln(10)
+      +20*ln(min(1,\f/\flb))/ln(10)-20*ln(max(1,\f/\fha))/ln(10)
+      -20*ln(max(1,\f/\fhb))/ln(10);
+  }}
+  \begin{semilogxaxis}[width=13cm,height=6cm,axis lines=left,
+    xlabel={$f/\mathrm{Hz}$},ylabel={渐近幅值 / dB},
+    xmin=5,xmax=2000000,ymin=-23,ymax=40,
+    xtick={\fla,\flb,\fha,\fhb},xticklabels={50,200,$20k$,$200k$},
+    ytick={-20,0,20,32.0412},yticklabels={$-20$,0,20,$32.04$},
+    ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=5:2000000,samples=501] {asym(x)};
+    \pgfplotsinvokeforeach{\fla,\flb,\fha,\fhb}{
+      \draw[dotted,AEmuted] (axis cs:#1,-23)--(axis cs:#1,35);
+    }
+    \node[font=\scriptsize] at (axis cs:13,6) {$+40$};
+    \node[font=\scriptsize] at (axis cs:95,31) {$+20$};
+    \node[font=\scriptsize] at (axis cs:1900,36.5) {$A_M=40$，斜率 $0$};
+    \node[font=\scriptsize] at (axis cs:65000,32) {$-20$};
+    \node[font=\scriptsize] at (axis cs:650000,6) {$-40$};
+  \end{semilogxaxis}
+  \node[below=5mm of current bounding box.south,align=center,font=\scriptsize]
+    {取 F-06 的四个拐点示例；各段斜率单位均为 $\mathrm{dB/dec}$。\\
+     这是渐近包络，整体半功率点仍须由总传递函数求得。};
 \end{tikzpicture}

@@ -1,0 +1,18 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=1.05cm]
+  \node[nmos,bulk,arrowmos] (M) at (5,2.8) {};
+  \draw (2,5.7)--(5,5.7) node[vcc] {$V_{DD}=9.00\,\mathrm V$};
+  \draw (2,5.7) to[R,l_={$R_1=2.00\,\mathrm{M}\Omega$}] (2,2.8) coordinate (g)
+    to[R,l_={$R_2=1.00\,\mathrm{M}\Omega$}] (2,0) node[ground] {};
+  \draw (g)--(M.G);
+  \draw (5,5.7) to[R,l={$R_D=1.50\,\mathrm{k}\Omega$}] (M.D);
+  \draw (M.S) to[R,l={$R_S=.750\,\mathrm{k}\Omega$}] (5,0) node[ground] {};
+  \draw (M.bulk)--++(.6,0)|-(M.S);
+  \fill (g) circle (1.3pt);
+  \fill (M.S) circle (1.3pt);
+  \node[above] at (M.G) {$G$};
+  \node[right] at (M.D) {$D$};
+  \node[right=1cm] at (M.S) {$S=B$};
+  \node[align=center] at (3.7,-1)
+    {$V_{TH}=1.00\,\mathrm V,\quad k_n=1.20\,\mathrm{mA/V^2},\quad\lambda=0$\\
+     先求代数根，再按 $V_{OV}$ 与 $V_{DS}$ 筛选物理解。};
+\end{tikzpicture}

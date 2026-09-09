@@ -1,5 +1,5 @@
 \begin{tikzpicture}[font=\small]
-  \node[ae panel,minimum width=15.2cm,minimum height=3.4cm] at (7.6,2.0) {};
+  \node[ae panel,minimum width=15.2cm,minimum height=3.75cm] at (7.6,1.825) {};
   \node[font=\bfseries] at (7.6,3.35) {闭环不是“自动虚短”：先有高增益，再有负反馈};
   \node[circle,draw,minimum size=8mm] (sum) at (2.7,2.0) {$\Sigma$};
   \node[draw,minimum width=2.2cm,minimum height=1.0cm] (amp) at (5.5,2.0) {$A(s)$};
@@ -25,23 +25,27 @@
   \node[font=\bfseries] at (3.7,-.7) {反相放大器};
   \begin{scope}[shift={(1.1,-3.0)}]
     \node[op amp] (op1) at (4.0,0) {};
-    \draw ($(op1.-)+(-3.0,0)$) node[left] {$v_i$}
-      to[R,l={$R_{\mathrm{in}}$}] (op1.-);
+    \coordinate (sum1) at ($(op1.-)+(-.5,0)$);
+    \draw ($(sum1)+(-2.5,0)$) node[left] {$v_i$}
+      to[R,l={$R_{\mathrm{in}}$}] (sum1) -- (op1.-);
+    \fill (sum1) circle (1.2pt);
     \draw (op1.+) -- ++(0,-.65) node[ground] {};
-    \draw (op1.out) -- ++(.85,0) coordinate (vo1) node[right] {$v_o$};
-    \draw (vo1) |- ($(op1.-)+(0,1.4)$)
-      to[R,l={$R_f$}] ($(op1.-)+(-2.2,1.4)$) -| (op1.-);
+    \draw (op1.out) -- ++(.85,0) coordinate (vo1) node[above left=1pt] {$v_o$};
+    \draw (vo1) -- ++(0,1.6) coordinate (fb1-top)
+      to[R,l={$R_f$}] (fb1-top -| sum1) -- (sum1);
     \node at (1.65,-1.65) {$\displaystyle\frac{v_o}{v_i}=-\frac{R_f}{R_{\mathrm{in}}}$};
   \end{scope}
 
   \node[font=\bfseries] at (11.5,-.7) {同相放大器};
-  \begin{scope}[shift={(8.9,-3.0)}]
-    \node[op amp] (op2) at (3.7,0) {};
+  \begin{scope}[shift={(8.9,-2.2)}]
+    \node[op amp,noinv input up] (op2) at (3.7,0) {};
     \draw ($(op2.+)+(-2.4,0)$) node[left] {$v_i$} -- (op2.+);
     \draw (op2.out) -- ++(.8,0) coordinate (vo2) node[right] {$v_o$};
     \draw (op2.-) -- ++(-.8,0) coordinate (nfb);
-    \draw (vo2) |- ($(nfb)+(0,1.4)$) to[R,l={$R_f$}] (nfb);
-    \draw (nfb) to[R,l_={$R_g$}] ++(0,-1.55) node[ground] {};
-    \node at (3.2,-1.65) {$\displaystyle\frac{v_o}{v_i}=1+\frac{R_f}{R_g}$};
+    \fill (nfb) circle (1.2pt);
+    \draw (vo2) -- ++(0,-1.3) coordinate (fb2-bottom)
+      to[R,l_={$R_f$}] (fb2-bottom -| nfb) -- (nfb);
+    \draw (nfb) -- ++(-.8,0) to[R,l_={$R_g$}] ++(0,-1.55) node[ground] {};
+    \node at (3.6,-2.35) {$\displaystyle\frac{v_o}{v_i}=1+\frac{R_f}{R_g}$};
   \end{scope}
 \end{tikzpicture}

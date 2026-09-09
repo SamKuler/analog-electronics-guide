@@ -1,0 +1,68 @@
+\begin{tikzpicture}[font=\small]
+  \def\vp{3}
+  \def\vd{.65}
+  \def\taums{103.4}
+  \def\period{2}
+  \pgfmathsetmacro{\aon}{(180+asin(\vd/\vp))/180}
+  % Exact finite-R OFF solution: v_o'+v_o/tau=v_i'.
+  % q=1/(omega*tau) avoids squaring the large omega*tau in TeX arithmetic.
+  \pgfmathsetmacro{\qrc}{1/(pi*\taums)}
+  \pgfmathsetmacro{\boff}{(360-acos(-\vd*\qrc/\vp))/180}
+  \pgfmathsetmacro{\partoff}{\vp*(sin(180*\boff)+\qrc*cos(180*\boff))/(1+\qrc^2)}
+  \pgfmathsetmacro{\hold}{-\vd-\partoff}
+  \def\low{1}
+  \edef\high{\boff}
+  \foreach \iter in {1,...,24} {
+    \pgfmathsetmacro{\mid}{(\low+\high)/2}
+    \pgfmathsetmacro{\res}{\vp*(sin(180*\mid)+\qrc*cos(180*\mid))/(1+\qrc^2)
+      +\hold*exp(-(\mid-\boff+\period)/\taums)+\vd}
+    \ifdim\res pt>0pt \xdef\low{\mid}\else\xdef\high{\mid}\fi
+  }
+  \pgfmathsetmacro{\bon}{(\low+\high)/2}
+  \tikzset{declare function={
+    vin(\t)=\vp*sin(180*\t);
+    startup(\t)=(\t<\aon ? vin(\t) : (\t<1.5 ? -\vd : vin(\t)+\vp-\vd));
+    particular(\t)=\vp*(sin(180*\t)+\qrc*cos(180*\t))/(1+\qrc^2);
+    steady(\t)=(\t<\bon ? particular(\t)+\hold*exp(-(\t-\boff+\period)/\taums) :
+      (\t<\boff ? -\vd : particular(\t)+\hold*exp(-(\t-\boff)/\taums)));
+  }}
+  \pgfplotsset{wave/.style={width=7.4cm,height=5.4cm,axis lines=left,
+    xmin=0,xmax=2,ymin=-3.5,ymax=5.8,xtick={0,.5,1,1.5,2},
+    ytick={-3,-.65,0,3,5.35},ticklabel style={font=\scriptsize},
+    xlabel={$t/\mathrm{ms}$},ylabel={电压 / V},clip=false}}
+  \begin{axis}[wave,at={(0,4.8cm)},title={A：无负载首周期，$v_C(0^-)=0$}]
+    \addplot[AEteal,dashed,thick,domain=0:2,samples=801] {vin(x)};
+    \addplot[ae accent,domain=0:2,samples=1601] {startup(x)};
+    \draw[dotted,AEmuted] (axis cs:\aon,-3.5)--(axis cs:\aon,3.5);
+    \draw[dotted,AEmuted] (axis cs:1.5,-3.5)--(axis cs:1.5,3.5);
+    \node[font=\scriptsize,anchor=south west,rotate=90] at (axis cs:\aon,.2) {首次 ON};
+    \node[font=\scriptsize,anchor=south west,rotate=90] at (axis cs:1.5,.2) {负峰后 OFF};
+  \end{axis}
+  \begin{axis}[at={(0,0)},width=7.4cm,height=4.4cm,axis lines=left,
+    title={A：电容电压 $v_C=v_i-v_o$},xmin=0,xmax=2,ymin=-2.7,ymax=.3,
+    xlabel={$t/\mathrm{ms}$},ylabel={$v_C/\mathrm V$},xtick={0,\aon,1.5,2},
+    xticklabels={0,1.0695,1.5,2},ytick={-2.35,0},ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=0:2,samples=1601] {vin(x)-startup(x)};
+  \end{axis}
+  \begin{axis}[wave,at={(8.2cm,4.8cm)},title={B：$R_L=220\,\mathrm{k}\Omega$ 的稳态}]
+    \addplot[AEteal,dashed,thick,domain=0:2,samples=801] {vin(x)};
+    \addplot[ae accent,domain=0:2,samples=1601] {steady(x)};
+    \draw[dotted,AEmuted] (axis cs:\bon,-3.5)--(axis cs:\bon,3.5);
+    \draw[dotted,AEmuted] (axis cs:\boff,-3.5)--(axis cs:\boff,3.5);
+    \node[font=\scriptsize,anchor=south west] at (axis cs:1.55,1.1) {短时补充导通};
+  \end{axis}
+  \begin{axis}[at={(8.2cm,0)},width=7.4cm,height=4.4cm,axis lines=left,
+    title={B：稳态电容电压放大},xmin=0,xmax=2,ymin=-2.36,ymax=-2.28,
+    xlabel={$t/\mathrm{ms}$},ylabel={$v_C/\mathrm V$},xtick={0,.5,1,1.5,2},
+    ytick={-2.35,-2.32,-2.29},scaled y ticks=false,ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=0:2,samples=1601] {vin(x)-steady(x)};
+  \end{axis}
+  \node[above=5mm of current bounding box.north,font=\scriptsize]
+    {\textcolor{AEteal}{虚线：$v_i$}\qquad\textcolor{AEorange}{实线：$v_o$}};
+  \node[align=center,font=\scriptsize] at (7.4,-1.8) {
+    $v_i=3\sin(2\pi500t)\,\mathrm V,\quad C=.47\,\mu\mathrm F,\quad V_\gamma=.65\,\mathrm V$。\\
+    A：$t_{\mathrm{on}}=1.0695\,\mathrm{ms}$，负峰 $t=1.500\,\mathrm{ms}$ 后保持 $v_C=-2.35\,\mathrm V$。\\
+    B 实线由有限 $R_L$ 的 OFF 方程与 ON 约束求得，电压连续且 $v_o\ge-.65\,\mathrm V$；\\
+    题设高时间常数估算为 $\tau/T=51.7$、$\Delta|v_C|\approx2.35(1-e^{-2/103.4})=45.0\,\mathrm{mV}$，不等同于精确波形峰峰值。
+  };
+\end{tikzpicture}

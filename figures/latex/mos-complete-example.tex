@@ -1,0 +1,24 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=.9cm]
+  \node[nmos,bulk,arrowmos] (M) at (7,3.2) {};
+  \draw (M.D) to[R,l={$R_D=2\,\mathrm{k}\Omega$}] (7,6.3)
+    --(4.5,6.3) coordinate (vdd) node[vcc] {$V_{DD}=12\,\mathrm V$}
+    to[R,l_={$R_1=1\,\mathrm{M}\Omega$}] (4.5,3.2) coordinate (g)
+    to[R,l_={$R_2=500\,\mathrm{k}\Omega$}] (4.5,0) node[ground] {};
+  \draw (g)--(M.G);
+  \draw (M.bulk)--++(.6,0)|-(M.S);
+  \draw (M.S)--(7,2) coordinate (s) to[R,l_={$R_S=1\,\mathrm{k}\Omega$}] (7,0) node[ground] {};
+  \draw (s)--(9,2) to[C,l={$C_S$}] (9,0) node[ground] {};
+  \draw (-.6,0) node[ground] {} to[sV,l_={$v_{\mathrm{sig}}$}] (-.6,3.2)
+    to[R,l={$R_{\mathrm{sig}}=1\,\mathrm{k}\Omega$}] (1.7,3.2)
+    to[C,l={$C_{\mathrm{in}}$}] (g);
+  \draw (M.D) to[C,l={$C_{\mathrm{out}}$}] (11.5,0 |- M.D) coordinate (out)
+    to[R,l={$R_L=10\,\mathrm{k}\Omega$}] (11.5,0) node[ground] {};
+  \node[right] at (out) {$v_o$};
+  \node[right,font=\scriptsize] at (8.6,2.65) {体端接 S};
+  \fill (g) circle (1.3pt);
+  \fill (s) circle (1.3pt);
+  \fill (M.D) circle (1.3pt);
+  \node[align=center] at (5.5,-1.1)
+    {$V_{TH}=1\,\mathrm V,\quad k_n=1\,\mathrm{mA/V^2},\quad\lambda=0,\quad v_{\mathrm{sig}}=20\,\mathrm{mV_{pk}}$\\
+     中频：$C_{\mathrm{in}},C_{\mathrm{out}}$ 近似短路，$C_S$ 完全旁路；直流分析时电容开路。};
+\end{tikzpicture}

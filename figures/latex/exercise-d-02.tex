@@ -1,0 +1,11 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=1cm]
+  \draw (0,3.2) to[V,l_={$V_S$}] (0,0) node[ground] {};
+  \draw (0,3.2) to[R,l={$820\,\Omega$},i>^={$i_D$}] (3.5,3.2)
+    to[D,l={$D$}] (3.5,0) node[ground] {};
+  \node[right] at (3.7,2.8) {A：$+$};
+  \node[right] at (3.7,.4) {K：$-$};
+  \node[right] at (4.4,1.6) {$v_D=v_A-v_K$};
+  \node[align=center] at (2.4,-1)
+    {$V_S:-1\ \text{到}\ +5\,\mathrm V$；电流参考 A$\to$K。\\
+     ON：$v_D=.60\,\mathrm V+(20\,\Omega)i_D$；OFF：$i_D=0$。};
+\end{tikzpicture}

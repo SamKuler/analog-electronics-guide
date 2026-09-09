@@ -1,20 +1,12 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (45,115) rectangle (45+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (61,157) {输入坐标};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (61,202) {$v_1,\ v_2$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (230,190) -- (260,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (270,115) rectangle (270+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (286,157) {差模 $v_{id}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (286,202) {$v_1-v_2$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (455,190) -- (485,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (495,115) rectangle (495+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (511,157) {共模 $v_{cm}$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (511,202) {$(v_1+v_2)/2$};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (680,190) -- (710,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (720,115) rectangle (720+185,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (736,157) {重构};
-\node[align=center,text width=1.55cm,text=AEmuted,inner sep=0pt,font={\tiny}] at (812,190) {$v_1=v_{cm}+$\\$v_{id}/2$};
-\node[align=center,text width=1.55cm,text=AEmuted,inner sep=0pt,font={\tiny}] at (812,230) {$v_2=v_{cm}-$\\$v_{id}/2$};
+\begin{tikzpicture}[font=\small]
+  \node[ae block,minimum width=2.4cm] (in) at (0,0) {同一对输入\\$v_1,\ v_2$};
+  \node[ae block,minimum width=3.6cm] (d) at (4,1.2) {差模分量\\$v_{id}=v_1-v_2$};
+  \node[ae block,minimum width=3.6cm] (c) at (4,-1.2) {共模分量\\$v_{cm}=(v_1+v_2)/2$};
+  \node[ae block,minimum width=4cm] (out) at (9,0)
+    {重构原输入\\$v_1=v_{cm}+v_{id}/2$\\$v_2=v_{cm}-v_{id}/2$};
+  \draw[ae arrow] (in.east)--(1.65,0)|-(d);
+  \draw[ae arrow] (in.east)--(1.65,0)|-(c);
+  \draw[ae arrow] (d.east)--(6.5,1.2)--(out.west);
+  \draw[ae arrow] (c.east)--(6.5,-1.2)--(out.west);
+  \node[font=\scriptsize] at (4.5,-2.4) {这是可逆的坐标分解；差模和共模并不是先后经过的两个电路。};
 \end{tikzpicture}

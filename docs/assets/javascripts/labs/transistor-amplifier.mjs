@@ -4,6 +4,24 @@ function finite(value, fallback) {
 }
 
 
+export function calculateLoadLine(vccVolts, resistanceKOhm, targetMilliAmp, saturationVoltage = 0.2, baseEmitterVoltage = 0.7) {
+  const yInterceptMilliAmp = vccVolts / resistanceKOhm;
+  const saturationCurrentMilliAmp = Math.max(0, (vccVolts - saturationVoltage) / resistanceKOhm);
+  const actualCurrentMilliAmp = Math.max(0, Math.min(targetMilliAmp, saturationCurrentMilliAmp));
+  const vceVolts = vccVolts - actualCurrentMilliAmp * resistanceKOhm;
+  let region = "正向有源";
+  if (targetMilliAmp <= 0) region = "截止";
+  else if (targetMilliAmp >= saturationCurrentMilliAmp) region = "深饱和近似";
+  else if (Math.abs(vceVolts - baseEmitterVoltage) < 1e-9) region = "有源/饱和边界";
+  else if (vceVolts < baseEmitterVoltage) region = "浅饱和过渡";
+  return {
+    vccVolts, resistanceKOhm, targetMilliAmp, saturationVoltage, baseEmitterVoltage,
+    yInterceptMilliAmp, saturationCurrentMilliAmp, actualCurrentMilliAmp, vceVolts, region,
+    activeModelValid: region === "正向有源",
+  };
+}
+
+
 export function amplifierModel(parameters = {}) {
   const mode = parameters.mode === "mos" ? "mos" : "bjt";
   const transconductanceMilliSiemens = Math.max(

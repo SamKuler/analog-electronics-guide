@@ -55,6 +55,7 @@ EXPECTED_FILES = (
     "docs/assets/javascripts/labs/diode-waveforms.mjs",
     "docs/assets/javascripts/labs/transistor-amplifier.mjs",
     "docs/assets/javascripts/labs/bode-stability.mjs",
+    "docs/assets/javascripts/labs/rc-step-response.mjs",
     "docs/assets/javascripts/labs/rectifier-filter.mjs",
     "docs/assets/figures/reference-directions.svg",
     "docs/assets/figures/pn-junction.svg",
@@ -382,11 +383,24 @@ def find_broken_html_resources(root: Path) -> list[str]:
                 if not file_part:
                     continue
                 target = (path.parent / file_part).resolve()
-                if not target.exists():
+                # Raw HTML is copied unchanged by MkDocs. Its page links must
+                # use built-site URLs, unlike Markdown links to source .md files.
+                if match.group(0).lower().startswith("href") and not target.is_file():
+                    page = target.parent if file_part.endswith("/index.html") else target
+                    if file_part.endswith("/") or file_part.endswith("/index.html"):
+                        candidates = (page / "index.md", page.with_name(page.name + ".md"))
+                        target = next((candidate for candidate in candidates if candidate.is_file()), target)
+                if not target.is_file():
                     errors.append(
                         f"{relative}:{line_number}: "
                         f"本地 HTML 资源不存在：{destination}"
                     )
+                elif target.suffix == ".md" and parsed.fragment:
+                    if unquote(parsed.fragment) not in _document_anchors(target):
+                        errors.append(
+                            f"{relative}:{line_number}: "
+                            f"本地 HTML 链接片段不存在：{destination}"
+                        )
     return errors
 
 

@@ -56,8 +56,10 @@ def on_page_content(html: str, page, config, files) -> str:
     """Inline teaching SVGs so the selected site palette controls their colors."""
 
     figure_dir = (Path(config.docs_dir) / "assets" / "figures").resolve()
+    occurrence = 0
 
     def replace(match: re.Match[str]) -> str:
+        nonlocal occurrence
         source = html_module.unescape(match.group("src"))
         source_path = unquote(urlsplit(source).path)
         filename = Path(source_path).name
@@ -67,7 +69,8 @@ def on_page_content(html: str, page, config, files) -> str:
             return match.group(0)
 
         svg = figure_path.read_text(encoding="utf-8")
-        prefix = f"ae-{figure_path.stem}-"
+        occurrence += 1
+        prefix = f"ae-{figure_path.stem}-{occurrence}-"
         return _add_figure_class(_prefix_svg_ids(svg, prefix))
 
     return TEACHING_FIGURE_RE.sub(replace, html)

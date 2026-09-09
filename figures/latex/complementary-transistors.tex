@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=.95cm]
+  \begin{scope}
+    \node[pnp] (Q) at (3.1,3.0) {};
+    \draw (Q.E)--(3.1,5.3) node[vcc] {$+5\,\mathrm V$};
+    \draw (Q.C) to[R,l={$R_C=1\,\mathrm{k}\Omega$}] (3.1,0) node[ground] {};
+    \draw (Q.B)--(.2,3) to[R,l_={$R_B=100\,\mathrm{k}\Omega$}] (.2,0) node[ground] {};
+    \node[right] at (Q.E) {$E$};
+    \node[right] at (Q.C) {$C$};
+    \node[above] at (Q.B) {$B$};
+    \draw[ae arrow] (3.6,4.85)--(3.6,4.0) node[midway,right] {$I_{EP}$};
+    \draw[ae arrow] (4.6,2.4)--(4.6,1.65) node[midway,right] {$I_{CP}$};
+    \draw[ae arrow] (1.95,3.5)--(.9,3.5) node[midway,above] {$I_{BP}$};
+    \node[align=center] at (1.9,-1.1)
+      {PNP：$\beta=50,\quad V_{EB}=0.70\,\mathrm V$\\
+       $V_{EB}=V_E-V_B,\quad V_{EC}=V_E-V_C$};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node[pmos,bulk,arrowmos] (M) at (3.1,3) {};
+    \draw (M.S)--(3.1,5.3) node[vcc] {$+5\,\mathrm V$};
+    \draw (M.D) to[R,l={$R_D=2\,\mathrm{k}\Omega$}] (3.1,0) node[ground] {};
+    \draw (M.G)--(.2,3) to[V,l_={$+3\,\mathrm V$}] (.2,0) node[ground] {};
+    \draw (M.bulk)--++(.6,0)|-(M.S);
+    \fill (M.S) circle (1.2pt);
+    \node[above left] at (M.S) {$S$};
+    \node[right] at (M.D) {$D$};
+    \node[above] at (M.G) {$G$};
+    \node[right,align=left,font=\scriptsize] at (3.65,4.55) {体端与 S 相连};
+    \draw[ae arrow] (4.9,3.7)--(4.9,2.35) node[midway,right] {$I_P>0$};
+    \node[align=center] at (1.9,-1.1)
+      {PMOS：$V_{TH}=-1\,\mathrm V,\ k_p=1\,\mathrm{mA/V^2},\ \lambda=0$\\
+       $V_{SG}=V_S-V_G,\quad V_{SD}=V_S-V_D$};
+  \end{scope}
+\end{tikzpicture}

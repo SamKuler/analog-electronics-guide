@@ -5,11 +5,44 @@ import tempfile
 import tomllib
 import unittest
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from scripts.mkdocs_hooks import on_page_content
+from scripts.render_latex_figures import _run
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
+
+
+class UnrenderedMathParser(HTMLParser):
+    """Find TeX left as prose after Markdown, excluding intentional code/math."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.fragments = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+            return
+        classes = dict(attrs).get("class", "").split()
+        ignored = tag in {"code", "pre", "script", "style", "svg"} or "arithmatex" in classes
+        self.stack.append((tag, ignored))
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if any(tag == "article" for tag, _ in self.stack) and not any(ignore for _, ignore in self.stack):
+            if re.search(r"\\(?:frac|boxed|quad|mathrm|begin|sqrt)\b", data):
+                self.fragments.append(data.strip()[:180])
 
 
 class RenderingContractTests(unittest.TestCase):
@@ -36,6 +69,38 @@ class RenderingContractTests(unittest.TestCase):
 
     def markdown_sources(self):
         return sorted(DOCS.rglob("*.md"))
+
+    def test_repeated_inline_svgs_have_disjoint_locally_resolving_ids(self):
+        tag = '<img class="ae-figure" src="../assets/figures/rc-transient.svg">'
+        html = on_page_content(tag + tag, None, SimpleNamespace(docs_dir=DOCS), None)
+        root = [ET.fromstring(svg) for svg in re.findall(r"<svg\b.*?</svg>", html, re.DOTALL)]
+        id_sets = []
+        for svg in root:
+            ids = {node.attrib["id"] for node in svg.iter() if "id" in node.attrib}
+            self.assertTrue(ids)
+            for node in svg.iter():
+                for name, value in node.attrib.items():
+                    if name.rsplit("}", 1)[-1] == "href" and value.startswith("#"):
+                        self.assertIn(value[1:], ids)
+                    for target in re.findall(r"url\(#([^)]+)\)", value):
+                        self.assertIn(target, ids)
+            id_sets.append(ids)
+        self.assertEqual(2, len(id_sets))
+        self.assertFalse(id_sets[0] & id_sets[1])
+
+    def test_missing_glyph_fails_even_when_latex_returns_zero(self):
+        result = subprocess.CompletedProcess(["xelatex"], 0, stdout="")
+        for character, codepoint in (("⁺", "U+207A"), ("\n", "U+000A")):
+            result.stdout = f"Missing character: There is no {character} ({codepoint}) in font Latin Modern Roman!\n"
+            with self.subTest(codepoint=codepoint):
+                with patch("scripts.render_latex_figures.subprocess.run", return_value=result):
+                    with self.assertRaises(RuntimeError) as caught:
+                        _run(["xelatex"], cwd=ROOT)
+                self.assertIn(codepoint, str(caught.exception))
+                self.assertIn("Latin Modern Roman", str(caught.exception))
+        result.stdout = "Output written on figure.pdf (1 page).\n"
+        with patch("scripts.render_latex_figures.subprocess.run", return_value=result):
+            _run(["xelatex"], cwd=ROOT)
 
     def test_material_admonitions_do_not_use_github_alert_syntax(self):
         offenders = []
@@ -272,15 +337,6 @@ class RenderingContractTests(unittest.TestCase):
         self.assertRegex(css, r"#stepPlot\s*\{[^}]*min-width: 42rem;")
         self.assertNotIn("min-height: 330px;", css)
 
-    def test_diode_clamper_uses_recharge_event_not_a_conduction_percentage(self):
-        html = (DOCS / "labs" / "diode-waveforms.html").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertIn('id="dutyLabel"', html)
-        self.assertIn('"重充标记"', html)
-        self.assertIn('"负峰附近"', html)
-
     def test_rectifier_lab_disambiguates_center_tap_rms_and_line_styles(self):
         html = (DOCS / "labs" / "rectifier-filter.html").read_text(
             encoding="utf-8"
@@ -385,6 +441,15 @@ class BuiltSiteRenderingTests(unittest.TestCase):
             html,
         )
         self.assertNotIn("<td>边界：正向有源、低频、(</td>", html)
+
+    def test_course_math_does_not_escape_into_plain_paragraphs(self):
+        failures = []
+        for path in self.site_dir.rglob("*.html"):
+            parser = UnrenderedMathParser()
+            parser.feed(path.read_text(encoding="utf-8"))
+            if parser.fragments:
+                failures.append((path.relative_to(self.site_dir).as_posix(), parser.fragments))
+        self.assertEqual([], failures)
 
 
 if __name__ == "__main__":

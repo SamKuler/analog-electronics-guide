@@ -1,43 +1,53 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,480.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (18,24) rectangle (18+298,24+430);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (331,24) rectangle (331+298,24+430);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (644,24) rectangle (644+298,24+430);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (38,60) {一阶 \(R_C\) 低通};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (46,310) -- (294,310);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (66,336) -- (66,88);
-\draw[draw=AEteal,thick,scale=.28346,yscale=-1] svg {M66 118C140 118 166 120 192 144C220 170 248 226 286 282};
-\draw[draw=AEorange,thick,dashed] (192,98) -- (192,310);
-\path[fill=AEorange] (192,144) circle[radius=6];
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (198,136) {\(f_c\)：\(-\)3.010 dB};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (198,330) {4.980 kHz};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (46,376) {\(\tau = 31.96\,\mu\mathrm{s}\)};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (38,418) {$t=\tau$ 时阶跃达到终值的 $63.2\%$。};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (351,60) {多拐点带通};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (352,310) -- (608,310);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (372,336) -- (372,88);
-\draw[draw=AEteal,thick] (372,284) -- (414,230) -- (452,178) -- (532,178) -- (568,232) -- (602,286);
-\draw[draw=AEorange,thick] (452,178) -- (532,178);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (390,274) {+40};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (418,218) {+20};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (470,164) {0 dB/dec};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (548,218) {\(-\)20};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (576,274) {\(-\)40};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (356,376) {\(f_L \approx 211.5 Hz\)};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (474,400) {\(f_H \approx 19.80 kHz\)};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (351,428) {每遇一个零点斜率 +20，};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (351,450) {每遇一个极点 \(-\)20。};
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (664,60) {零点、极点与相位};
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (668,310) -- (918,310);
-\draw[draw=black,semithick,-{Stealth[length=2.2mm]}] (688,336) -- (688,88);
-\draw[draw=AEteal,thick] (688,270) -- (748,270) -- (794,202) -- (852,202) -- (910,270);
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (716,288) {0};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (752,236) {+20};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (804,190) {0};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (864,236) {\(-\)20};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (670,366) {\(LHP 零点：0^{\circ} \to +90^{\circ}\)};
-\node[anchor=base west,text=black,inner sep=0pt,font={\scriptsize}] at (670,390) {\(RHP 零点：0^{\circ} \to -90^{\circ}\)};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (664,420) {幅频可以相同；};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (664,442) {相位方向决定稳定性含义。};
+\begin{tikzpicture}[font=\small]
+  \def\tauus{31.96}
+  \pgfmathsetmacro{\fc}{1000/(2*pi*\tauus/1000)}
+  \tikzset{declare function={
+    banddb(\f)=20*ln(40)/ln(10)-10*ln(1+(50/\f)^2)/ln(10)
+      -10*ln(1+(200/\f)^2)/ln(10)-10*ln(1+(\f/20000)^2)/ln(10)
+      -10*ln(1+(\f/200000)^2)/ln(10);
+    bandasym(\f)=20*ln(40)/ln(10)+20*ln(min(1,\f/50))/ln(10)
+      +20*ln(min(1,\f/200))/ln(10)-20*ln(max(1,\f/20000))/ln(10)
+      -20*ln(max(1,\f/200000))/ln(10);
+  }}
+  \begin{semilogxaxis}[at={(0,0)},width=5.6cm,height=5cm,title={F-04：一阶 RC 低通},
+    axis lines=left,xlabel={$f/\mathrm{Hz}$},ylabel={幅值 / dB},
+    xmin=50,xmax=500000,ymin=-42,ymax=3,xtick={\fc},xticklabels={4980},
+    ytick={-40,-20,-3.0103,0},yticklabels={$-40$,$-20$,$-3.01$,0},
+    ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=50:500000,samples=241] {-10*ln(1+(x/\fc)^2)/ln(10)};
+    \addplot[AEorange,dashed,domain=50:500000,samples=241] {-20*ln(max(1,x/\fc))/ln(10)};
+    \addplot[only marks,AEorange] coordinates {(\fc,{-10*ln(2)/ln(10)})};
+    \draw[dotted,AEmuted] (axis cs:\fc,-42)--(axis cs:\fc,0);
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[at={(6.2cm,0)},width=5.6cm,height=5cm,title={F-06：多拐点带通},
+    axis lines=left,xlabel={$f/\mathrm{Hz}$},ylabel={幅值 / dB},
+    xmin=5,xmax=2000000,ymin=-22,ymax=37,xtick={50,200,20000,200000},
+    xticklabels={50,200,$20k$,$200k$},ytick={0,20,32.04},
+    ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=5:2000000,samples=301] {banddb(x)};
+    \addplot[AEorange,dashed,domain=5:2000000,samples=301] {bandasym(x)};
+    \pgfplotsinvokeforeach{211.530,19802.7}{
+      \addplot[only marks,AEteal] coordinates {(#1,{banddb(#1)})};
+    }
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[at={(12.4cm,0)},width=5.6cm,height=5cm,title={零点：同幅异相},
+    axis lines=left,xlabel={$f/f_z$},ylabel={相位 / 度},
+    xmin=.01,xmax=100,ymin=-100,ymax=100,xtick={.01,1,100},
+    ytick={-90,0,90},ticklabel style={font=\scriptsize}]
+    \addplot[ae curve,domain=.01:100,samples=201] {atan(x)};
+    \addplot[ae accent,domain=.01:100,samples=201] {-atan(x)};
+    \node[font=\scriptsize] at (axis cs:5,48) {LHP 零点};
+    \node[font=\scriptsize] at (axis cs:5,-48) {RHP 零点};
+  \end{semilogxaxis}
+  \node[align=center,font=\scriptsize,text width=5.5cm] at (2.6,-1.7)
+    {$\tau=31.96\,\mu\mathrm s,\quad f_c=4.980\,\mathrm{kHz}$\\
+     $t=\tau$ 时阶跃完成总变化的 $63.2\%$。};
+  \node[align=center,font=\scriptsize,text width=5.5cm] at (8.8,-1.7)
+    {斜率 $+40\to+20\to0\to-20\to-40$\\
+     单位 dB/dec；相对名义中频的半功率点\\
+     $f_L=211.5\,\mathrm{Hz},\ f_H=19.80\,\mathrm{kHz}$。};
+  \node[align=center,font=\scriptsize,text width=5.5cm] at (15,-1.7)
+    {$|1+jf/f_z|=|1-jf/f_z|$\\
+     LHP：$+\arctan(f/f_z)$；RHP：$-\arctan(f/f_z)$。\\
+     幅频相同，不代表相位与稳定性影响相同。};
 \end{tikzpicture}

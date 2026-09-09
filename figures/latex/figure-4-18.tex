@@ -13,6 +13,7 @@
   \node[above] at (s2) {$v_{o}$};
   \node at (7.0,4.8) {(b) CD};
 
+  \begin{scope}[xshift=2cm]
   \draw (10.0,0) node[ground] {} to[sV,l=$v_{s}$] (10.0,1.6)
         to[R,l=$R_{s}$] (11.4,1.6) coordinate (s3);
   \draw (s3) to[R,l_=$R_{S}$] (11.4,0) node[ground] {};
@@ -22,4 +23,5 @@
   \node[above] at (13.5,3.5) {$v_{o}$};
   \draw (11.0,3.2) node[above] {$g$} -- (11.0,2.5) node[ground] {};
   \node at (12.7,4.8) {(c) CG};
+  \end{scope}
 \end{tikzpicture}

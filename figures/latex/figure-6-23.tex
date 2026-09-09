@@ -1,20 +1,12 @@
-% Generated from the audited semantic layout; maintained as native TikZ.
-\begin{tikzpicture}[x=.01cm,y=-0.01cm]
-\path[use as bounding box] (0.0,0.0) rectangle (960.0,380.0);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (62,115) rectangle (62+175,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (78,157) {注入 $x_t$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (78,202) {保持工作点与加载};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (238,190) -- (272,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (282,115) rectangle (282+175,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (298,157) {$A(s)$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (298,202) {前向通道};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (458,190) -- (492,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (502,115) rectangle (502+175,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (518,157) {$\beta(s)$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (518,202) {反馈网络};
-\draw[draw=AEteal,thick,-{Stealth[length=2.2mm]}] (678,190) -- (712,190);
-\path[draw=AEmuted!70,thin,rounded corners=2mm] (722,115) rectangle (722+175,115+150);
-\node[anchor=base west,text=black,inner sep=0pt,font={\bfseries\scriptsize}] at (738,157) {测返回 $x_r$};
-\node[anchor=base west,text=AEmuted,inner sep=0pt,font={\tiny}] at (738,202) {$T=x_r/x_t$};
-\draw[draw=AEorange,thick,-{Stealth[length=2.2mm]}] svg {M878 280C848 345 138 345 82 280};
+\begin{tikzpicture}[font=\small]
+  \node[ae block,minimum width=2cm] (a) at (3,0) {$A(s)$\\前向通道};
+  \node[ae block,minimum width=2cm] (b) at (7,0) {$\beta(s)$\\反馈网络};
+  \draw[ae arrow] (0,0) node[ocirc] {} node[left] {$x_t$}--(a);
+  \draw[ae arrow] (a)--(b);
+  \draw[ae arrow] (b)--(9,0)--(9,-1.8)--(0,-1.8) node[ocirc] {} node[left] {$x_r$};
+  \draw[dashed,AEmuted] (0,-1.55)--(0,-.25);
+  \node[align=center,anchor=east,font=\scriptsize] at (-.3,-.9) {测试断口\\不直接短接};
+  \node[align=center] at (4.8,-2.7)
+    {$T(s)=x_r/x_t=A(s)\beta(s)$；比较点的减号单独保留。\\
+     示意仅表示返回比的定义；实际注入须保持直流工作点与端口加载。};
 \end{tikzpicture}

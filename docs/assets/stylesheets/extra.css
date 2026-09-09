@@ -170,6 +170,13 @@ body {
   vertical-align: middle;
 }
 
+/* Outrank MathJax's later [display="block"] rule as well as its inline rule. */
+.md-typeset mjx-container mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
 .md-typeset span.arithmatex.ae-display-math {
   display: block;
   margin-block: 0.6em;
@@ -303,7 +310,7 @@ body {
   background: var(--ae-accent);
   border: 2px solid var(--ae-ink);
   box-shadow: 4px 4px 0 var(--ae-ink);
-  color: #fffaf0 !important;
+  color: var(--ae-paper) !important;
   display: inline-flex;
   font-family: "Avenir Next Condensed", "DIN Condensed", sans-serif;
   font-weight: 750;
@@ -315,7 +322,7 @@ body {
 
 .ae-start:hover {
   box-shadow: 2px 2px 0 var(--ae-ink);
-  color: #fffaf0 !important;
+  color: var(--ae-paper) !important;
   transform: translate(2px, 2px);
 }
 
@@ -477,6 +484,12 @@ body {
     max-width: 100%;
     min-width: 0;
     width: 100%;
+  }
+
+  /* Framed diagrams can scroll locally instead of shrinking their labels. */
+  .md-typeset .ae-figure-frame svg.ae-figure[data-generator="latex"] {
+    max-width: none;
+    min-width: 38rem;
   }
 }
 

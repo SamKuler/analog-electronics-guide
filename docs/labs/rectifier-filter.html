@@ -17,6 +17,7 @@
       <h1>隔离低压整流—滤波—稳压</h1>
       <p class="lede">观察滤波电容如何在峰值附近充电、峰间向负载放电，以及电容谷值何时跌破稳压器所需余量。</p>
       <p class="method"><strong>先预测：</strong>写出纹波频率和 ΔV≈I/(f<sub>r</sub>C)，再一次只改一个参数；最后用谷值与 dropout 余量解释输出。</p>
+      <a class="chapter-link" href="../guide/07-差分功放与电源/#6-p0隔离整流电容滤波与纹波">返回第 7 章：整流、滤波与纹波</a>
     </header>
 
     <section class="controls" aria-label="隔离低压电源参数">
@@ -30,12 +31,20 @@
       <label for="dropout"><span>dropout <small>V</small></span><input id="dropout" type="number" min="0" max="5" step="0.1" value="2"></label>
     </section>
 
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
+
+    <figure class="circuit-context">
+      <img src="../assets/figures/figure-7-21.svg" alt="半波、中心抽头全波、桥式三种隔离次级整流连接">
+      <figcaption id="circuitCaption">当前选用 (c) 桥式：每次串联两只导通二极管；电容并在 p、n 之间，p 为电容正端，n 为输出参考地，再接稳压器和恒流负载。图中的电阻负载在本计算中替换为这条滤波—稳压—负载支路。</figcaption>
+    </figure>
+
     <section class="metrics" aria-live="polite" aria-label="电源链读数">
-      <div class="metric"><span>纹波频率 / 估算</span><strong id="rippleReadout">100 Hz / 1.000 Vpp</strong></div>
-      <div class="metric"><span>电容峰值 / 谷值</span><strong id="valleyReadout">11.33 / 10.33 V</strong></div>
-      <div class="metric"><span>稳压余量</span><strong id="marginReadout">+3.33 V · 保持稳压</strong></div>
+      <div class="metric"><span>纹波频率 · 公式 / 波形</span><strong id="rippleReadout">—</strong></div>
+      <div class="metric"><span>波形电容峰值 / 谷值</span><strong id="valleyReadout">—</strong></div>
+      <div class="metric"><span>波形稳压余量</span><strong id="marginReadout">—</strong></div>
     </section>
     <p class="detail" id="detailLine">谷值仍高于 Vout+dropout；紫色点表示二极管为电容补充电荷的窄时间窗。</p>
+    <p class="detail" id="estimateLine"></p>
 
     <figure>
       <svg id="plot" class="lab-plot" viewBox="0 0 960 600" role="img" aria-labelledby="plotTitle plotDesc">
@@ -46,11 +55,12 @@
     </figure>
 
     <p class="formula">V<sub>pk,raw</sub>≈√2V<sub>rms</sub>−nV<sub>D</sub>；ΔV<sub>pp</sub>≈I<sub>L</sub>/(f<sub>r</sub>C)；保持稳压需 V<sub>valley</sub>≥V<sub>o</sub>+V<sub>dropout</sub>。</p>
-    <footer>模型限制：页面只表示已隔离的安全低压次级，绝不提供市电接线。采用峰值充电与近似恒流放电；忽略变压器内阻、二极管动态、自热、电容 ESR/漏电和真实稳压环路。</footer>
+    <footer>模型限制：页面只表示已隔离的安全低压次级，绝不提供市电接线。采用零内阻次级、恒压降二极管、近似恒流放电与理想 dropout 限制；波形和状态共用 601 点离散充放电结果，读数不是实测。ΔV≈I/(f<sub>r</sub>C) 是小纹波估算，不用于替代本页波形判区。忽略变压器内阻、二极管动态、自热、电容 ESR/漏电和真实稳压环路。</footer>
   </main>
 
   <script type="module">
-    import { rectifierModel, rectifierSamples } from "../assets/javascripts/labs/rectifier-filter.mjs";
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { rectifierWaveform } from "../assets/javascripts/labs/rectifier-filter.mjs";
 
     const ids = ["topology", "secondaryRms", "frequency", "diodeDrop", "capacitance", "loadCurrent", "regulatorVoltage", "dropout"];
     const fields = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
@@ -60,6 +70,8 @@
     const valleyReadout = document.getElementById("valleyReadout");
     const marginReadout = document.getElementById("marginReadout");
     const detailLine = document.getElementById("detailLine");
+    const estimateLine = document.getElementById("estimateLine");
+    const circuitCaption = document.getElementById("circuitCaption");
 
     const svgElement = (name, attributes = {}, text = "") => {
       const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -85,18 +97,25 @@
     }
 
     function render() {
+      if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
       const params = parameters();
-      const model = rectifierModel(params);
-      const points = rectifierSamples(params, 601);
+      const { model, points, metrics } = rectifierWaveform(params, 601);
       secondaryLabel.textContent = model.topology === "full"
         ? "每半绕组 RMS"
         : "隔离次级 RMS";
-      const marginSign = model.regulatorMarginVoltage >= 0 ? "+" : "−";
-      rippleReadout.textContent = `${model.rippleFrequencyHz.toFixed(0)} Hz / ${model.rippleEstimateVoltage.toFixed(3)} Vpp`;
-      valleyReadout.textContent = `${model.peakRectifiedVoltage.toFixed(2)} / ${model.valleyVoltage.toFixed(2)} V`;
-      marginReadout.textContent = `${marginSign}${Math.abs(model.regulatorMarginVoltage).toFixed(2)} V · ${model.regulated ? "保持稳压" : "进入 dropout"}`;
-      detailLine.classList.toggle("is-warning", !model.regulated);
-      detailLine.textContent = model.regulated
+      const marginSign = metrics.regulatorMarginVoltage >= 0 ? "+" : "−";
+      rippleReadout.textContent = `${model.rippleFrequencyHz.toFixed(0)} Hz · ${model.rippleEstimateVoltage.toFixed(3)} / ${metrics.rippleVoltage.toFixed(3)} Vpp`;
+      valleyReadout.textContent = `${metrics.peakVoltage.toFixed(3)} / ${metrics.valleyVoltage.toFixed(3)} V`;
+      marginReadout.textContent = `${marginSign}${Math.abs(metrics.regulatorMarginVoltage).toFixed(3)} V · ${metrics.regulated ? "保持稳压" : "进入 dropout"}`;
+      estimateLine.textContent = `公式估算谷值 ${model.valleyEstimateVoltage.toFixed(3)} V、余量 ${model.regulatorMarginEstimateVoltage.toFixed(3)} V（${model.estimateRegulated ? "估算可稳压" : "估算有 dropout 风险"}）；状态与上方波形读数以实际绘制的离散计算为准。`;
+      const topologyCopy = {
+        half: "(a) 半波：a 相对 b 为次级电压，b 作输出参考地，每次经一只二极管。",
+        full: "(b) 中心抽头全波：a、b 相对 CT 的两半绕组反相；RMS 是每半绕组值，CT 作输出参考地，每次经一只二极管。",
+        bridge: "(c) 桥式：a、b 为交流端；每次经两只二极管，p 为直流正端，n 作输出参考地。",
+      }[model.topology];
+      circuitCaption.textContent = `当前选用 ${topologyCopy} 图中的电阻负载在本计算中替换为并联滤波电容及其后的稳压器—恒流负载支路；电容正端接整流正输出。`;
+      detailLine.classList.toggle("is-warning", !metrics.regulated);
+      detailLine.textContent = metrics.regulated
         ? "谷值仍高于 Vout+dropout；紫色点表示二极管为电容补充电荷的窄时间窗。"
         : "电容谷值低于 Vout+dropout，输出会跟随谷值下陷；先检查低线电压、负载和电容。";
 
@@ -134,10 +153,16 @@
       points.filter((point, index) => point.charging && index % 4 === 0).forEach((point) => {
         plot.append(svgElement("circle", { cx: x(point.timeSeconds), cy: yB(point.capacitorVoltage), r: 2.3, class: "charge-dot" }));
       });
-      plot.append(svgElement("text", { x: 16, y: topA + 12, class: "tick-label" }, "次级 / 整流"));
-      plot.append(svgElement("text", { x: 16, y: topB + 12, class: "tick-label" }, "滤波 / 稳压"));
-      plot.append(svgElement("text", { x: width - right, y: topA + 18, "text-anchor": "end", class: "label" }, "次级 · 青虚线 / 整流 · 橙实线"));
-      plot.append(svgElement("text", { x: width - right, y: topB + 18, "text-anchor": "end", class: "label" }, "电容 · 紫虚线 / 输出 · 橙实线"));
+      [-secondaryPeak, 0, secondaryPeak].forEach((value) => {
+        plot.append(svgElement("text", { x: left - 8, y: yA(value) + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(1)));
+      });
+      [0, voltageMax / 2, voltageMax].forEach((value) => {
+        plot.append(svgElement("text", { x: left - 8, y: yB(value) + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(1)));
+      });
+      plot.append(svgElement("text", { x: left, y: topA - 12, class: "tick-label" }, "次级 / 整流 · V"));
+      plot.append(svgElement("text", { x: left, y: topB - 12, class: "tick-label" }, "滤波 / 稳压 · V"));
+      plot.append(svgElement("text", { x: width - right, y: topA - 12, "text-anchor": "end", class: "label" }, "次级 · 青虚线 / 整流 · 橙实线"));
+      plot.append(svgElement("text", { x: width - right, y: topB - 12, "text-anchor": "end", class: "label" }, "电容 · 紫虚线 / 输出 · 橙实线"));
       plot.append(svgElement("text", { x: width - right, y: yB(model.regulatorVoltage + model.dropoutVoltage) - 7, "text-anchor": "end", class: "label" }, "Vout + dropout"));
     }
 
