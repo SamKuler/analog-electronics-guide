@@ -4,19 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>晶体管放大器信号链实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
   <link rel="stylesheet" href="../assets/stylesheets/lab.css">
-  <style>
-    @media (prefers-color-scheme: dark) { html { color-scheme: dark; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
 </head>
 <body>
   <main>
     <header>
       <p class="eyebrow">AE · SIGNAL BENCH 05</p>
       <h1>晶体管放大器信号链</h1>
-      <p class="lede">把源分压、级内增益、输出加载和 Q 点摆幅串成一条因果链；公式给出候选输出，抽象输出窗口检查它是否越界。</p>
-      <p class="method"><strong>先预测：</strong>判断增益符号和哪侧摆幅较小，再一次只改一个参数；最后指出变化发生在三个因子中的哪一个。</p>
+      <p class="lede">信号从源端传到负载，先经过输入分压，再由放大级放大。改变负载电阻，观察输出幅度和削顶位置。</p>
+      <p class="method">本页分别设置输入电阻、跨导和静态工作点。要从偏置电阻算起，请打开<a class="chapter-link" href="ce-bias.html?case=A-02">共射偏置与波形实验</a>。</p>
       <a class="chapter-link" href="../guide/04-基本放大电路/#7-p0耦合旁路加载与总增益链">返回第 4 章：源—级—负载增益链</a>
     </header>
 
@@ -28,7 +25,7 @@
       <label for="sourceResistance"><span>信号源内阻 <small>kΩ</small></span><input id="sourceResistance" type="number" min="0" max="100" step="0.1" value="1"></label>
       <label for="inputResistance"><span>放大器输入电阻 <small>kΩ</small></span><input id="inputResistance" type="number" min="0.1" max="1000" step="0.1" value="9"></label>
       <label for="loadResistance"><span>负载 R<sub>L</sub> <small>kΩ</small></span><input id="loadResistance" type="number" min="0.1" max="1000" step="0.1" value="10"></label>
-      <label for="inputPeak"><span>源输入峰值 <small>V</small></span><input id="inputPeak" type="number" min="0.001" max="5" step="0.01" value="0.1"></label>
+      <label for="inputPeak"><span>源输入峰值 <small>V</small></span><input id="inputPeak" type="number" min="0.001" max="5" step="0.001" value="0.1"></label>
       <label for="supply"><span>电源电压 <small>V</small></span><input id="supply" type="number" min="1" max="30" step="0.1" value="12"></label>
       <label for="qVoltage"><span>静态输出 Q 点 <small>V</small></span><input id="qVoltage" type="number" min="0" max="30" step="0.1" value="6"></label>
     </section>
@@ -57,10 +54,12 @@
 
     <p class="formula">总增益 = R<sub>in</sub>/(R<sub>s</sub>+R<sub>in</sub>) × [−g<sub>m</sub>R/(1+g<sub>m</sub>R<sub>deg</sub>)] × R<sub>L</sub>/(R+R<sub>L</sub>)。</p>
     <footer>模型限制：使用中频线性跨导、单一输出电阻和抽象输出窗口；BJT 的 0.2 V 与 MOS 的 0 V 是窗口下限，不是由发射极/源极偏置与过驱动电压求得的真实区间边界。未越窗口也不保证小信号条件成立，g<sub>m</sub> 与 Q 点仍须由实际偏置校核。模型忽略有限 β、r<sub>o</sub>、体效应、器件电容、自热及耦合/旁路电容的频率变化。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
   </main>
 
   <script type="module">
     import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
     import { amplifierModel, amplifierSample } from "../assets/javascripts/labs/transistor-amplifier.mjs";
 
     const ids = ["mode", "gm", "stageResistance", "degeneration", "sourceResistance", "inputResistance", "loadResistance", "inputPeak", "supply", "qVoltage"];
@@ -73,12 +72,6 @@
     const circuitImage = document.getElementById("circuitImage");
     const circuitCaption = document.getElementById("circuitCaption");
 
-    const svgElement = (name, attributes = {}, text = "") => {
-      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
-      if (text) element.textContent = text;
-      return element;
-    };
     const pathFrom = (points, x, y, key) => points
       .map((point, index) => `${index ? "L" : "M"} ${x(point.phase)} ${y(point[key])}`)
       .join(" ");
@@ -130,7 +123,8 @@
       const title = plot.querySelector("title").cloneNode(true);
       const desc = plot.querySelector("desc").cloneNode(true);
       plot.replaceChildren(title, desc);
-      const width = 960;
+      const width = Math.max(300, Math.round(plot.clientWidth));
+      plot.setAttribute("viewBox", `0 0 ${width} 560`);
       const height = 560;
       const left = 68;
       const right = 24;
@@ -142,7 +136,8 @@
       const x = (phase) => left + phase / (4 * Math.PI) * innerWidth;
       const inputScale = Math.max(0.01, model.inputPeakVoltage * 1.25);
       const yInput = (value) => topA + (inputScale - value) / (2 * inputScale) * (bottomA - topA);
-      const candidates = points.map((point) => point.candidateOutputVoltage);
+      const candidates = points.map(point => point.candidateOutputVoltage)
+        .concat(bench.reference(plot, "phase").map(point => point.outputVoltage));
       let outputMin = Math.min(0, ...candidates);
       let outputMax = Math.max(model.supplyVoltage, ...candidates);
       const outputSpan = outputMax - outputMin;
@@ -154,7 +149,7 @@
         const phase = index * Math.PI;
         const px = x(phase);
         plot.append(svgElement("line", { x1: px, y1: topA, x2: px, y2: bottomB, class: "gridline" }));
-        plot.append(svgElement("text", { x: px, y: 536, "text-anchor": "middle", class: "tick-label" }, `${index}π`));
+        plot.append(svgElement("text", { x: px, y: 536, "text-anchor": "middle", class: "tick-label" }, index ? `${index}π` : "0"));
       }
       [topA, yInput(0), bottomA, topB, yOutput(model.quiescentOutputVoltage), bottomB].forEach((py) => {
         plot.append(svgElement("line", { x1: left, y1: py, x2: width - right, y2: py, class: "gridline" }));
@@ -173,11 +168,29 @@
       [outputMin, outputMax].forEach((value) => {
         plot.append(svgElement("text", { x: left - 8, y: yOutput(value) + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(1)));
       });
-      plot.append(svgElement("text", { x: width - right, y: yOutput(model.quiescentOutputVoltage) - 7, "text-anchor": "end", class: "label" }, `Q = ${model.quiescentOutputVoltage.toFixed(2)} V`));
-      plot.append(svgElement("text", { x: width - right, y: topB + 18, "text-anchor": "end", class: "label" }, "候选 · 灰虚线 / 窗口输出 · 橙实线"));
+      plot.append(svgElement("text", { x: width - right, y: topB - 12, "text-anchor": "end", class: "label" }, `Q = ${model.quiescentOutputVoltage.toFixed(2)} V`));
+      bench.plot(plot, {
+        left, right: width - right, top: topA, bottom: bottomB, points, key: "phase",
+        project: p => [x(p.phase), yOutput(p.outputVoltage)],
+        read(f) {
+          const p = amplifierSample(model, f * 4 * Math.PI);
+          return `φ = ${(f * 4).toFixed(3)}π　输入 ${p.input.toFixed(4)} V　候选 ${p.candidateOutputVoltage.toFixed(3)} V　窗口输出 ${p.outputVoltage.toFixed(3)} V`;
+        },
+      });
     }
 
+    const bench = setupLab({
+      fields, render,
+      presets: {
+        "D15": { label: "Day 15 · 共射加载", values: { loadResistance: 10 } },
+        "heavy": { label: "重载 · 2 kΩ", values: { loadResistance: 2 } },
+        "mos": { label: "对照 · 共源", values: { mode: "mos", degeneration: 0 } },
+      },
+      prediction: ["其他参数固定，负载从 10 kΩ 减至 2 kΩ，总增益绝对值怎样变？",
+        "增大", "减小", 1, "负载分压系数 Rₗ/(R + Rₗ) 变小。保留曲线后只改负载，比较候选输出峰值。"],
+    });
     Object.values(fields).forEach((field) => field.addEventListener("input", render));
+    new ResizeObserver(render).observe(plot);
     render();
   </script>
 </body>

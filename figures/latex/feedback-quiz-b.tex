@@ -1,0 +1,15 @@
+\begin{tikzpicture}[circuitikz/bipoles/length=1.15cm]
+  \path[use as bounding box] (0,0) rectangle (10,5.8);
+  \node[op amp] (A) at (4.7,3.1) {};
+  \coordinate (ref) at (1,.65);
+  \coordinate (top) at (2.5,5.05);
+  \draw (ref) node[ground] {} to[I,l=$i_s$] (ref |- A.-)
+        -- (top |- A.-) coordinate (sum) -- (A.-);
+  \draw (A.+) -- ++(-.55,0) -- ++(0,-.75) node[ground] {};
+  \draw (A.out) -- (8.5,3.1) coordinate (out)
+        to[R,l=$R_L$] (8.5,.65) node[ground] {};
+  \draw (sum) -- (top) -- (5.3,5.05) to[R,l=$R_f$] (top -| out) -- (out);
+  \draw[ae arrow] (2.95,5.05) -- (4.5,5.05) node[midway,above] {$i_f$};
+  \fill (sum) circle[radius=1.6pt] node[below left] {$v_\Sigma$};
+  \fill (out) circle[radius=1.6pt] node[right] {$v_o$};
+\end{tikzpicture}

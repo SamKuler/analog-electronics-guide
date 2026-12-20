@@ -59,6 +59,29 @@ test("time samples show charging pulses and bounded regulator output", () => {
   assert.ok(samples.every((point) => point.outputVoltage <= nominal.regulatorVoltage + 1e-12));
 });
 
+test("bridge may supply part of the load during net capacitor discharge", () => {
+  for (const [capacitanceMicroF, loadMilliAmp] of [[1000, 100], [100, 100], [100, 500]]) {
+    const params = { ...nominal, capacitanceMicroF, loadMilliAmp };
+    const { points } = rectifierWaveform(params);
+    assert.ok(points.some(p => p.supplying && p.discharging));
+    for (let i = 1; i < points.length; i++) {
+      const p = points[i];
+      const delta = p.capacitorVoltage - points[i - 1].capacitorVoltage;
+      assert.equal(p.charging, delta > 0);
+      assert.equal(p.discharging, delta < 0);
+      assert.equal(p.supplying, p.sourceMilliAmp > 0);
+      if (p.capacitorVoltage > 0) {
+        assert.ok(Math.abs(p.sourceMilliAmp - p.capacitorMilliAmp - loadMilliAmp) < 1e-8);
+      }
+    }
+  }
+});
+
+test("an unloaded, warmed capacitor holds charge without supply or discharge markers", () => {
+  const { points } = rectifierWaveform({ ...nominal, loadMilliAmp: 0 });
+  assert.ok(points.every(p => !p.supplying && !p.charging && !p.discharging));
+});
+
 
 test("displayed nominal waveform is warmed to the same steady state as the metrics", () => {
   const model = rectifierModel(nominal);

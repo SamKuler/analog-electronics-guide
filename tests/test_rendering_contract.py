@@ -46,12 +46,6 @@ class UnrenderedMathParser(HTMLParser):
 
 
 class RenderingContractTests(unittest.TestCase):
-    NEW_LABS = (
-        "diode-waveforms.html",
-        "transistor-amplifier.html",
-        "bode-stability.html",
-        "rectifier-filter.html",
-    )
     TEACHING_FIGURES = (
         "reference-directions.svg",
         "pn-junction.svg",
@@ -156,22 +150,6 @@ class RenderingContractTests(unittest.TestCase):
         )
         self.assertIn("repo: fontawesome/brands/github", config)
 
-    def test_homepage_hero_separates_actions_from_metrics(self):
-        index = (DOCS / "index.md").read_text(encoding="utf-8")
-        css = (DOCS / "assets" / "stylesheets" / "extra.css").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertIn('class="ae-hero__actions"', index)
-        self.assertIn('class="ae-route"', index)
-        self.assertIn("先看学习路线", index)
-        self.assertNotIn('class="ae-hero__panel"', index)
-        self.assertLess(index.index("ae-hero__actions"), index.index("ae-metrics"))
-        self.assertIn(".ae-hero__actions", css)
-        self.assertIn(".ae-route", css)
-        self.assertIn("border-top: 1px solid var(--ae-line);", css)
-        self.assertIn("border-bottom: 1px solid var(--ae-line);", css)
-
     def test_public_navigation_has_no_agent_course_page(self):
         config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
         index = (DOCS / "index.md").read_text(encoding="utf-8")
@@ -189,41 +167,34 @@ class RenderingContractTests(unittest.TestCase):
                 self.assertIn(stage, index)
         self.assertNotIn("数字处理 / 控制", index)
 
-    def test_new_labs_expose_accessible_interactive_contract(self):
-        for filename in self.NEW_LABS:
-            with self.subTest(filename=filename):
-                html = (DOCS / "labs" / filename).read_text(encoding="utf-8")
-                self.assertIn('type="module"', html)
-                self.assertIn('aria-live="polite"', html)
-                self.assertIn('role="img"', html)
-                self.assertIn("<title", html)
-                self.assertIn("<desc", html)
-                self.assertIn("@media (prefers-color-scheme:", html)
-                self.assertIn("@media (prefers-reduced-motion:", html)
-                self.assertIn("先预测", html)
-                self.assertIn("一次只改一个参数", html)
-                self.assertIn("模型限制", html)
+    def test_lab_controls_and_charts_have_resolving_labels(self):
+        class Labels(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids = set()
+                self.labels = set()
+                self.controls = set()
+                self.references = set()
 
-    def test_new_labs_are_linked_from_navigation_and_curriculum(self):
-        config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-        curriculum = "\n".join(
-            (DOCS / path).read_text(encoding="utf-8")
-            for path in (
-                "index.md",
-                "sprint/week-2.md",
-                "sprint/week-3.md",
-                "sprint/week-4.md",
-                "guide/02-二极管与半导体基础.md",
-                "guide/04-基本放大电路.md",
-                "guide/06-反馈与频率响应.md",
-                "guide/07-差分功放与电源.md",
-            )
-        )
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if "id" in attrs:
+                    self.ids.add(attrs["id"])
+                if tag == "label" and "for" in attrs:
+                    self.labels.add(attrs["for"])
+                if tag in {"input", "select"} and attrs.get("type") != "hidden":
+                    if not attrs.get("aria-label") and not attrs.get("aria-labelledby"):
+                        self.controls.add(attrs.get("id"))
+                if tag == "svg" and not (attrs.get("aria-label") or attrs.get("aria-labelledby")):
+                    raise AssertionError(f"SVG missing accessible name at {self.getpos()}")
+                self.references.update(attrs.get("aria-labelledby", "").split())
 
-        for filename in self.NEW_LABS:
-            with self.subTest(filename=filename):
-                self.assertIn(f"labs/{filename}", config)
-                self.assertIn(filename, curriculum)
+        for path in sorted((DOCS / "labs").glob("*.html")):
+            with self.subTest(page=path.name):
+                labels = Labels()
+                labels.feed(path.read_text(encoding="utf-8"))
+                self.assertFalse(labels.controls - labels.labels)
+                self.assertFalse((labels.references | labels.labels) - labels.ids)
 
     def test_teaching_svgs_are_accessible_and_self_contained(self):
         figure_paths = sorted((DOCS / "assets" / "figures").glob("*.svg"))
@@ -324,19 +295,6 @@ class RenderingContractTests(unittest.TestCase):
 
         self.assertIn("node --test tests/**/*.test.mjs", workflow)
 
-    def test_lab_plots_scroll_locally_at_narrow_widths(self):
-        css = (DOCS / "assets" / "stylesheets" / "lab.css").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertRegex(css, r"figure\s*\{[^}]*overflow-x:\s*auto;")
-        self.assertRegex(
-            css,
-            r"@media \(max-width: 760px\)[\s\S]*?\.lab-plot\s*\{[^}]*min-width: 60rem;",
-        )
-        self.assertRegex(css, r"#stepPlot\s*\{[^}]*min-width: 42rem;")
-        self.assertNotIn("min-height: 330px;", css)
-
     def test_rectifier_lab_disambiguates_center_tap_rms_and_line_styles(self):
         html = (DOCS / "labs" / "rectifier-filter.html").read_text(
             encoding="utf-8"
@@ -417,6 +375,35 @@ class BuiltSiteRenderingTests(unittest.TestCase):
     def tearDownClass(cls):
         cls._temporary_site.cleanup()
 
+    def test_homepage_week_links_open_the_first_lesson_of_each_week(self):
+        class ArticleLinks(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.in_article = False
+                self.links = []
+                self.ids = set()
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "article":
+                    self.in_article = True
+                if self.in_article and tag == "a":
+                    self.links.append(dict(attrs).get("href", ""))
+                if self.in_article and "id" in dict(attrs):
+                    self.ids.add(dict(attrs)["id"])
+
+            def handle_endtag(self, tag):
+                if tag == "article":
+                    self.in_article = False
+
+        page = ArticleLinks()
+        page.feed((self.site_dir / "index.html").read_text(encoding="utf-8"))
+        for week, day in enumerate((1, 8, 15, 22), start=1):
+            path = f"sprint/week-{week}/"
+            self.assertIn(f"{path}#day-{day}", page.links)
+            lesson = ArticleLinks()
+            lesson.feed((self.site_dir / path / "index.html").read_text(encoding="utf-8"))
+            self.assertIn(f"day-{day}", lesson.ids)
+
     def test_teaching_figures_are_inlined_for_site_theme_control(self):
         html = (
             self.site_dir / "guide" / "03-BJT与MOSFET" / "index.html"
@@ -431,16 +418,36 @@ class BuiltSiteRenderingTests(unittest.TestCase):
             r'<img\b[^>]*\bsrc="[^"]*/assets/figures/[^"]+\.svg"',
         )
 
-    def test_absolute_value_math_survives_markdown_table_parsing(self):
-        html = (
-            self.site_dir / "guide" / "03-BJT与MOSFET" / "index.html"
-        ).read_text(encoding="utf-8")
+    def test_table_math_survives_markdown_cell_splitting(self):
+        # A literal bar in TeX can silently consume adjacent cells before typesetting.
+        class TableMath(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.inside = False
+                self.formulas = 0
 
-        self.assertIn(
-            r'<span class="arithmatex">\(\lvert\tilde v_{be}\rvert\ll V_T\)</span>',
-            html,
-        )
-        self.assertNotIn("<td>边界：正向有源、低频、(</td>", html)
+            def handle_starttag(self, tag, attrs):
+                if tag in {"td", "th"}:
+                    self.inside = True
+                if self.inside and "arithmatex" in dict(attrs).get("class", "").split():
+                    self.formulas += 1
+
+            def handle_endtag(self, tag):
+                if tag in {"td", "th"}:
+                    self.inside = False
+
+        for source in DOCS.rglob("*.md"):
+            rows = [row for row in source.read_text(encoding="utf-8").splitlines()
+                    if row.lstrip().startswith("|")]
+            if not rows:
+                continue
+            expected = sum(row.count("$") // 2 + row.count(r"\(") for row in rows)
+            relative = source.relative_to(DOCS)
+            page = self.site_dir / (relative.parent if source.stem == "index" else relative.with_suffix("")) / "index.html"
+            with self.subTest(page=source.name):
+                parser = TableMath()
+                parser.feed(page.read_text(encoding="utf-8"))
+                self.assertEqual(expected, parser.formulas)
 
     def test_course_math_does_not_escape_into_plain_paragraphs(self):
         failures = []

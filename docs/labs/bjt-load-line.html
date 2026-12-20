@@ -4,72 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BJT 直流负载线实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
   <link rel="stylesheet" href="../assets/stylesheets/lab.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      --paper: #f4efe2; --paper-deep: #e8e0cf; --ink: #172127; --muted: #59676d;
-      --rule: #9eaa9f; --grid: rgba(45, 66, 72, .11); --trace: #006f78; --q: #ad4f16;
-      --zone-sat: rgba(173, 79, 22, .14); --zone-active: rgba(0, 111, 120, .08);
-      --focus: #005fcc; --field: rgba(255,255,255,.58);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #11191c; --paper-deep: #192428; --ink: #e8eee8; --muted: #aebcb9;
-        --rule: #607076; --grid: rgba(187,218,211,.10); --trace: #65d7dc; --q: #ffad6f;
-        --zone-sat: rgba(255,173,111,.13); --zone-active: rgba(101,215,220,.07);
-        --focus: #8ac7ff; --field: rgba(255,255,255,.06);
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; color: var(--ink); background-color: var(--paper);
-      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 24px 24px; font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.55;
-    }
-    main { width: min(1100px, 100%); margin: 0 auto; padding: clamp(18px, 4vw, 46px); }
-    header { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 14px 0 18px; }
-    .eyebrow { margin: 0 0 4px; color: var(--muted); font: 500 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: "Songti SC","STSong",Georgia,serif; font-size: clamp(25px,5vw,46px); font-weight: 500; letter-spacing: -.02em; }
-    .lede { max-width: 780px; margin: 8px 0 0; color: var(--muted); }
-    .controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 18px; padding: 20px 0 16px; border-bottom: 1px solid var(--rule); }
-    label { display: grid; gap: 6px; font-weight: 500; }
-    label span { display: block; }
-    label small { float: right; margin-left: 8px; color: var(--muted); font: 400 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; }
-    input { width: 100%; min-width: 0; padding: 9px 10px; color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 2px; font: 500 16px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; }
-    input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 1px solid var(--rule); }
-    .metric { padding: 14px 14px 12px 0; }
-    .metric + .metric { padding-left: 14px; border-left: 1px solid var(--rule); }
-    .metric span { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
-    .metric strong { display: block; margin-top: 2px; font: 500 clamp(16px,3vw,22px)/1.25 ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap: anywhere; }
-    .detail { min-height: 1.55em; margin: 9px 0 0; color: var(--muted); font-size: 12px; }
-    figure { margin: 10px 0 0; }
-    svg { display: block; width: 100%; height: 430px; overflow: visible; background: color-mix(in srgb,var(--paper-deep) 48%,transparent); border-block: 1px solid var(--rule); }
-    .axis { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .gridline { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .loadline { fill: none; stroke: var(--trace); stroke-width: 3; vector-effect: non-scaling-stroke; }
-    .boundary { stroke: var(--q); stroke-width: 1.2; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
-    .projection { stroke: var(--q); stroke-width: 1.2; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-    .qpoint { fill: var(--q); stroke: var(--paper); stroke-width: 3; vector-effect: non-scaling-stroke; }
-    .endpoint { fill: var(--paper); stroke: var(--trace); stroke-width: 2; vector-effect: non-scaling-stroke; }
-    .sat-fill { fill: var(--zone-sat); } .active-fill { fill: var(--zone-active); }
-    .label,.tick-label { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
-    .label { fill: var(--ink); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-    .tick-label { fill: var(--muted); font-size: 11px; }
-    figcaption,footer { color: var(--muted); font-size: 12px; }
-    figcaption { margin-top: 10px; }
-    .formula { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font: 400 13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; }
-    footer { margin-top: 18px; }
-    @media (max-width: 560px) {
-      main { padding: 14px 12px 28px; }
-      .controls { grid-template-columns: 1fr; gap: 10px; }
-      .metrics { grid-template-columns: 1fr; }
-      .metric { padding: 9px 0; }
-      .metric + .metric { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
-      svg { height: 400px; }
-    }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+    #plot { display: block; width: 100%; height: auto; }
+    .loadline { fill: none; stroke: var(--trace-a); stroke-width: 3; }
+    .boundary, .projection { stroke: var(--trace-b); stroke-width: 1.2; stroke-dasharray: 2 4; }
+    .projection { stroke-dasharray: 5 5; }
+    .qpoint { fill: var(--trace-b); stroke: var(--paper); stroke-width: 3; }
+    .endpoint { fill: var(--paper); stroke: var(--trace-a); stroke-width: 2; }
+    .sat-fill { fill: color-mix(in srgb, var(--trace-b) 14%, transparent); }
+    .active-fill { fill: color-mix(in srgb, var(--trace-a) 8%, transparent); }
   </style>
 </head>
 <body>
@@ -77,14 +22,14 @@
     <header>
       <p class="eyebrow">AE · BIAS BENCH 02</p>
       <h1>BJT 直流负载线</h1>
-      <p class="lede">外电路先画出所有可能点；目标集电极电流再决定 Q 点。注意“目标”不保证晶体管仍在正向有源区。</p>
+      <p class="lede">沿负载线移动工作点。逐步增大目标集电极电流，观察基极与集电极之间的电压何时变号。</p>
       <a class="chapter-link" href="../guide/04-基本放大电路/#3-p0q-点直流负载线与-dcac-分离">返回第 4 章：Q 点与直流负载线</a>
     </header>
 
     <section class="controls" aria-label="负载线参数">
       <label for="vcc"><span>电源 V<sub>CC</sub> <small>V</small></span><input id="vcc" type="number" min="1" max="50" step="0.1" value="10" inputmode="decimal"></label>
       <label for="collectorResistance"><span>集电电阻 R<sub>C</sub> <small>kΩ</small></span><input id="collectorResistance" type="number" min="0.1" max="100" step="0.1" value="2" inputmode="decimal"></label>
-      <label for="targetCurrent"><span>目标 I<sub>C</sub> <small>mA</small></span><input id="targetCurrent" type="number" min="0" max="100" step="0.1" value="2" inputmode="decimal"></label>
+      <label for="targetCurrent"><span>目标 I<sub>C</sub> <small>mA</small></span><input id="targetCurrent" type="number" min="0" max="100" step="any" value="2" inputmode="decimal"></label>
     </section>
 
     <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
@@ -111,15 +56,13 @@
 
     <p class="formula">V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub>；V<sub>BC</sub>=V<sub>BE</sub>−V<sub>CE</sub>。0.20 V 是驱动充分时的深饱和粗略压降，不是有源区的物理分界。</p>
     <footer>模型限制：目标 I<sub>C</sub> 是正向有源近似下的请求；浅饱和只显示负载线候选，不声称已求得实际 Q 点。深饱和硬限幅仍是抽象示意，真实结果还须核对基流与强迫 β、两个结偏置及器件模型。忽略 Early 效应、自热、击穿和动态电荷存储。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
   </main>
 
   <script type="module">
     import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
     import { calculateLoadLine } from "../assets/javascripts/labs/transistor-amplifier.mjs";
-    function clampNumber(value, minimum, maximum, fallback) {
-      const number = Number(value);
-      return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, number)) : fallback;
-    }
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
 
     document.addEventListener("DOMContentLoaded", () => {
       const fields = {
@@ -133,26 +76,9 @@
       const regionReadout = document.getElementById("regionReadout");
       const detailLine = document.getElementById("detailLine");
 
-      function svgElement(name, attributes = {}, text = "") {
-        const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
-        if (text) element.textContent = text;
-        return element;
-      }
-
-      function sanitizedModel() {
-        const vcc = clampNumber(fields.vcc.value, 1, 50, 10);
-        const resistance = clampNumber(fields.resistance.value, 0.1, 100, 2);
-        const target = clampNumber(fields.target.value, 0, 100, 2);
-        fields.vcc.value = String(vcc);
-        fields.resistance.value = String(resistance);
-        fields.target.value = String(target);
-        return calculateLoadLine(vcc, resistance, target);
-      }
-
       function render() {
         if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
-        const model = sanitizedModel();
+        const model = calculateLoadLine(fields.vcc.valueAsNumber, fields.resistance.valueAsNumber, fields.target.valueAsNumber);
         currentReadout.textContent = `${model.actualCurrentMilliAmp.toFixed(3)} mA`;
         voltageReadout.textContent = `${model.vceVolts.toFixed(3)} V`;
         regionReadout.textContent = model.region;
@@ -175,8 +101,9 @@
         const margin = { left: width < 430 ? 54 : 68, right: width < 430 ? 14 : 34, top: 34, bottom: 54 };
         const innerWidth = width - margin.left - margin.right;
         const innerHeight = height - margin.top - margin.bottom;
-        const xMax = model.vccVolts * 1.08;
-        const yMax = Math.max(0.1, model.yInterceptMilliAmp * 1.12);
+        const baseline = bench.reference(plot, "load");
+        const xMax = Math.max(model.vccVolts, ...baseline.map(p => p.v)) * 1.08;
+        const yMax = Math.max(model.yInterceptMilliAmp, ...baseline.map(p => p.i)) * 1.12;
         const x = voltage => margin.left + (voltage / xMax) * innerWidth;
         const y = current => margin.top + ((yMax - current) / yMax) * innerHeight;
         const baseY = height - margin.bottom;
@@ -210,24 +137,39 @@
         plot.append(svgElement("line", { x1: qx, y1: qy, x2: qx, y2: baseY, class: "projection" }));
         plot.append(svgElement("line", { x1: margin.left, y1: qy, x2: qx, y2: qy, class: "projection" }));
         plot.append(svgElement("circle", { cx: qx, cy: qy, r: 7, class: "qpoint" }));
-        const qAnchorEnd = qx > width * .72;
-        const qLabelY = !model.activeModelValid && model.region !== "截止" ? Math.min(baseY - 30, qy + 24) : model.region === "截止" ? qy - 28 : Math.max(margin.top + 15, qy - 12);
-        plot.append(svgElement("text", { x: qx + (qAnchorEnd ? -10 : 10), y: qLabelY, "text-anchor": qAnchorEnd ? "end" : "start", class: "label" }, `Q · ${model.region}`));
-
-        plot.append(svgElement("text", { x: margin.left + 7, y: margin.top + 36, class: "label" }, "0.20 V：深饱和近似"));
-        plot.append(svgElement("text", { x: margin.left + innerWidth * .62, y: margin.top + 18, "text-anchor": "middle", class: "label" }, "有源：VCE>0.70 V"));
-        plot.append(svgElement("text", { x: x(model.vccVolts) - 6, y: baseY - 10, "text-anchor": "end", class: "label" }, `截止端点 VCC=${model.vccVolts.toFixed(1)} V`));
-        plot.append(svgElement("text", { x: margin.left + 8, y: y(model.yInterceptMilliAmp) + 17, class: "label" }, `截距 ${model.yInterceptMilliAmp.toFixed(2)} mA`));
+        const alignEnd = qx > margin.left + innerWidth / 2;
+        plot.append(svgElement("text", { x: qx + (alignEnd ? -12 : 12), y: qy - 14, "text-anchor": alignEnd ? "end" : "start", class: "label" }, "Q"));
+        plot.append(svgElement("text", { x: rightX, y: 17, "text-anchor": "end", class: "label" }, "两条虚线：0.20 V / 0.70 V"));
         plot.append(svgElement("text", { x: rightX, y: height - 7, "text-anchor": "end", class: "tick-label" }, "VCE / V"));
         plot.append(svgElement("text", { x: margin.left, y: 17, "text-anchor": "start", class: "tick-label" }, "IC / mA"));
+        bench.plot(plot, {
+          left: margin.left, right: rightX, top: margin.top, bottom: baseY, key: "load",
+          points: [{v: 0, i: model.yInterceptMilliAmp}, {v: model.vceVolts, i: model.actualCurrentMilliAmp, marker: true}, {v: model.vccVolts, i: 0}],
+          project: p => [x(p.v), y(p.i)],
+          read(f) {
+            const v = f * xMax;
+            const i = (model.vccVolts - v) / model.resistanceKOhm;
+            return `VCE = ${v.toFixed(3)} V　` + (i < 0 ? "超出第一象限负载线" : `IC = ${i.toPrecision(4)} mA`);
+          },
+        });
       }
 
+      const bench = setupLab({
+        fields, render,
+        presets: {
+          "CH4": { label: "图 4-6 · 静态点", values: { target: 100 * (10 - 0.7) / 390 } },
+          "edge": { label: "BC 零偏", values: { target: 4.65 } },
+          "D10": { label: "Day 10 · 过渡区", values: { target: 4.8 } },
+        },
+        prediction: ["固定 10 V、2 kΩ，目标电流从 2 升到 4.8 mA，还能沿用有源近似吗？",
+          "可以", "已越界", 1, "负载线候选 VCE = 0.4 V，低于 VBE ≈ 0.7 V，BC 结已正偏。"],
+      });
       Object.values(fields).forEach(field => {
         field.addEventListener("input", render);
         field.addEventListener("change", render);
       });
       const observer = new ResizeObserver(render);
-      observer.observe(plot);
+      observer.observe(plot.parentElement);
       render();
     });
   </script>

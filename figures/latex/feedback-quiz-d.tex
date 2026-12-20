@@ -1,0 +1,18 @@
+\begin{tikzpicture}[circuitikz/bipoles/length=1.15cm]
+  \path[use as bounding box] (0,0) rectangle (10,5.8);
+  \node[op amp,noinv input up] (A) at (4.7,4.4) {};
+  \coordinate (ref) at (1,.65);
+  \coordinate (sink) at (2.5,.65);
+  \coordinate (tap) at (8.5,2.5);
+  \draw (ref) node[ground] {} to[I,l=$i_s$] (ref |- A.+)
+        -- (sink |- A.+) coordinate (sum) -- (A.+);
+  \draw (A.-) -- ++(-.35,0) -- ++(0,-.48) node[ground] {};
+  \draw (sum) -- (2.5,4.35) to[cI,l={$i_f=g v_x$}] (sink) node[ground] {};
+  \fill (sum) circle[radius=1.6pt] node[above] {$v_\Sigma$};
+  \draw (A.out) -- (8.5,4.4) to[R,l=$R_L$] (tap)
+        to[R,l=$R_s$] (8.5,.65) node[ground] {};
+  \draw[ae arrow] (7.95,4.07) -- (7.95,2.93) node[midway,left] {$i_o$};
+  \fill (tap) circle[radius=1.6pt] node[right] {$v_x$};
+  \draw[ae arrow,dashed] ($(tap)+(-.15,0)$) -- (4.65,2.5)
+        node[midway,below] {$g>0$};
+\end{tikzpicture}

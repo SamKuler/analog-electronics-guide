@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>反相施密特触发器实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
+  <style>
+    .plot-grid .lab-plot { width: 100%; min-width: 0; min-height: 0; }
+    .lab-plot .tick-label, .lab-plot .label { font-size: 14px; }
+    .sweep { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .sweep label { flex: 1 1 300px; }
+    .sweep input { margin: 0; padding: 0; accent-color: var(--trace-a); min-height: 34px; }
+    .sweep output { float: right; color: var(--trace-a); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">AE · HYSTERESIS BENCH</p>
+      <h1>反相施密特触发器</h1>
+      <p class="lede">从 −3 V 升到 0 V，再从 +3 V 降到 0 V。两次输入电压相同，输出电平也会相同吗？</p>
+      <a class="chapter-link" href="../guide/05-运算放大器/#11-p0反相施密特触发器正反馈制造滞回">返回第 5 章：反相施密特触发器</a>
+    </header>
+
+    <section class="controls" aria-label="正反馈网络与输出电平">
+      <label for="r1"><span>输出侧 R₁ <small>kΩ</small></span><input id="r1" type="number" min="18" max="30" step="1" value="18"></label>
+      <label for="r2"><span>参考侧 R₂ <small>kΩ</small></span><input id="r2" type="number" min="6" max="24" step="1" value="12"></label>
+      <label for="reference"><span>参考电压 <small>V</small></span><input id="reference" type="number" min="-0.5" max="0.5" step="0.05" value="0.5"></label>
+      <label for="high"><span>高电平 V<sub>OH</sub> <small>V</small></span><input id="high" type="number" min="3.5" max="4.5" step="0.1" value="4"></label>
+      <label for="low"><span>低电平 V<sub>OL</sub> <small>V</small></span><input id="low" type="number" min="-4.5" max="-3.5" step="0.1" value="-3.5"></label>
+    </section>
+    <p id="inputError" class="input-error" role="status" hidden>请在各输入框的范围内补全参数，图表暂时保留上次结果。</p>
+    <div class="sweep bench-tools">
+      <label for="input"><span>输入 v<sub>i</sub> <output id="inputValue" for="input"></output></span><input type="range" id="input" min="-3" max="3" step="0.01" value="-3"></label>
+      <button type="button" data-input="-3">下扫至 −3 V</button>
+      <button type="button" data-input="0">回到 0 V</button>
+      <button type="button" data-input="3">上扫至 +3 V</button>
+      <input type="hidden" id="trail" value="-3">
+    </div>
+
+    <section class="metrics" aria-live="polite" aria-label="输出与翻转条件">
+      <div class="metric"><span>当前输出 v<sub>o</sub></span><strong id="output"></strong></div>
+      <div class="metric"><span>当前门槛 v<sub>+</sub></span><strong id="active"></strong></div>
+      <div class="metric"><span>上阈值 / 下阈值</span><strong id="thresholds"></strong></div>
+      <div class="metric"><span>滞回宽度</span><strong id="width"></strong></div>
+    </section>
+    <p class="detail" id="lastChange"></p>
+
+    <div class="plot-grid">
+      <figure>
+        <svg class="lab-plot" id="loop" viewBox="0 0 440 300" role="img" aria-labelledby="loopTitle loopDesc">
+          <title id="loopTitle">滞回曲线与当前状态</title>
+          <desc id="loopDesc">横轴为输入电压，纵轴为输出电压。上穿上阈值时输出下跳，下穿下阈值时输出上跳。橙线表示实际走过的路径。</desc>
+        </svg>
+        <figcaption>滞回图：灰虚线为完整往返路径，橙线为已走过的路径。圆环标出当前状态，箭头表示翻转方向。</figcaption>
+      </figure>
+      <figure>
+        <svg class="lab-plot" id="wave" viewBox="0 0 440 300" role="img" aria-labelledby="waveTitle waveDesc">
+          <title id="waveTitle">输入与输出沿扫描行程的波形</title>
+          <desc id="waveDesc">按滑块累计扫过的电压排列输入与输出，青线表示输入，橙线表示输出。紫点标出翻转位置。</desc>
+        </svg>
+        <figcaption>波形图：青线为输入，橙线为输出。横轴累计每次移动的电压绝对值，匀速往返一次为 12 V。紫点标出两图中同一次翻转。</figcaption>
+      </figure>
+    </div>
+    <p class="method"><strong>先预测：</strong>增大 R₂ 后，输入从 −3 V 扫到 +2 V 还能让输出翻低吗？一次只改一个参数，保留曲线后把 R₂ 从 12 调到 18 kΩ。电路参数改变时按原输入轨迹重算。</p>
+    <figure class="circuit-context">
+      <img src="../assets/figures/figure-5-26.svg" alt="输入接反相端，输出经 R1 回到同相端，同相端经 R2 接参考电压">
+      <figcaption>图 5-26　同相端接受正反馈。高输出时用上阈值，输入上穿后改用低输出对应的下阈值。</figcaption>
+    </figure>
+    <p class="formula">β = R₂/(R₁ + R₂) = <span id="beta"></span>；v<sub>+</sub> = βv<sub>o</sub> + (1 − β)V<sub>ref</sub>；V<sub>H</sub> = β(V<sub>OH</sub> − V<sub>OL</sub>)。</p>
+    <footer>模型限制：从 −3 V、高输出开始，输入严格越过当前门槛才翻转。恰好停在门槛上时，图中沿用原状态。采用准静态模型，输入电流忽略，输出电平给定；真实电路还要考虑失调、噪声、传播延迟和负载。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
+  </main>
+
+  <script type="module">
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
+    import { moveInput, readSweep, schmittCases, schmittModel, schmittTrace } from "../assets/javascripts/labs/schmitt-trigger.mjs";
+
+    const byId = id => document.getElementById(id);
+    const fields = Object.fromEntries(["r1", "r2", "reference", "high", "low", "input", "trail"].map(id => [id, byId(id)]));
+    const bench = setupLab({
+      fields, render, presets: schmittCases,
+      prediction: ["第 5 章题设下，从 +3 V 回到 0 V，输出在哪一支？", "高电平", "低电平", 1,
+        "上扫到 +3 V 已越过上阈值。下扫回 0 V 仍高于下阈值，输出保持低电平。"],
+    });
+    const voltage = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    const volts = value => voltage.format(value) + " V";
+    const turns = [-3];
+    for (const input of fields.trail.value.split(",").map(Number)) {
+      if (input >= -3 && input <= 3) moveInput(turns, input);
+    }
+
+    function render(reset = false) {
+      if (!validateNumericControls(fields, byId("inputError"))) return;
+      const values = Object.fromEntries(Object.entries(fields).map(([key, el]) => [key, el.valueAsNumber]));
+      const model = schmittModel(values);
+      if (reset) turns.splice(1);
+      moveInput(turns, values.input);
+      fields.trail.value = turns.join(",");
+      const points = schmittTrace(model, turns);
+      const current = points.at(-1);
+      const high = current.output === model.high;
+      const sweep = turns.length === 1 ? "起点" : current.input > turns.at(-2) ? "上扫 ↗" : "下扫 ↘";
+      byId("inputValue").textContent = sweep + "　" + volts(current.input);
+      byId("output").textContent = (high ? "高 " : "低 ") + volts(current.output);
+      byId("active").textContent = (high ? "上穿 " : "下穿 ") + volts(high ? model.upper : model.lower);
+      byId("thresholds").textContent = voltage.format(model.upper) + " / " + volts(model.lower);
+      byId("width").textContent = volts(model.width);
+      byId("beta").textContent = model.beta.toFixed(4);
+      const last = points.findLast(p => p.switched);
+      byId("lastChange").textContent = last
+        ? "最近翻转：" + (high ? "下穿 " : "上穿 ") + volts(last.input) + (high ? "，输出由低变高。" : "，输出由高变低。")
+        : "从 −3 V 出发，拖动输入或使用上扫、下扫按钮，观察两图中的翻转点。";
+      draw(byId("loop"), model, points, true);
+      draw(byId("wave"), model, points, false);
+    }
+
+    function draw(plot, model, points, loop) {
+      plot.replaceChildren(plot.querySelector("title"), plot.querySelector("desc"));
+      const left = 50, right = 416, top = 34, bottom = 248;
+      const current = points.at(-1);
+      const span = loop ? 6 : Math.max(12, 12 * Math.ceil(current.travel / 12));
+      const origin = loop ? -3 : 0;
+      const x = v => left + (v - origin) / span * (right - left);
+      const y = v => top + (5 - v) / 10 * (bottom - top);
+      const px = p => x(loop ? p.input : p.travel);
+      const add = (...args) => plot.append(svgElement(...args));
+      const text = (x, y, label, anchor = "middle") => add("text", { x, y, class: "tick-label", "text-anchor": anchor }, label);
+      const path = (data, field, style) => add("polyline", {
+        points: data.map(p => [px(p), y(p[field])].join(",")).join(" "), class: style,
+      });
+      text(left, 21, loop ? "输出 / V" : "输入与输出 / V", "start");
+      text(right, 292, loop ? "输入 / V" : "累计行程 / V", "end");
+      const divisions = loop ? 6 : 4;
+      for (let i = 0; i <= divisions; i++) {
+        const value = origin + span * i / divisions;
+        add("line", { x1: x(value), y1: top, x2: x(value), y2: bottom, class: value === 0 ? "axis" : "gridline" });
+        text(x(value), bottom + 20, value);
+      }
+      for (const value of [model.high, 0, model.low]) {
+        add("line", { x1: left, y1: y(value), x2: right, y2: y(value), class: value === 0 ? "axis" : "gridline" });
+        text(left - 7, y(value) + 5, value, "end");
+      }
+      if (loop) {
+        path(schmittTrace(model, [-3, 3, -3]), "output", "candidate");
+        for (const [v, direction] of [[model.upper, 1], [model.lower, -1]]) {
+          const cx = x(v);
+          add("path", { d: `M${cx-6} ${y(0)-direction*6} l6 ${direction*10} l6 ${-direction*10}`, class: "trace-c" });
+          add("text", {
+            x: cx - direction * 8, y: y(0) + direction * 30 + 4,
+            "text-anchor": direction > 0 ? "end" : "start", class: "label",
+          }, voltage.format(v));
+        }
+      } else {
+        for (const v of [model.upper, model.lower]) {
+          add("line", { x1: left, y1: y(v), x2: right, y2: y(v), class: "guide" });
+        }
+        path(points, "input", "trace-a");
+        add("circle", { cx: px(current), cy: y(current.input), r: 4, fill: "var(--trace-a)" });
+      }
+      path(points, "output", "trace-b");
+      for (const point of points.filter(p => p.switched)) {
+        add("circle", { cx: px(point), cy: y(point.output), class: "charge-dot", r: 5 });
+        if (!loop) add("circle", { cx: px(point), cy: y(point.input), class: "charge-dot", r: 4 });
+      }
+      add("circle", { cx: px(current), cy: y(current.output), r: 6, fill: "var(--paper)", stroke: "var(--trace-b)", "stroke-width": 3 });
+      bench.plot(plot, {
+        left, right, top, bottom, key: plot.id, points: [...points.slice(0, -1), { ...current, marker: true }],
+        project: p => [px(p), y(p.output)],
+        read: f => {
+          const value = origin + f * span;
+          if (loop) {
+            const outputs = [];
+            if (value <= model.upper) outputs.push(volts(model.high));
+            if (value >= model.lower) outputs.push(volts(model.low));
+            return "输入 " + volts(value) + "　可能输出 " + outputs.join(" 或 ");
+          }
+          const p = readSweep(points, value);
+          return p ? "输入 " + volts(p.input) + "　输出 " + volts(p.output) : "尚未扫到此处。";
+        },
+      });
+    }
+
+    Object.values(fields).forEach(el => el.addEventListener("input", () => render()));
+    for (const button of document.querySelectorAll("[data-input]")) {
+      button.addEventListener("click", () => {
+        fields.input.value = button.dataset.input;
+        render();
+      });
+    }
+    render();
+  </script>
+</body>
+</html>

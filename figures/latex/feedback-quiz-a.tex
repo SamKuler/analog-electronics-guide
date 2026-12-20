@@ -1,0 +1,13 @@
+\begin{tikzpicture}[circuitikz/bipoles/length=1.15cm]
+  \path[use as bounding box] (0,0) rectangle (10,5.8);
+  \node[op amp,noinv input up] (A) at (4.7,4.4) {};
+  \coordinate (ref) at (1,.65);
+  \coordinate (tap) at (6.8,2.5);
+  \draw (A.+) -- (ref |- A.+) to[V,l_=$v_s$] (ref) node[ground] {};
+  \draw (A.-) -- ++(-.9,0) |- (tap);
+  \draw (A.out) -- (6.8,4.4) coordinate (out)
+        -- (8.8,4.4) to[R,l=$R_L$] (8.8,.65) node[ground] {};
+  \draw (out) to[R,l=$R_f$] (tap) to[R,l=$R_g$] (6.8,.65) node[ground] {};
+  \fill (out) circle[radius=1.6pt] node[above] {$v_o$};
+  \fill (tap) circle[radius=1.6pt] node[above left] {$v_f$};
+\end{tikzpicture}

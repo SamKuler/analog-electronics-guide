@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BJT 差分对实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
+  <style>
+    .plot-grid .lab-plot { width: 100%; min-width: 0; min-height: 0; }
+    .lab-plot .tick-label, .lab-plot .label { font-size: 14px; }
+    input[type="range"] { margin: 0; padding: 0; min-height: 38px; accent-color: var(--trace-a); }
+    label output { float: right; color: var(--trace-a); }
+    .controls + .bench-tools { margin-top: 12px; }
+    details { margin-top: 12px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; border-bottom: 1px solid var(--rule); padding: 6px 2px; }
+    th:first-child { text-align: left; }
+    caption { color: var(--muted); text-align: left; }
+    @media (max-width: 500px) { table { font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">AE · PAIR BENCH</p>
+      <h1>BJT 差分对</h1>
+      <p class="lede">让两侧输入电压同时升高，观察两个集电极的电压。把左侧电阻增大 5%，两端的电压变化还能相互抵消吗？</p>
+      <a class="chapter-link" href="../guide/07-差分功放与电源/#finite-tail-example">返回第 7 章：有限尾阻下的差模与共模</a>
+    </header>
+
+    <section class="controls" aria-label="差分对偏置、输入与失配">
+      <label for="bias"><span>偏置与负载</span><select id="bias">
+        <option value="CH7">第 7 章</option><option value="S-03">S-03</option><option value="D27-Q">D27-Q</option>
+      </select></label>
+      <label for="tailResistance"><span>尾源交流电阻 <small>kΩ</small></span><select id="tailResistance">
+        <option>10</option><option selected>20</option><option>40</option><option>100</option><option>1000</option><option value="Infinity">∞ 理想尾源</option>
+      </select></label>
+      <label for="vcm"><span>共模增量 <output id="cmValue" for="vcm"></output></span><input type="range" id="vcm" min="-20" max="20" step="1" value="10"></label>
+      <label for="vid"><span>差模输入 <output id="idValue" for="vid"></output></span><input type="range" id="vid" min="-10" max="10" step="0.1" value="0"></label>
+      <label for="mismatch"><span>左侧 R<sub>C1</sub> 偏差 <output id="rcValue" for="mismatch"></output></span><input type="range" id="mismatch" min="-10" max="10" step="0.5" value="0"></label>
+    </section>
+    <div class="bench-tools">
+      <button type="button" data-change="0">两侧匹配</button>
+      <button type="button" data-change="5">左侧 +5%</button>
+      <button type="button" data-clear="vid">差模归零</button>
+      <button type="button" data-clear="vcm">共模增量归零</button>
+    </div>
+    <p id="biasLine" class="detail"></p>
+    <p id="inputLine" class="detail"></p>
+
+    <section class="metrics" aria-live="polite" aria-label="两支电流和输出增量">
+      <div class="metric"><span>左支 i<sub>C1</sub>（静态 + 增量）</span><strong id="leftCurrent"></strong></div>
+      <div class="metric"><span>右支 i<sub>C2</sub>（静态 + 增量）</span><strong id="rightCurrent"></strong></div>
+      <div class="metric"><span>单端 Δv<sub>o1</sub> / Δv<sub>o2</sub>（mV）</span><strong id="singles"></strong></div>
+      <div class="metric"><span>差分 Δv<sub>od</sub> = Δv<sub>o1</sub> − Δv<sub>o2</sub></span><strong id="difference"></strong></div>
+    </section>
+    <p id="tailLine" class="detail"></p>
+    <p id="contributions" class="detail"></p>
+    <div class="plot-grid">
+      <figure>
+        <svg class="lab-plot" id="cmPlot" viewBox="0 0 440 300" role="img" aria-labelledby="cmTitle cmDesc">
+          <title id="cmTitle">纯共模贡献</title>
+          <desc id="cmDesc">两输入同向移动。青色和橙色分别表示两侧单端输出增量，紫线表示左减右的差分输出增量。</desc>
+        </svg>
+        <figcaption>纯共模：固定差模为零。青实线为左端、橙虚线为右端，紫线为左减右。两端等量移动时实线和虚线重合。</figcaption>
+      </figure>
+      <figure>
+        <svg class="lab-plot" id="diffPlot" viewBox="0 0 440 300" role="img" aria-labelledby="diffTitle diffDesc">
+          <title id="diffTitle">纯差模贡献</title>
+          <desc id="diffDesc">平均输入固定，两支电流增量相反。青实线为左端输出，橙虚线为右端输出，紫线表示两者之差。</desc>
+        </svg>
+        <figcaption>纯差模：固定共模增量为零。两图的颜色和线型相同，纵轴量程不同。将两图圆点处的同名输出相加，得到上方读数。保留曲线时对照两图各自的差分输出。</figcaption>
+      </figure>
+    </div>
+    <table>
+      <caption>同一输出端的低频增益与共模抑制比</caption>
+      <thead><tr><th scope="col">输出</th><th scope="col">A<sub>d</sub> (V/V)</th><th scope="col">A<sub>c</sub> (V/V)</th><th scope="col">CMRR (dB)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">左单端</th><td id="ad1"></td><td id="ac1"></td><td id="seRejection"></td></tr>
+        <tr><th scope="row">差分</th><td id="ad"></td><td id="ac"></td><td id="diffRejection"></td></tr>
+      </tbody>
+    </table>
+    <p class="method"><strong>先预测：</strong>左侧电阻已增大 5% 时，把尾源电阻从 20 kΩ 改到 40 kΩ，哪条输出曲线会变？一次只改一个参数，保留曲线比较斜率，再切到理想尾源。</p>
+    <figure class="circuit-context">
+      <img src="../assets/figures/figure-7-04.svg" alt="两只 NPN 管共用尾电流源，左、右集电极分别经电阻接正电源，输出依次为 vo1、vo2">
+      <figcaption>图 7-4　以图中左侧为 1、右侧为 2，向下的集电极电流为正。尾源小信号电阻跨接在公共发射极与交流地之间，改变尾阻时保留原直流尾电流。</figcaption>
+    </figure>
+    <p class="formula">δi = g<sub>m</sub>Δv<sub>cm</sub>/(1 + 2g<sub>m</sub>R<sub>tail</sub>)；Δi<sub>c1,2</sub> = δi ± g<sub>m</sub>v<sub>id</sub>/2；Δv<sub>o1,2</sub> = −R<sub>C1,2</sub>Δi<sub>c1,2</sub>。<br>
+      Δv<sub>od</sub> = (R<sub>C2</sub> − R<sub>C1</sub>)δi − (R<sub>C1</sub> + R<sub>C2</sub>)g<sub>m</sub>v<sub>id</sub>/2；CMRR<sub>dB</sub> = 20 log₁₀ |A<sub>d</sub>/A<sub>c</sub>|。</p>
+    <details>
+      <summary>S-01：输入坐标与独立测得的单端增益</summary>
+      <p>取静态共模 1.200 V，两端在此基础上分别加 Δv<sub>cm</sub> ± v<sub>id</sub>/2。两端同加 2 V 时差值保持原值，需要重新检查输入共模范围。</p>
+      <p>题给另一单端测量 A<sub>d</sub> = −80、A<sub>c</sub> = 0.00800，故 CMRR = 10⁴，即 80 dB。上表按当前差分对计算，S-01 预设只复现输入电压。</p>
+    </details>
+    <footer>模型限制：按平衡点作低频一阶近似，两管匹配且正向有源，忽略基极电流和 Early 效应。只改变左侧负载，默认两端有足够摆幅、尾源满足顺从条件。大差模会产生非线性电流转向；温度梯度、器件失配需另建模型。表中 ∞ 表示模型内共模增益恰为零。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
+  </main>
+
+  <script type="module">
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
+    import { pairCases, pairModel, pairSample } from "../assets/javascripts/labs/differential-pair.mjs";
+
+    const byId = id => document.getElementById(id);
+    const fields = Object.fromEntries(["bias", "tailResistance", "vcm", "vid", "mismatch"].map(id => [id, byId(id)]));
+    const bench = setupLab({
+      fields, render, presets: pairCases,
+      prediction: ["两侧匹配、尾阻有限，纯共模输入时差分输出的增量是多少？", "零", "非零", 0,
+        "两支电流同向等量变化，匹配的集电极电阻把它们变成相等的电压增量，左减右后相消。"],
+    });
+
+    const fmt = v => Number(v.toPrecision(4)).toString();
+    const signed = v => (v > 0 ? "+" : "") + fmt(v);
+    const voltage = v => v !== 0 && Math.abs(v) < 1 ? signed(v * 1000) + " μV" : signed(v) + " mV";
+    const rejection = (ad, ac) => ac === 0 ? "∞" : (20 * Math.log10(Math.abs(ad / ac))).toFixed(1);
+
+    function render() {
+      const mismatch = fields.mismatch.valueAsNumber;
+      const vcm = fields.vcm.valueAsNumber;
+      const vid = fields.vid.valueAsNumber;
+      const bias = fields.bias.value;
+      const model = pairModel({ bias, tailResistance: Number(fields.tailResistance.value), mismatch });
+      const { iq, gm, rc1, rc2, ad1, ac1, ad, ac, offset } = model;
+      const p = pairSample(model, vcm, vid);
+      byId("cmValue").textContent = signed(vcm) + " mV";
+      byId("idValue").textContent = signed(vid) + " mV";
+      byId("rcValue").textContent = signed(mismatch) + "%";
+      const biasNote = { CH7: "第 7 章例题的近似值", "S-03": "按热电压 25.9 mV 计算", "D27-Q": "电压换算另取负载 4.70 kΩ" };
+      byId("biasLine").textContent = `静态尾电流 ${2 * iq} mA，每支 ${iq} mA，gₘ = ${fmt(gm)} mS，左、右负载 ${fmt(rc1)} / ${rc2} kΩ（${biasNote[bias]}）。`;
+      byId("inputLine").textContent = `按静态共模 1.200 V 重构：v₁ = ${(p.v1 / 1000).toFixed(5)} V，v₂ = ${(p.v2 / 1000).toFixed(5)} V。平均值 ${(1.2 + vcm / 1000).toFixed(3)} V，差值 ${signed(vid)} mV。`;
+      byId("leftCurrent").textContent = `${p.i1.toFixed(5)} mA`;
+      byId("rightCurrent").textContent = `${p.i2.toFixed(5)} mA`;
+      byId("singles").textContent = `${fmt(p.vo1)} / ${fmt(p.vo2)}`;
+      byId("difference").textContent = voltage(p.vod);
+      byId("tailLine").textContent = `公共发射极 Δvₑ = ${fmt(p.ve)} mV；两支电流增量 ${signed(p.di1)} / ${signed(p.di2)} μA，总尾电流增量 ${signed(p.di1 + p.di2)} μA。`;
+      byId("contributions").textContent = `差分输出增量中，共模贡献 ${voltage(ac * vcm)}，差模贡献 ${voltage(ad * vid)}。电阻失配产生的直流失调为 ${voltage(offset)}。`;
+      for (const [key, gain] of Object.entries({ ad1, ac1, ad, ac })) byId(key).textContent = fmt(gain);
+      byId("seRejection").textContent = rejection(ad1, ac1);
+      byId("diffRejection").textContent = rejection(ad, ac);
+      draw(byId("cmPlot"), model, vcm, true);
+      draw(byId("diffPlot"), model, vid, false);
+    }
+
+    function draw(plot, model, selected, common) {
+      plot.replaceChildren(plot.querySelector("title"), plot.querySelector("desc"));
+      const left = 57, right = 416, top = 34, bottom = 248;
+      const range = common ? 20 : 10;
+      const limit = common ? 6 : 2000;
+      const x = value => left + (value / range + 1) * (right - left) / 2;
+      const y = value => top + (1 - value / limit) * (bottom - top) / 2;
+      const add = (...args) => plot.append(svgElement(...args));
+      const text = (x, y, label, anchor = "middle") => add("text", { x, y, class: "tick-label", "text-anchor": anchor }, label);
+      const sample = value => ({ value, ...pairSample(model, common ? value : 0, common ? 0 : value) });
+      const current = { ...sample(selected), marker: true };
+      const points = [sample(-range), current, sample(range)];
+      text(left, 21, (common ? "纯共模" : "纯差模") + " · 输出增量 / mV", "start");
+      add("text", { x: right, y: 21, class: "label", "text-anchor": "end" }, "左减右 " + voltage(current.vod));
+      text(right, 292, common ? "共模增量 / mV" : "差模输入 / mV", "end");
+      for (const f of [-1, -0.5, 0, 0.5, 1]) {
+        const px = x(f * range), py = y(f * limit);
+        const style = f === 0 ? "axis" : "gridline";
+        add("line", { x1: left, x2: right, y1: py, y2: py, class: style });
+        add("line", { x1: px, x2: px, y1: top, y2: bottom, class: style });
+        text(px, bottom + 20, f * range);
+        text(left - 7, py + 5, f * limit, "end");
+      }
+      add("line", { x1: x(selected), x2: x(selected), y1: top, y2: bottom, class: "guide" });
+      for (const [key, style, fill] of [["vo1", "trace-a", "var(--trace-a)"], ["vo2", "trace-b", "var(--trace-b)"], ["vod", "trace-c", "var(--mark)"]]) {
+        const path = points.map(p => [x(p.value), y(p[key])].join(",")).join(" ");
+        add("polyline", { points: path, class: style, "stroke-dasharray": key === "vo2" ? "8 6" : "none" });
+        add("circle", { cx: x(selected), cy: y(current[key]), r: key === "vo1" ? 6 : 4, fill });
+      }
+      bench.plot(plot, {
+        left, right, top, bottom, key: plot.id, points,
+        project: p => [x(p.value), y(p.vod)],
+        read: f => {
+          const p = sample((2 * f - 1) * range);
+          return `输入 ${fmt(p.value)} mV　左 ${fmt(p.vo1)}，右 ${fmt(p.vo2)}，差 ${fmt(p.vod)} mV`;
+        },
+      });
+    }
+
+    Object.values(fields).forEach(el => el.addEventListener("input", render));
+    for (const button of document.querySelectorAll("[data-change], [data-clear]")) {
+      button.addEventListener("click", () => {
+        if (button.dataset.clear) fields[button.dataset.clear].value = "0";
+        else fields.mismatch.value = button.dataset.change;
+        render();
+      });
+    }
+    render();
+  </script>
+</body>
+</html>

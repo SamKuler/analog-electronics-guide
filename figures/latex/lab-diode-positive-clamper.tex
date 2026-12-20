@@ -3,6 +3,7 @@
     to[C,l={$C$}] (3,2.8) coordinate (o)--(5,2.8)
     to[R,l={$R_L$}] (5,0) node[ground] {};
   \draw (o)--(3,3.4) node[ocirc,label=above:$v_o$] {};
+  \fill (o) circle (1.5pt);
   \draw (3,0) node[ground] {} to[V,invert,l_={$V_{\mathrm{ref}}$}] (3,1.3)
     to[D,l_={$D$}] (o);
   \node[right] at (3.2,1.55) {A};

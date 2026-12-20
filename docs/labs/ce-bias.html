@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>共射放大器：偏置、摆幅与故障定位</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
+  <style>
+    [hidden] { display: none !important; }
+    .controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .controls label { align-content: space-between; }
+    .layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 1.5rem; }
+    h2 { font-size: 1.12rem; margin: 1rem 0 .4rem; }
+    .layout p { font-size: .9rem; margin: .5rem 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+    th, td { padding: .35rem .25rem; text-align: right; border-bottom: 1px solid var(--grid); }
+    th:first-child { text-align: left; }
+    .lab-plot { width: 100%; min-width: 0; min-height: 0; }
+    .tick-label { font-size: 14px; }
+    .label { font-size: 15px; }
+    .plot-grid, .formula { margin-top: 1rem; }
+    .plot-grid figure { margin-top: 0; }
+    .plot-grid figcaption { font-size: .85rem; }
+    .trace-key-a { color: var(--trace-a); }
+    .trace-key-b { color: #994411; }
+    :root[data-theme="dark"] .trace-key-b { color: var(--trace-b); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; align-items: end; }
+    @media (max-width: 840px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .circuit-context { max-width: 100%; }
+    }
+    @media (max-width: 400px) { th, td { font-size: .8rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>共射放大器：偏置与摆幅</h1>
+      <p class="lede">改变集电电阻，比较静态工作点、增益和输出摆幅。选择 A-11，还可以用测量结果判断哪只电容出了故障。</p>
+      <p class="method">选择「保留曲线」，把集电电阻从 2.20 kΩ 改为 4.70 kΩ，对比两条交流负载线。</p>
+      <a class="chapter-link" href="../guide/04-基本放大电路/#41-直觉与完整偏置电路">返回第 4 章：共射放大器</a>
+    </header>
+
+    <select id="mode" hidden aria-label="实验情境">
+      <option value="bias">偏置与增益</option>
+      <option value="bypass">切换旁路</option>
+      <option value="fault">故障定位</option>
+    </select>
+    <section class="controls" aria-label="分压偏置共射级参数">
+      <label for="rc"><span>集电极 R<sub>C</sub><small>kΩ</small></span><input id="rc" type="number" min="0.1" max="20" step="any" value="2.20"></label>
+      <label for="bypass"><span>发射极 C<sub>E</sub></span><select id="bypass"><option value="on">充分旁路</option><option value="off">移除旁路</option></select></label>
+      <label for="inputPeak"><span>源峰值 v<sub>s</sub><small>mV</small></span><input id="inputPeak" type="number" min="0.1" max="500" step="any" value="8"></label>
+      <label for="rs"><span>源内阻 R<sub>s</sub><small>kΩ</small></span><input id="rs" type="number" min="0" max="100" step="any" value="0.60"></label>
+      <label for="rl"><span>负载 R<sub>L</sub><small>kΩ</small></span><input id="rl" type="number" min="0.1" max="100" step="any" value="10"></label>
+      <label for="vcc"><span>电源 V<sub>CC</sub><small>V</small></span><input id="vcc" type="number" min="2" max="24" step="any" value="12"></label>
+      <label for="r1"><span>上臂 R<sub>1</sub><small>kΩ</small></span><input id="r1" type="number" min="1" max="500" step="any" value="82"></label>
+      <label for="r2"><span>下臂 R<sub>2</sub><small>kΩ</small></span><input id="r2" type="number" min="1" max="500" step="any" value="18"></label>
+      <label for="re"><span>发射极 R<sub>E</sub><small>kΩ</small></span><input id="re" type="number" min="0.1" max="20" step="any" value="1"></label>
+      <label for="beta"><span>电流增益 β</span><input id="beta" type="number" min="10" max="500" step="any" value="100"></label>
+    </section>
+    <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内。图表保留上一次有效结果。</p>
+
+    <div class="layout">
+      <figure class="circuit-context">
+        <a href="../assets/figures/figure-4-09.svg">
+          <img src="../assets/figures/figure-4-09.svg" alt="图 4-9：分压偏置共射级，信号经 Cin 送入基极，集电极经 Cout 接负载，CE 与 RE 并联。打开原图">
+        </a>
+        <figcaption id="circuitCaption">图 4-9 · 图内标注为 A-02 初值，当前参数见上方。所有节点电压以地为参考。</figcaption>
+      </figure>
+      <section id="readings" aria-live="polite">
+        <h2 id="region"></h2>
+        <p id="dc"></p>
+        <p id="bias"></p>
+        <div id="gain">
+          <h2>中频传递</h2>
+          <p id="smallSignal"></p>
+          <p id="ratios"></p>
+          <h2>输出两侧余量</h2>
+          <table>
+            <thead><tr><th>交点</th><th>距 Q / V</th><th>V<sub>C</sub> / V</th><th>i<sub>C</sub> / mA</th></tr></thead>
+            <tbody id="margins"></tbody>
+          </table>
+          <p id="limit" class="detail"></p>
+        </div>
+      </section>
+
+      <section id="diagnosis" hidden>
+        <h2>A-11 · 定位一处电容故障</h2>
+        <p>图中元件按原值接入，源峰值 8 mV，直流分量为零。逐点测量对地电压，找出最先出现异常的位置。</p>
+        <div class="toolbar" id="probes" role="group" aria-label="选择测点">
+          <button data-node="before">Cin 前</button>
+          <button data-node="b">B 基极</button>
+          <button data-node="e">E 发射极</button>
+          <button data-node="c">C 集电极</button>
+          <button data-node="load">负载</button>
+        </div>
+        <table>
+          <thead><tr><th>测点</th><th>直流 / V</th><th>交流峰值 / mV</th></tr></thead>
+          <tbody id="measurements" aria-live="polite"></tbody>
+        </table>
+        <div class="toolbar">
+          <label for="guess">首要故障
+            <select id="guess">
+              <option value="">选择判断</option>
+              <option value="cin-open">Cin 开路</option>
+              <option value="cin-short">Cin 短路</option>
+              <option value="cout-open">Cout 开路</option>
+              <option value="ce-open">CE 开路</option>
+            </select>
+          </label>
+          <button id="check">核对判断</button>
+          <button id="next">换一题</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
+    </div>
+
+    <section id="charts" class="plot-grid" aria-label="负载线及输入输出波形">
+      <figure>
+        <svg id="loadPlot" class="lab-plot" viewBox="0 0 450 320" role="img" aria-labelledby="loadTitle loadDesc">
+          <title id="loadTitle">集电极直流与交流负载线</title>
+          <desc id="loadDesc">横轴为集电极对地电压，纵轴为集电极电流。两条直线交于静态点 Q。</desc>
+        </svg>
+        <figcaption><b class="trace-key-a">直流</b>斜率为 −1/R<sub>C</sub>。<b class="trace-key-b">交流</b>斜率为 −1/R<sub>AC</sub>，圆点为 Q，空心点为 BC 零偏外推值，虚段延至深饱和候选。移动波形游标，观察方框沿交流线移动。</figcaption>
+      </figure>
+      <figure>
+        <svg id="wavePlot" class="lab-plot" viewBox="0 0 450 320" role="img" aria-labelledby="waveTitle waveDesc">
+          <title id="waveTitle">正弦信号源与负载电压</title>
+          <desc id="waveDesc">一周期内的源电压和负载交流电压，灰虚线为线性外推，橙线为硬限幅候选。</desc>
+        </svg>
+        <figcaption><b class="trace-key-a">源输入</b>正半周使集电极电流增加，<b class="trace-key-b">负载输出</b>转负。灰虚线是线性外推，红虚线标出视窗内的硬限幅位置。把源峰值调到 50 mV，观察 A-02 哪个半周先削平。</figcaption>
+      </figure>
+    </section>
+
+    <div id="equations" class="formula">
+      <p><strong>直流：</strong>V<sub>TH</sub> = V<sub>CC</sub>R₂/(R₁ + R₂)，R<sub>TH</sub> = R₁ ∥ R₂。有源候选 I<sub>BQ</sub> = (V<sub>TH</sub> − 0.70 V)/[R<sub>TH</sub> + (β + 1)R<sub>E</sub>]，再验算 V<sub>B</sub> &lt; V<sub>C</sub>。</p>
+      <p><strong>中频：</strong>充分旁路取 R′<sub>E</sub> = 0，移除旁路取 R′<sub>E</sub> = R<sub>E</sub>。g<sub>m</sub> = I<sub>CQ</sub>/V<sub>T</sub>，r<sub>π</sub> = β/g<sub>m</sub>，R<sub>in,b</sub> = r<sub>π</sub> + (β + 1)R′<sub>E</sub>，R<sub>in</sub> = R<sub>TH</sub> ∥ R<sub>in,b</sub>。R<sub>AC</sub> = R<sub>C</sub> ∥ R<sub>L</sub>，v<sub>L</sub>/v<sub>b</sub> = −βR<sub>AC</sub>/R<sub>in,b</sub>。</p>
+      <p><strong>沿交流线：</strong>ΔV<sub>C</sub> = −Δi<sub>C</sub>R<sub>AC</sub>，ΔV<sub>B</sub> = Δi<sub>C</sub>R<sub>in,b</sub>/β，ΔV<sub>E</sub> = Δi<sub>C</sub>(1 + 1/β)R′<sub>E</sub>。上摆令 i<sub>C</sub> = 0；下摆先看 V<sub>C</sub> = V<sub>B</sub>，再将关系外推到 V<sub>C</sub> = V<sub>E</sub> + 0.20 V 估算硬限幅。</p>
+    </div>
+    <footer>模型限制：直流按恒压降近似，中频按理想耦合、纯电阻负载、β 恒定、V<sub>T</sub> = 25.9 mV、r<sub>o</sub> → ∞。线性化要求 |v<sub>be</sub>| ≪ V<sub>T</sub>。硬限幅仅提示外推范围，真实失真、饱和驱动、电容充放电及频率响应须另行分析。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
+  </main>
+
+  <script type="module">
+    import { ceBias, ceWave, faultMeasurements } from "../assets/javascripts/labs/ce-bias.mjs";
+    import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
+
+    const byId = id => document.getElementById(id);
+    const controls = document.querySelector(".controls");
+    const numbers = [...controls.querySelectorAll("input")];
+    const fields = Object.fromEntries([byId("mode"), byId("bypass"), ...numbers].map(el => [el.id, el]));
+    function fmt(value, digits = 3) {
+      const rounded = value.toFixed(digits);
+      return rounded.replace("-", Number(rounded) === 0 ? "" : "−");
+    }
+    const quantity = (name, value, unit, digits) => [name, fmt(value, digits), unit].join("\u00a0");
+    const x0 = 62, x1 = 424, y0 = 34, y1 = 282;
+    const axes = { left: x0, right: x1, top: y0, bottom: y1 };
+
+    function begin(svg) {
+      svg.replaceChildren(...svg.querySelectorAll("title, desc"));
+      return {
+        line(x1, y1, x2, y2, cls = "gridline") {
+          svg.append(svgElement("line", { x1, y1, x2, y2, class: cls }));
+        },
+        label(x, y, value, anchor = "start", cls = "tick-label") {
+          svg.append(svgElement("text", { x, y, class: cls, "text-anchor": anchor }, value));
+        },
+        trace(points, project, cls) {
+          svg.append(svgElement("polyline", { points: points.map(project).join(" "), class: cls }));
+        },
+      };
+    }
+
+    function drawLoad({ circuit: { vcc, rc }, q, ac }) {
+      const svg = byId("loadPlot");
+      const { line, label } = begin(svg);
+      const key = "collector";
+      const saved = bench.reference(svg, key);
+      const sat = { vc: q.vc - ac.down, ic: q.ic + ac.down / ac.rAc };
+      const cut = { vc: q.vc + ac.up, ic: 0 };
+      const points = [sat, { vc: q.vc, ic: q.ic, marker: true }, cut];
+      const vmax = Math.max(vcc, ...saved.map(p => p.vc));
+      const imax = Math.max(sat.ic, vcc / rc, ...saved.map(p => p.ic)) * 1.08;
+      const x = v => x0 + (x1 - x0) * v / vmax;
+      const y = i => y1 - (y1 - y0) * i / imax;
+      const project = p => [x(p.vc), y(p.ic)];
+
+      label(x0, 22, "iC / mA", "start", "label");
+      label(x1, 22, "VC / V", "end", "label");
+      for (let n = 0; n <= 4; n++) {
+        const v = vmax * n / 4, i = imax * n / 4;
+        line(x(v), y0, x(v), y1, n ? "gridline" : "axis");
+        line(x0, y(i), x1, y(i), n ? "gridline" : "axis");
+        label(x(v), y1 + 23, fmt(v, 1), "middle");
+        label(x0 - 6, y(i) + 4, fmt(i, imax > 99 ? 1 : 2), "end");
+      }
+      line(x0, y(vcc / rc), x(vcc), y1, "trace-a");
+      const edgeX = x(q.vc - ac.edge), edgeY = y(q.ic + ac.edge / ac.rAc);
+      line(edgeX, edgeY, x(cut.vc), y1, "trace-b");
+      line(edgeX, edgeY, x(sat.vc), y(sat.ic), "danger-guide");
+      svg.append(svgElement("circle", { cx: edgeX, cy: edgeY, r: 4, fill: "var(--paper)", stroke: "var(--danger)" }));
+      svg.append(svgElement("circle", { cx: x(q.vc), cy: y(q.ic), r: 5, fill: "var(--ink)" }));
+      label(x(q.vc) + 9, y(q.ic) - 7, "Q", "start", "label");
+      const operatingPoint = svgElement("rect", { width: 12, height: 12, fill: "none", stroke: "var(--ink)", "stroke-width": 2 });
+      svg.append(operatingPoint);
+      bench.plot(svg, {
+        ...axes, key, points, project,
+        read(f) {
+          const v = f * vmax;
+          const dc = v <= vcc ? fmt((vcc - v) / rc) + " mA" : "—";
+          const current = q.ic + (q.vc - v) / ac.rAc;
+          const out = v < sat.vc || v > cut.vc;
+          const acText = out ? "超出硬限幅段" : fmt(current) + " mA" + (v < q.vc - ac.edge ? "（外推）" : "");
+          return "VC = " + fmt(v) + " V · DC " + dc + " · AC " + acText;
+        },
+      });
+      return point => {
+        operatingPoint.setAttribute("x", x(point.vc) - 6);
+        operatingPoint.setAttribute("y", y(point.ic) - 6);
+      };
+    }
+
+    function drawWave(model, markPoint) {
+      const svg = byId("wavePlot");
+      const { line, label, trace } = begin(svg);
+      const key = "cycle";
+      const points = Array.from({ length: 361 }, (_, i) => ceWave(model, i / 360));
+      const saved = bench.reference(svg, key);
+      const x = p => x0 + (x1 - x0) * p.cycle;
+      const inputRange = Math.max(model.circuit.inputPeak, ...saved.map(p => Math.abs(p.input)));
+      const outputRange = Math.max(model.ac.peak, ...saved.map(p => Math.abs(p.candidate)));
+      const inputY = v => 77 - 38 * v / inputRange;
+      const outputY = v => 215 - 62 * v / outputRange;
+      const project = p => [x(p), outputY(p.output)];
+      const ticks = ["0", "T/4", "T/2", "3T/4", "T"];
+      ticks.forEach((tick, n) => {
+        const px = x({ cycle: n / 4 });
+        line(px, y0, px, y1, n ? "gridline" : "axis");
+        label(px, y1 + 23, tick, "middle");
+      });
+      label(x0, 22, "vs / mV", "start", "label");
+      label(x0, 140, "vL / V", "start", "label");
+      for (const sign of [-1, 0, 1]) {
+        const a = inputY(sign * inputRange), b = outputY(sign * outputRange);
+        line(x0, a, x1, a, sign ? "gridline" : "axis");
+        line(x0, b, x1, b, sign ? "gridline" : "axis");
+        label(x0 - 6, a + 4, fmt(sign * inputRange, 1), "end");
+        label(x0 - 6, b + 4, fmt(sign * outputRange, outputRange < 1 ? 3 : 1), "end");
+      }
+      for (const bound of [model.ac.up, -model.ac.down]) {
+        if (Math.abs(bound) <= outputRange) line(x0, outputY(bound), x1, outputY(bound), "danger-guide");
+      }
+      trace(points, p => [x(p), inputY(p.input)], "trace-a");
+      trace(points, p => [x(p), outputY(p.candidate)], "candidate");
+      trace(points, project, "trace-b");
+      bench.plot(svg, {
+        ...axes, key, points, project,
+        read(f) {
+          const p = ceWave(model, f);
+          markPoint(p);
+          return [fmt(f) + " T", quantity("vs", p.input, "mV", 2), quantity("vL", p.output, "V"),
+            quantity("VC", p.vc, "V"), quantity("iC", p.ic, "mA")].join(" · ");
+        },
+      });
+    }
+
+    function row(body, name, ...values) {
+      const row = body.insertRow();
+      const header = document.createElement("th");
+      header.scope = "row";
+      header.textContent = name;
+      row.append(header);
+      for (const value of values) row.insertCell().textContent = value;
+    }
+
+    function readBias({ circuit: { inputPeak }, q, ac }) {
+      const regions = {
+        active: "正向有源 · Q 点",
+        cutoff: "近似截止 · 基极分压低于导通要求",
+        boundary: "BC 零偏 · 正向有源边界",
+        transition: "过渡区 · 以下为失效的有源外推值，深饱和条件尚不充分",
+        saturated: "深饱和近似 · 按 0.80 V / 0.20 V 重算，强迫 β = " + fmt(q.ic / q.ib, 2),
+      };
+      byId("region").textContent = regions[q.region];
+      byId("dc").textContent = [
+        quantity("VTH", q.vTh, "V"), quantity("RTH", q.rTh, "kΩ"),
+        quantity("IB", q.ib * 1000, "μA", 2), quantity("IC", q.ic, "mA"),
+      ].join(" · ");
+      byId("bias").textContent = [
+        quantity("VB", q.vb, "V"), quantity("VE", q.ve, "V"), quantity("VC", q.vc, "V"),
+        quantity("VCE", q.vce, "V"), quantity("VBC", q.vb - q.vc, "V"),
+      ].join(" · ");
+      byId("gain").hidden = !ac;
+      byId("charts").hidden = !ac;
+      if (!ac) {
+        byId("bias").append("。深饱和候选取 VBE = 0.80 V、VCE = 0.20 V，核对 IB > 0、IC ≥ 0 和 IC/IB < β。调整偏置回到正向有源区后再求中频增益。");
+        return;
+      }
+      byId("smallSignal").textContent = [
+        quantity("gm", ac.gm, "mS", 2), quantity("rπ", ac.rPi, "kΩ"),
+        quantity("Rin,b", ac.rBase, "kΩ"), quantity("Rin", ac.rIn, "kΩ"), quantity("RAC", ac.rAc, "kΩ"),
+      ].join(" · ");
+      byId("ratios").textContent = "vb/vs\u00a0" + fmt(ac.sourceFactor, 4) + " × vL/vb\u00a0" +
+        fmt(ac.stageGain, 2) + " = vL/vs\u00a0" + fmt(ac.totalGain, 2) +
+        "。" + quantity("基极峰值", inputPeak * ac.sourceFactor, "mV", 2) + "。";
+      const margins = byId("margins");
+      margins.replaceChildren();
+      for (const [name, change] of [["截止", ac.up], ["BC 零偏", -ac.edge], ["深饱和", -ac.down]]) {
+        row(margins, name, (change > 0 ? "+" : "") + fmt(change), fmt(q.vc + change), fmt(q.ic - change / ac.rAc));
+      }
+      const high = ac.peak > ac.up, low = ac.peak > ac.down;
+      const clipping = high && low ? "两侧削顶" : high ? "截止侧削顶" : low ? "深饱和侧削顶" : "硬限幅内";
+      byId("limit").classList.toggle("is-warning", high || ac.peak >= ac.edge);
+      byId("limit").textContent = "线性输出峰值 " + fmt(ac.peak) + " V · " + clipping +
+        (ac.peak >= ac.edge ? "；下摆已触及 BC 零偏" : "") +
+        "。|vbe|峰值/VT = " + fmt(ac.vbeRatio) +
+        (ac.vbeRatio >= 1 ? "，已超出小信号范围。" : "，比值越小，线性近似越可靠。");
+    }
+
+    const faults = {
+      "cin-open": "Cin 开路。B 点直流偏置正常；输入电容前有交流，后面为零。完全开路切断整条信号路径，容量变小则使低频衰减加重。",
+      "cin-short": "Cin 短路。电容两侧直流电位相同，源内阻把 B 点拉低，管子近似截止。B 点仍有交流，C 点几乎恒为 12 V。",
+      "cout-open": "Cout 开路。C 点直流正常，交流因卸载而增大；负载端交流为零。比较电容两端即可定位。",
+      "ce-open": "CE 开路。E 点直流正常，交流跟随 B 点变化，发射极退化使增益下降。若 CE 短路，直流偏置也会改变，存在过流风险。",
+    };
+    let fault;
+    function newFault() {
+      const options = Object.keys(faults).filter(name => name !== fault);
+      fault = options[Math.floor(Math.random() * options.length)];
+      byId("feedback").textContent = "";
+      byId("measurements").replaceChildren();
+      byId("guess").value = "";
+      for (const probe of byId("probes").children) probe.setAttribute("aria-pressed", "false");
+    }
+    for (const probe of byId("probes").children) {
+      probe.addEventListener("click", () => {
+        if (probe.getAttribute("aria-pressed") === "true") return;
+        const { dc, ac } = faultMeasurements(fault)[probe.dataset.node];
+        row(byId("measurements"), probe.textContent, fmt(dc), fmt(ac, 2));
+        probe.setAttribute("aria-pressed", "true");
+      });
+    }
+    byId("check").addEventListener("click", () => {
+      const guess = byId("guess").value;
+      if (!byId("measurements").rows.length || !guess) {
+        byId("feedback").textContent = "先选择测点并给出判断。";
+      } else {
+        byId("feedback").textContent = guess === fault
+          ? "判断正确。" + faults[fault]
+          : "请再核对相邻节点的读数，先查直流偏置，再沿交流通路定位。";
+      }
+    });
+    byId("next").addEventListener("click", newFault);
+
+    function render() {
+      const diagnosis = fields.mode.value === "fault";
+      byId("diagnosis").hidden = !diagnosis;
+      controls.hidden = byId("readings").hidden = byId("equations").hidden = diagnosis;
+      document.querySelector(".method").hidden = diagnosis;
+      document.querySelector('[data-action="pin"]').hidden = diagnosis;
+      byId("circuitCaption").textContent = diagnosis
+        ? "图 4-9 · 原电路。逐点测量，判断电容状态。"
+        : "图 4-9 · 图内标注为 A-02 初值，当前参数见上方。所有节点电压以地为参考。";
+      if (diagnosis) {
+        document.querySelector('.bench-tools [role="status"]').textContent = "";
+        byId("charts").hidden = byId("inputError").hidden = true;
+        newFault();
+        return;
+      }
+      if (!validateNumericControls(fields, byId("inputError"))) return;
+      const values = Object.fromEntries(numbers.map(el => [el.id, el.valueAsNumber]));
+      const model = ceBias({ ...values, bypass: fields.bypass.value === "on" });
+      readBias(model);
+      if (model.ac) {
+        const markPoint = drawLoad(model);
+        drawWave(model, markPoint);
+      }
+    }
+
+    const bench = setupLab({
+      fields, render,
+      presets: {
+        "A-02": { label: "A-02 · 分压偏置", values: { rc: "2.20" } },
+        "A-03": { label: "A-03 · 增大 RC", values: { rc: "4.70" } },
+        "D16-V": { label: "Day 16 · 移除旁路", values: { mode: "bypass" } },
+        "A-11": { label: "A-11 · 故障定位", values: { mode: "fault" } },
+      },
+      prediction() {
+        if (fields.mode.value === "fault") return [
+          "理想电容开路，直流偏置怎样变？", "保持原值", "一定下降", 0, "正常电容在直流下已等效开路。",
+        ];
+        if (fields.mode.value === "bypass") return [
+          "只移除 CE，基极到负载的增益绝对值怎样变？", "增大", "减小", 1, "E 点跟随 B 点，抵消一部分 vbe。直流 Q 点保持原值。",
+        ];
+        return [
+          "RC 从 2.20 增至 4.70 kΩ，哪侧余量增加？", "截止侧", "深饱和侧", 0, "有源区内 ICQ 保持原值。RAC 增大使上摆余量增加，VCQ 下降使下摆余量减少。",
+        ];
+      },
+    });
+    for (const field of Object.values(fields)) field.addEventListener("input", () => render());
+    render();
+  </script>
+</body>
+</html>

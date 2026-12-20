@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>反馈组态辨认实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
+  <link rel="stylesheet" href="../assets/stylesheets/lab.css">
+  <style>
+    .bench-layout { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; margin-top: 1rem; }
+    .diagram { position: relative; border: 1px solid var(--rule); }
+    .diagram img { display: block; width: 100%; height: auto; }
+    .diagram button { position: absolute; min-height: 0; display: flex; padding: 0; background: color-mix(in srgb, var(--trace-a) 6%, transparent); border: 1px dashed var(--rule); border-radius: 8px; justify-content: flex-start; }
+    .diagram button:hover, .diagram button:focus-visible { border-color: var(--trace-b); }
+    .diagram button[data-found] { border: 2px solid var(--trace-a); background: color-mix(in srgb, var(--trace-a) 12%, transparent); }
+    .diagram span { transform: translate(-45%,-36%); background: var(--paper); border: 1px solid var(--ink); font: 600 14px/1.4 monospace; width: 1.4rem; height: 1.4rem; border-radius: 50%; }
+    .diagram button:last-child { justify-content: flex-end; }
+    .diagram button:last-child span { transform: translate(38%,-24%); }
+    .diagram button[data-sense] span { align-self: flex-end; transform: translate(-45%, 20%); }
+    .diagram [data-found] span { color: var(--paper); background: var(--trace-a); }
+    nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-top: .8rem; }
+    nav select { width: auto; }
+    #prompt { font-size: 1.18rem; margin: .25rem 0; }
+    #reason { padding: .8rem 0; color: var(--trace-a); }
+    #notes { padding-left: 1.3rem; }
+    #notes li { margin-bottom: .6rem; }
+    #result { border-top: 2px solid var(--trace-a); }
+    a { color: var(--trace-a); }
+    .metrics { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); }
+    @media (max-width: 850px) { .bench-layout { grid-template-columns: 1fr; gap: .55rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">F-03 · FEEDBACK</p>
+      <h1>反馈组态辨认</h1>
+      <p class="lede">先从输出端找出取样支路，再沿返回路径找到反馈信号与输入信号相遇的位置。</p>
+      <a class="chapter-link" href="../guide/06-反馈与频率响应/#feedback-circuit-example">第 6 章 · 反馈与频率响应</a>
+    </header>
+    <nav aria-label="电路选择">
+      <select id="case" aria-label="选择题图">
+        <option value="a">电路 (a)</option><option value="b">电路 (b)</option>
+        <option value="c">电路 (c)</option><option value="d">电路 (d)</option>
+      </select>
+      <button id="reset">重做本题</button>
+      <button id="next">下一张图</button>
+      <a href="../exercises/练习题/#f-03">回到 F-03</a>
+    </nav>
+    <div class="bench-layout">
+      <figure>
+        <div class="diagram"><img id="circuit" src="../assets/figures/feedback-quiz-a.svg" alt="F-03 电路 a"></div>
+        <figcaption>虚框标出可以点选的区域。也可用 Tab 选择，按回车确认。圈号只用于定位。</figcaption>
+      </figure>
+      <section aria-label="辨认步骤">
+        <h2 id="prompt" aria-live="polite"></h2>
+        <div class="actions" id="choices"></div>
+        <div id="reason" role="status"></div>
+        <ol id="notes"></ol>
+      </section>
+    </div>
+    <section id="result" hidden>
+      <h2 id="name"></h2>
+      <label for="gain">改变环路增益 T，比较两端电阻
+        <input id="gain" type="range" min="0" max="39" value="15">
+      </label>
+      <div class="metrics" aria-live="polite">
+        <div class="metric"><span>反馈深度 1 + T</span><strong id="depth"></strong></div>
+        <div class="metric"><span>输入端 · 原值 20 kΩ</span><strong id="input"></strong></div>
+        <div class="metric"><span>输出端 · 原值 800 Ω</span><strong id="output"></strong></div>
+      </div>
+      <p>把 T 拉回 0，两端都应回到原值。只换一张图，哪一个端口的变化方向会反转？</p>
+      <footer>F-03 采用理想单环负反馈模型。端口基准电阻已计入反馈网络的加载，T 是低频实数，四张图用于识别连接方式。真实运放的输入、输出电阻还取决于具体器件和测试端口。</footer>
+    </section>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
+  </main>
+  <script type="module" src="../assets/javascripts/labs/feedback-topologies.mjs"></script>
+</body>
+</html>

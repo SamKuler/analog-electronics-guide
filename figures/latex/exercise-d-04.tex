@@ -1,8 +1,8 @@
 \begin{tikzpicture}[circuitikz/bipoles/length=1.0cm]
-  \draw (0,0) node[ground] {} to[sV,l={$v_i(t)$}] (0,2.5)
+  \draw (0,0) node[ground] {} to[tV,l={$v_i(t)$}] (0,2.5)
         to[R,l={$1.00\,\mathrm{k}\Omega$}] (3.2,2.5) coordinate (out);
   \fill (out) circle (1.3pt);
-  \node[above] at (out) {$v_o$};
+  \draw (out) -- ++(0.75,0) node[ocirc,label=right:$v_o$] {};
 
   \draw (out) to[D,l={$D_+$}] (3.2,4.5) coordinate (upper);
   \draw (upper) -- (5.3,4.5)

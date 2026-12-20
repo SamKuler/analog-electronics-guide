@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html as html_module
 import re
 from pathlib import Path
@@ -17,6 +18,35 @@ TEACHING_FIGURE_RE = re.compile(
 SVG_OPEN_RE = re.compile(r"<svg\b(?P<attributes>[^>]*)>", re.IGNORECASE)
 CLASS_RE = re.compile(r'\bclass="(?P<classes>[^"]*)"', re.IGNORECASE)
 ID_RE = re.compile(r'\bid="(?P<id>[^"]+)"')
+
+
+def on_files(files, config):
+    """Version course assets in both Material pages and standalone lab imports."""
+    versions = {
+        f.src_uri: hashlib.sha256(f.content_bytes).hexdigest()[:12]
+        for f in files
+        if f.src_uri.startswith("assets/") and f.src_uri.endswith((".css", ".js", ".mjs"))
+    }
+
+    def versioned(path):
+        source = path.split("?v=", 1)[0]
+        return f"{source}?v={versions[source]}" if source in versions else path
+
+    for paths in (config.extra_css, config.extra_javascript):
+        for index, path in enumerate(paths):
+            if isinstance(path, str):
+                paths[index] = versioned(path)
+            else:
+                path.path = versioned(path.path)
+
+    for lab in files:
+        if lab.src_uri.startswith("labs/") and lab.src_uri.endswith(".html"):
+            lab.content_string = re.sub(
+                r"""(?<=\.\./)(assets/[^"'\s]+?\.(?:css|m?js))(?=["'])""",
+                lambda match: versioned(match[1]),
+                lab.content_string,
+            )
+    return files
 
 
 def _prefix_svg_ids(svg: str, prefix: str) -> str:
@@ -74,3 +104,15 @@ def on_page_content(html: str, page, config, files) -> str:
         return _add_figure_class(_prefix_svg_ids(svg, prefix))
 
     return TEACHING_FIGURE_RE.sub(replace, html)
+
+
+def on_page_context(context, page, config, nav):
+    """Keep numbered topics in the chapter TOC and local practice within each topic."""
+    if page.file.src_uri.startswith("guide/"):
+        for chapter in page.toc:
+            for section in chapter.children:
+                section.children = [
+                    topic for topic in section.children
+                    if re.match(r"\d+[A-Z]?\.\d+", topic.title)
+                ]
+    return context

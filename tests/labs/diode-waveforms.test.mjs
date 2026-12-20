@@ -2,9 +2,55 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  diodeCycle,
   diodeSample,
   diodeWaveform,
 } from "../../docs/assets/javascripts/labs/diode-waveforms.mjs";
+
+
+test("ON duration uses crossings, including a tangent and a split interval at phase zero", () => {
+  for (const mode of ["rectifier", "limiter"]) {
+    const tangent = diodeCycle({ mode, amplitude: 1, drop: 1 }, 361);
+    assert.equal(tangent.points[90].conducting, true);
+    assert.equal(tangent.duty, 0);
+    const nominal = diodeCycle({ mode, amplitude: 5, drop: 0.7 }, 17);
+    assert.ok(Math.abs(nominal.duty - 0.45529) < 1e-5);
+    const split = diodeCycle({ mode, offset: 2, amplitude: 2, drop: 1 });
+    assert.equal(split.intervals.length, 2);
+    assert.ok(Math.abs(split.duty - 2 / 3) < 1e-12);
+  }
+});
+
+test("reversing a half-wave diode keeps the zero-offset duty and reverses load current", () => {
+  const params = { amplitude: 4, drop: 0.65 };
+  const negative = diodeCycle({ ...params, mode: "negative" }, 361);
+  assert.equal(negative.points[90].output, 0);
+  assert.equal(negative.points[270].output, -3.35);
+  assert.ok(Math.abs(negative.duty - diodeCycle(params).duty) < 1e-12);
+});
+
+test("D-04 triangle separates negative and positive clipping from the linear ramp", () => {
+  const params = { mode: "dual", amplitude: 4, drop: 0.65 };
+  const { points, intervals } = diodeCycle(params, 17);
+  const at = phase => points.find(p => p.phase === phase).output;
+  assert.deepEqual([at(0), at(Math.PI/2), at(Math.PI)], [-2.65, 0, 2.15]);
+  const times = intervals.flat().map(angle => Math.round(angle / (2 * Math.PI) * 1e6));
+  assert.deepEqual(times, [0, 84375, 384375, 615625, 915625, 1000000]);
+});
+
+test("D-05 starts uncharged with an open load and retains charge after the first trough", () => {
+  const params = { mode: "clamper", amplitude: 3, drop: 0.65, rcPeriods: 51.7 };
+  const startup = diodeCycle({ ...params, state: "startup" }, 361);
+  assert.equal(startup.points[0].capacitorVoltage, 0);
+  assert.equal(startup.points[90].output, 3);
+  assert.equal(startup.points[270].output, -0.65);
+  assert.ok(Math.abs(startup.points.at(-1).capacitorVoltage + 2.35) < 1e-12);
+  assert.ok(Math.abs(startup.duty * 360 - 77.49) < 0.01);
+  const steady = diodeCycle(params, 361);
+  assert.ok(steady.points[90].output > 5.3 && steady.points[90].output < 5.35);
+  assert.ok(steady.duty > 0 && steady.duty < startup.duty);
+  assert.ok(Math.abs(steady.duty - diodeCycle(params, 9).duty) < 1e-8);
+});
 
 
 test("half-wave rectifier blocks a negative half-cycle", () => {

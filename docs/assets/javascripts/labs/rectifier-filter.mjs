@@ -103,9 +103,13 @@ export function rectifierSamples(parameters, sampleCount = 401) {
   const advance = (timeSeconds) => {
     const phase = 2 * Math.PI * model.frequencyHz * timeSeconds;
     const instant = rectifiedInstant(model, phase);
-    const discharged = Math.max(0, capacitorVoltage - dischargePerStep);
-    const charging = instant.rectified > discharged;
-    capacitorVoltage = charging ? instant.rectified : discharged;
+    const previous = capacitorVoltage;
+    const discharged = Math.max(0, previous - dischargePerStep);
+    const supplying = instant.rectified > discharged;
+    capacitorVoltage = supplying ? instant.rectified : discharged;
+    // The rectifier can share the load with a discharging capacitor.
+    const capacitorMilliAmp = 1000 * model.capacitanceFarad * (capacitorVoltage - previous) / timeStep;
+    const sourceMilliAmp = supplying ? model.loadMilliAmp + capacitorMilliAmp : 0;
     const outputVoltage = capacitorVoltage
       >= model.regulatorVoltage + model.dropoutVoltage
       ? model.regulatorVoltage
@@ -118,7 +122,11 @@ export function rectifierSamples(parameters, sampleCount = 401) {
       rectifiedVoltage: instant.rectified,
       capacitorVoltage,
       outputVoltage,
-      charging,
+      supplying,
+      charging: capacitorVoltage > previous,
+      discharging: capacitorVoltage < previous,
+      capacitorMilliAmp,
+      sourceMilliAmp,
     };
   };
 

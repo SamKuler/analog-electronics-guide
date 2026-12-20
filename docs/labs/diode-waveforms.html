@@ -4,29 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>二极管状态与波形实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
   <link rel="stylesheet" href="../assets/stylesheets/lab.css">
-  <style>
-    @media (prefers-color-scheme: dark) { html { color-scheme: dark; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
 </head>
 <body>
   <main>
     <header>
       <p class="eyebrow">AE · STATE BENCH 04</p>
       <h1>二极管状态与波形</h1>
-      <p class="lede">把一个周期切成导通与截止两种状态，观察整流、限幅和钳位究竟改变了波形的哪一部分。</p>
-      <p class="method"><strong>先预测：</strong>写出门槛与导通区，再一次只改一个参数；最后用阴影区、关键电平和输出波形解释预测。</p>
+      <p class="lede">找出输入波形与导通门槛的交点。试着翻转二极管方向，或换成限幅、钳位电路，比较输出的峰值和直流电平。</p>
       <a class="chapter-link" href="../guide/02-二极管与半导体基础/#6-p0整流限幅与钳位波形被怎样改变">返回第 2 章：整流、限幅与钳位</a>
     </header>
 
     <section class="controls" aria-label="二极管波形参数">
-      <label for="mode"><span>拓扑 <small>MODE</small></span><select id="mode"><option value="rectifier">半波整流</option><option value="limiter">上限幅</option><option value="clamper">正钳位</option></select></label>
+      <label for="mode"><span>拓扑 <small>MODE</small></span><select id="mode"><option value="rectifier">正半波整流</option><option value="negative">负半波整流</option><option value="limiter">上限幅</option><option value="dual">三角波双限幅</option><option value="clamper">正钳位</option></select></label>
       <label for="amplitude"><span>输入峰值 <small>V</small></span><input id="amplitude" type="number" min="0.1" max="20" step="0.1" value="5"></label>
       <label for="offset"><span>输入偏置 <small>V</small></span><input id="offset" type="number" min="-10" max="10" step="0.1" value="0"></label>
       <label for="drop"><span>正向压降 <small>V</small></span><input id="drop" type="number" min="0" max="2" step="0.05" value="0.7"></label>
       <label for="reference"><span>参考电平 <small>V</small></span><input id="reference" type="number" min="-10" max="10" step="0.1" value="0"></label>
-      <label for="rcPeriods"><span>钳位 RC/T <small>周期</small></span><input id="rcPeriods" type="number" min="0.1" max="50" step="0.1" value="10"></label>
+      <label for="state"><span>钳位状态</span><select id="state"><option value="steady">带载周期稳态</option><option value="startup">无负载首次启动</option></select></label>
+      <label for="rcPeriods"><span>带载 RC/T <small>周期</small></span><input id="rcPeriods" type="number" min="0.1" max="1000" step="0.1" value="10"></label>
     </section>
 
     <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
@@ -39,7 +36,7 @@
     <section class="metrics" aria-live="polite" aria-label="二极管状态读数">
       <div class="metric"><span>状态门槛</span><strong id="thresholdReadout">0.700 V</strong></div>
       <div class="metric"><span>输出范围</span><strong id="rangeReadout">0.000～4.300 V</strong></div>
-      <div class="metric"><span id="dutyLabel">导通占比</span><strong id="dutyReadout">45.2%</strong></div>
+      <div class="metric"><span>模型导通占比</span><strong id="dutyReadout">45.53%</strong></div>
     </section>
     <p class="detail" id="detailLine">输出只保留超过正向门槛的正半周，并扣除简化压降。</p>
 
@@ -48,37 +45,32 @@
         <title id="plotTitle">二极管输入输出波形和导通区</title>
         <desc id="plotDesc">横轴为一个周期，青色虚线表示输入，橙色实线表示输出，紫色阴影表示二极管导通区。</desc>
       </svg>
-      <figcaption>颜色不是唯一编码：输入标为“vi · 虚线”，输出标为“vo · 实线”，导通区同时用紫色阴影表示。</figcaption>
+      <figcaption>输入 vᵢ 为青色虚线，输出 vₒ 为橙色实线。紫色阴影表示导通区；孤立的相切点按 ON 边界标记，持续时间为零。</figcaption>
     </figure>
 
     <p class="formula" id="formulaLine">半波整流：v<sub>o</sub>=max(0, v<sub>i</sub>−V<sub>D</sub>)。</p>
-    <footer>模型限制：输入和参考均为零内阻理想电压源；钳位的 R<sub>L</sub> 接公共地，τ=R<sub>L</sub>C，参考源允许供给或吸收电流。采用恒压降二极管和电容状态的隐式离散 ON/OFF 计算（每周期至少 5760 步），显示周期稳态；阴影是这个理想模型的 ON 区，按教材约定包含电流恰为零的导通边界，不能把 ON 标签理解为一定有非零电流。忽略真实源内阻、结电容、反向恢复、漏电与温度变化；不据此预测真实充电脉冲峰值。</footer>
+    <footer>模型限制：输入和参考为零内阻理想源，二极管取恒压降。半波与限幅按输入波形和各门槛的交点计算导通时长。钳位首次启动取 R<sub>L</sub> 开路、u<sub>C</sub>(0⁻)=0；带载稳态取 τ=R<sub>L</sub>C，按隐式离散方程求状态并插值换区时刻（每周期至少 5760 步）。实际充电脉冲还受源内阻、结电容和反向恢复影响。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
   </main>
 
   <script type="module">
     import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
-    import { diodeWaveform } from "../assets/javascripts/labs/diode-waveforms.mjs";
+    import { diodeCycle, diodeSample } from "../assets/javascripts/labs/diode-waveforms.mjs";
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
 
     const fields = Object.fromEntries(
-      ["mode", "amplitude", "offset", "drop", "reference", "rcPeriods"]
+      ["mode", "amplitude", "offset", "drop", "reference", "state", "rcPeriods"]
         .map((id) => [id, document.getElementById(id)]),
     );
     const plot = document.getElementById("plot");
     const thresholdReadout = document.getElementById("thresholdReadout");
     const rangeReadout = document.getElementById("rangeReadout");
-    const dutyLabel = document.getElementById("dutyLabel");
     const dutyReadout = document.getElementById("dutyReadout");
     const detailLine = document.getElementById("detailLine");
     const formulaLine = document.getElementById("formulaLine");
     const circuitImage = document.getElementById("circuitImage");
     const circuitCaption = document.getElementById("circuitCaption");
 
-    const svgElement = (name, attributes = {}, text = "") => {
-      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
-      if (text) element.textContent = text;
-      return element;
-    };
 
     const pathFrom = (points, x, y, key) => points
       .map((point, index) => `${index ? "L" : "M"} ${x(point.phase)} ${y(point[key])}`)
@@ -87,6 +79,7 @@
     function parameters() {
       return {
         mode: fields.mode.value,
+        state: fields.state.value,
         amplitude: Number(fields.amplitude.value),
         offset: Number(fields.offset.value),
         drop: Number(fields.drop.value),
@@ -96,57 +89,76 @@
     }
 
     function render() {
-      fields.rcPeriods.disabled = fields.mode.value !== "clamper";
-      fields.reference.disabled = fields.mode.value === "rectifier";
+      fields.state.disabled = fields.mode.value !== "clamper";
+      fields.rcPeriods.disabled = fields.state.disabled || fields.state.value === "startup";
+      fields.reference.disabled = !["limiter","clamper"].includes(fields.mode.value);
       if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
       const model = parameters();
-      const points = diodeWaveform(model, 361);
+      const cycle = diodeCycle(model, 361);
+      const dual = model.mode === "dual";
+      const period = 2 * Math.PI;
+      const points = dual ? [...cycle.points, ...cycle.points.slice(1).map(p => ({...p, phase: p.phase + period}))] : cycle.points;
+      const intervals = dual ? [...cycle.intervals, ...cycle.intervals.map(pair => pair.map(t => t + period))] : cycle.intervals;
+      const spanPhase = dual ? 2 * period : period;
       const outputs = points.map((point) => point.output);
-      const conductingCount = points.slice(0, -1).filter((point) => point.conducting).length;
       const threshold = points[0].threshold;
-      thresholdReadout.textContent = `${threshold.toFixed(3)} V`;
+      thresholdReadout.textContent = (dual ? points[0].lower.toFixed(2) + " / " : "") + `${threshold.toFixed(3)} V`;
       rangeReadout.textContent = `${Math.min(...outputs).toFixed(3)}～${Math.max(...outputs).toFixed(3)} V`;
-      dutyLabel.textContent = "模型导通占比";
-      dutyReadout.textContent = `${(100 * conductingCount / (points.length - 1)).toFixed(1)}%`;
+      dutyReadout.textContent = `${(100 * cycle.duty).toFixed(2)}%`;
 
       const copy = {
-        rectifier: ["输出只保留超过正向门槛的正半周，并扣除简化压降。", "半波整流：v<sub>o</sub>=max(0, v<sub>i</sub>−V<sub>D</sub>)。"],
+        negative: ["负半周内，输入低于 −VD，电流从地经负载流向输入。", "负半波：vo = min(0, vi + VD)，按输出到地为正，iL = vo / (2 kΩ)。"],
+        dual: ["三角波从谷底起步，周期 1 ms。阴影表示至少一只管导通。", "传输特性：低于下限时 vo = −2 V − VD，中间 vo = vi，高于上限时 vo = 1.5 V + VD。管电流大小为 |vi − vo| / (1 kΩ)。"],
+        rectifier: ["输入达到正向门槛时，输出为输入减去正向压降；低于门槛时，负载电压为零。", "半波整流：v<sub>o</sub>=max(0, v<sub>i</sub>−V<sub>D</sub>)。"],
         limiter: ["输入超过参考电平与正向压降之和时，输出被钳在上门槛。", "上限幅：v<sub>o</sub>=min(v<sub>i</sub>, V<sub>ref</sub>+V<sub>D</sub>)。"],
-        clamper: ["电容电压随 ON/OFF 状态连续演化，不在负峰处重置。RC/T 变小会改变下垂和导通区；串联电容隔离输入直流偏置。参考过低时二极管可整周期截止，输出不必接触下界。", "正钳位：A 接参考、K 接输出，v<sub>o</sub>≥V<sub>ref</sub>−V<sub>D</sub>；ON 时取等号且 i<sub>D</sub>≥0；OFF 时 C·d(v<sub>i</sub>−v<sub>o</sub>)/dt=v<sub>o</sub>/R<sub>L</sub>。"],
+        clamper: model.state === "startup" ? [
+          "首次启动：负载开路，电容初始电压为零。若起始输入低于下界，理想源在 0⁺ 瞬时补电；负峰过后电容保持已建立的电压。",
+          "首次启动：ON 时 v<sub>o</sub>=V<sub>ref</sub>−V<sub>D</sub>；OFF 时 u<sub>C</sub> 恒定，v<sub>o</sub>=v<sub>i</sub>−u<sub>C</sub>。",
+        ] : [
+          "带载周期稳态：比较每周期首尾的电容电压，改变 RC/T 观察下垂和导通区。参考电平足够低时，二极管可全周期截止。",
+          "带载正钳位：v<sub>o</sub>≥V<sub>ref</sub>−V<sub>D</sub>；ON 时取等号且 i<sub>D</sub>≥0；OFF 时 C·d(v<sub>i</sub>−v<sub>o</sub>)/dt=v<sub>o</sub>/R<sub>L</sub>。",
+        ],
       }[model.mode];
-      detailLine.textContent = copy[0];
+      const degrees = phase => (phase * 180 / Math.PI).toFixed(2) + "°";
+      const position = t => dual ? (t / period).toFixed(6) + " ms" : degrees(t);
+      const ranges = intervals.map(([start, end]) => `${position(start)}～${position(end)}`);
+      detailLine.textContent = copy[0] + (ranges.length ? " 导通区：" + ranges.join("、") + "。" : " 导通时长为零。");
       formulaLine.innerHTML = copy[1];
       const circuit = {
+        negative: ["exercise-d-03", "D-03：阳极接输出、阴极接输入，负载电阻 2 kΩ 接地。"],
+        dual: ["exercise-d-04", "D-04：上管阴极接 +1.5 V，下管阳极接 −2 V，两管使用同一压降。"],
         rectifier: ["lab-diode-rectifier", "半波整流：A 接输入，K 接输出；负载 R_L 接公共地。导通时 vi−vo=VD，截止时负载把输出拉到 0 V。"],
         limiter: ["lab-diode-upper-limiter", "上限幅：输入经限流 R 接 vo，D 的 A 接 vo、K 接 Vref；输出为高阻测量端。ON 时 vo−Vref=VD；R 使理想源之间不发生直接短接。"],
-        clamper: ["lab-diode-positive-clamper", "正钳位：输入经串联 C 接 vo，R_L 从 vo 接地；D 的 A 接 Vref、K 接 vo。定义电容电压 uC=vi−vo。Vref=0 时 A 接地，ON 电平为 −VD。"],
+        clamper: ["lab-diode-positive-clamper", `正钳位：输入经串联 C 接 vo，${model.state === "startup" ? "图中 R_L 开路" : "R_L 从 vo 接地"}；D 的 A 接 Vref、K 接 vo。定义电容电压 uC=vi−vo。`],
       }[model.mode];
       circuitImage.src = `../assets/figures/${circuit[0]}.svg`;
       circuitImage.alt = circuit[1];
-      circuitCaption.textContent = `${circuit[1]} 图中 Vγ 对应控件的正向压降 VD。`;
+      circuitCaption.textContent = circuit[1];
 
       const title = plot.querySelector("title").cloneNode(true);
       const desc = plot.querySelector("desc").cloneNode(true);
       plot.replaceChildren(title, desc);
-      const width = 960;
+      const width = Math.max(300, Math.round(plot.clientWidth));
+      plot.setAttribute("viewBox", `0 0 ${width} 460`);
       const height = 460;
       const margin = { left: 66, right: 24, top: 28, bottom: 52 };
       const innerWidth = width - margin.left - margin.right;
       const innerHeight = height - margin.top - margin.bottom;
-      const values = points.flatMap((point) => [point.input, point.output, 0, threshold]);
+      const key = dual ? "triangle" : "phase";
+      const values = [0, threshold, points[0].lower ?? threshold, ...points.flatMap(p => [p.input, p.output]), ...bench.reference(plot, key).map(p => p.output)];
       let yMin = Math.min(...values);
       let yMax = Math.max(...values);
       const span = Math.max(1, yMax - yMin);
       yMin -= 0.14 * span;
       yMax += 0.14 * span;
-      const x = (phase) => margin.left + phase / (2 * Math.PI) * innerWidth;
+      const x = (phase) => margin.left + phase / spanPhase * innerWidth;
       const y = (voltage) => margin.top + (yMax - voltage) / (yMax - yMin) * innerHeight;
 
       for (let index = 0; index <= 4; index += 1) {
-        const phase = index * Math.PI / 2;
+        const phase = index * spanPhase / 4;
         const px = x(phase);
         plot.append(svgElement("line", { x1: px, y1: margin.top, x2: px, y2: height - margin.bottom, class: "gridline" }));
-        plot.append(svgElement("text", { x: px, y: height - 22, "text-anchor": "middle", class: "tick-label" }, ["0", "π/2", "π", "3π/2", "2π"][index]));
+        plot.append(svgElement("text", { x: px, y: height - 22, "text-anchor": "middle", class: "tick-label" }, dual ? index / 2 : ["0", "π/2", "π", "3π/2", "2π"][index]));
       }
       for (let index = 0; index <= 4; index += 1) {
         const value = yMin + index / 4 * (yMax - yMin);
@@ -154,25 +166,56 @@
         plot.append(svgElement("line", { x1: margin.left, y1: py, x2: width - margin.right, y2: py, class: "gridline" }));
         plot.append(svgElement("text", { x: margin.left - 8, y: py + 4, "text-anchor": "end", class: "tick-label" }, value.toFixed(1)));
       }
-      const cellWidth = innerWidth / (points.length - 1);
-      points.forEach((point) => {
-        if (point.conducting) {
-          plot.append(svgElement("rect", { x: x(point.phase) - cellWidth / 2, y: margin.top, width: cellWidth + 1, height: innerHeight, class: "conduction" }));
-        }
+      intervals.forEach(([start, end]) => {
+        plot.append(svgElement("rect", { x: x(start), y: margin.top, width: x(end) - x(start), height: innerHeight, class: "conduction" }));
       });
       plot.append(svgElement("line", { x1: margin.left, y1: y(0), x2: width - margin.right, y2: y(0), class: "axis" }));
       plot.append(svgElement("line", { x1: margin.left, y1: margin.top, x2: margin.left, y2: height - margin.bottom, class: "axis" }));
       plot.append(svgElement("line", { x1: margin.left, y1: y(threshold), x2: width - margin.right, y2: y(threshold), class: "guide" }));
+      if (dual) plot.append(svgElement("line", { x1: margin.left, y1: y(points[0].lower), x2: width - margin.right, y2: y(points[0].lower), class: "guide" }));
       plot.append(svgElement("path", { d: pathFrom(points, x, y, "input"), class: "trace-a", "stroke-dasharray": "8 5" }));
       plot.append(svgElement("path", { d: pathFrom(points, x, y, "output"), class: "trace-b" }));
-      plot.append(svgElement("text", { x: width - 142, y: margin.top + 20, class: "label" }, "vi · 虚线"));
-      plot.append(svgElement("text", { x: width - 142, y: margin.top + 40, class: "label" }, "vo · 实线"));
-      plot.append(svgElement("text", { x: width - 142, y: y(threshold) - 7, class: "label" }, `门槛 ${threshold.toFixed(2)} V`));
-      plot.append(svgElement("text", { x: width - margin.right, y: height - 8, "text-anchor": "end", class: "tick-label" }, "相位"));
+      plot.append(svgElement("text", { x: width - margin.right, y: 15, "text-anchor":"end", class: "label" }, "门槛 " + thresholdReadout.textContent));
+      plot.append(svgElement("text", { x: width - margin.right, y: height - 8, "text-anchor": "end", class: "tick-label" }, dual ? "时间 / ms" : "相位"));
+      desc.textContent = (dual ? "两个周期的三角波" : "一个周期的正弦波") + "，虚线为输入，实线为输出，阴影为导通区。";
       plot.append(svgElement("text", { x: 18, y: 15, class: "tick-label" }, "电压 / V"));
+      bench.plot(plot, {
+        left: margin.left, right: width - margin.right, top: margin.top, bottom: height - margin.bottom,
+        key, points, project: p => [x(p.phase), y(p.output)],
+        read: f => {
+          const p = model.mode === "clamper" ? points[Math.round(f * (points.length - 1))] : diodeSample(model, f * spanPhase);
+          if (dual) return `${position(p.phase)} · vi = ${p.input.toFixed(3)} V · vo = ${p.output.toFixed(3)} V · ${p.branch || "两管截止"} · iD = ${Math.abs(p.input-p.output).toFixed(3)} mA`;
+          if (model.mode === "negative") return `${degrees(p.phase)} · vi = ${p.input.toFixed(3)} V · vo = ${p.output.toFixed(3)} V · iL = ${(p.output/2).toFixed(3)} mA`;
+          const capacitor = model.mode === "clamper" ? ` · uC = vi − vo = ${p.capacitorVoltage.toFixed(3)} V` : "";
+          return `${degrees(p.phase)} · vi = ${p.input.toFixed(3)} V · vo = ${p.output.toFixed(3)} V${capacitor} · D ${p.conducting ? "ON" : "OFF"}`;
+        },
+      });
     }
 
+    const d05 = { mode: "clamper", amplitude: 3, drop: 0.65, reference: 0, offset: 0, rcPeriods: 51.7 };
+    const bench = setupLab({
+      fields, render,
+      presets: {
+        "D-03": { label: "D-03 · 负半波", values: { mode: "negative", amplitude: 4, drop: 0.65 } },
+        "D-04": { label: "D-04 · 双限幅", values: { mode: "dual", amplitude: 4, drop: 0.65 } },
+        "D08-Q": { label: "D08-Q · 对地上限幅", values: { mode: "limiter", reference: 0 } },
+        "D08-V": { label: "D08-V · 参考上移", values: { mode: "limiter", reference: 2 } },
+        "D-05": { label: "D-05 A · 无负载首次启动", values: { ...d05, state: "startup" } },
+        "D-05-B": { label: "D-05 B · 带载稳态", values: { ...d05, state: "steady" } },
+        "CH2-D": { label: "第 2 章例 D · RC/T = 100", values: { mode: "clamper", state: "steady", rcPeriods: 100 } },
+      },
+      prediction: id => ({
+        negative: ["4 V 正弦峰值、0.65 V 压降，负峰时输出是多少？", "−3.35 V", "−4.65 V", 0, "导通时 vo − vi = VD，所以 vo = −4 + 0.65 V。"],
+        dual: ["D-04 对称三角波输入，哪一侧的管电流峰值更大？", "上管", "下管", 0, "上管取 4 − 2.15 = 1.85 V，下管取 4 − 2.65 = 1.35 V，两次均除以同一限流电阻。"],
+        rectifier: ["输入为 ±5 V 正弦，压降从 0.7 V 增至 1 V，导通区怎样变化？", "变宽", "变窄", 1, "只有 vi ≥ VD 时二极管导通。提高门槛使两交点向峰顶靠拢。"],
+        limiter: ["正弦峰值为 5 V，参考从 0 调至 +2 V，限幅上限怎样变化？", "升高", "降低", 0, "上限为 Vref + VD，负峰仍跟随输入。"],
+        clamper: id === "D-05" || id === "D-05-B"
+          ? ["D-05 从首次启动切到带载稳态，正峰怎样变化？", "升高", "降低", 0, "首次正峰时电容尚未充电；稳态时前一负半周留下的负电容电压抬高输出。"]
+          : ["输入 ±5 V、参考接地、压降 0.7 V，带载 RC/T 从 100 缩至 1，稳态正峰怎样变化？", "升高", "降低", 1, "RC/T 变小，截止时电容电压的下垂更明显，输出正峰降低。"],
+      })[fields.mode.value],
+    });
     Object.values(fields).forEach((field) => field.addEventListener("input", render));
+    new ResizeObserver(render).observe(plot);
     render();
   </script>
 </body>

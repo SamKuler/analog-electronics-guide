@@ -4,89 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RC 阶跃响应实验</title>
+  <script src="../assets/javascripts/labs/palette.js"></script>
   <link rel="stylesheet" href="../assets/stylesheets/lab.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      --paper: #f4efe2;
-      --paper-deep: #e8e0cf;
-      --ink: #172127;
-      --muted: #59676d;
-      --rule: #9eaa9f;
-      --grid: rgba(45, 66, 72, .11);
-      --trace-a: #006f78;
-      --trace-b: #ad4f16;
-      --mark: #5d4b8c;
-      --focus: #005fcc;
-      --field: rgba(255, 255, 255, .58);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #11191c;
-        --paper-deep: #192428;
-        --ink: #e8eee8;
-        --muted: #aebcb9;
-        --rule: #607076;
-        --grid: rgba(187, 218, 211, .10);
-        --trace-a: #65d7dc;
-        --trace-b: #ffad6f;
-        --mark: #c6b2ff;
-        --focus: #8ac7ff;
-        --field: rgba(255, 255, 255, .06);
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background-color: var(--paper);
-      background-image:
-        linear-gradient(var(--grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 24px 24px;
-      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.55;
-    }
-    main { width: min(1100px, 100%); margin: 0 auto; padding: clamp(18px, 4vw, 46px); }
-    header { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 14px 0 18px; }
-    .eyebrow { margin: 0 0 4px; color: var(--muted); font: 500 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: "Songti SC", "STSong", Georgia, serif; font-size: clamp(25px, 5vw, 46px); font-weight: 500; letter-spacing: -.02em; }
-    .lede { max-width: 760px; margin: 8px 0 0; color: var(--muted); }
-    .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; padding: 20px 0 16px; border-bottom: 1px solid var(--rule); }
-    label { display: grid; gap: 6px; font-weight: 500; }
-    label span { display: block; }
-    label small { float: right; margin-left: 8px; color: var(--muted); font: 400 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    input, select {
-      width: 100%; min-width: 0; padding: 9px 10px; color: var(--ink); background: var(--field);
-      border: 1px solid var(--rule); border-radius: 2px; font: 500 16px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 16px 0 6px; }
     .reading strong { font: 500 clamp(17px, 3vw, 22px)/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .reading span { color: var(--muted); font-size: 12px; }
-    figure { margin: 8px 0 0; }
-    svg { display: block; width: 100%; height: 420px; overflow: visible; background: color-mix(in srgb, var(--paper-deep) 48%, transparent); border-block: 1px solid var(--rule); }
-    .axis, .tick { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .gridline { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .trace-input { fill: none; stroke: var(--trace-a); stroke-width: 2.5; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; }
-    .trace-cap { fill: none; stroke: var(--trace-b); stroke-width: 3; vector-effect: non-scaling-stroke; }
-    .guide { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+    .reading span { color: var(--muted); font-size: 13px; }
+    #plot { display: block; width: 100%; height: auto; }
     .dot { fill: var(--paper); stroke: var(--mark); stroke-width: 2; vector-effect: non-scaling-stroke; }
-    .label, .tick-label { fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .label { font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-    .tick-label { fill: var(--muted); font-size: 11px; }
-    figcaption, footer { color: var(--muted); font-size: 12px; }
-    figcaption { margin-top: 10px; }
-    .formula { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font: 400 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    footer { margin-top: 18px; }
-    @media (max-width: 720px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 420px) {
-      main { padding: 14px 12px 28px; }
-      .controls { grid-template-columns: 1fr; gap: 10px; }
-      svg { height: 390px; }
-      .reading { gap: 5px 16px; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+    .controls button { align-self: end; }
   </style>
 </head>
 <body>
@@ -94,17 +20,19 @@
     <header>
       <p class="eyebrow">AE · TRANSIENT BENCH 01</p>
       <h1>RC 阶跃响应</h1>
-      <p class="lede">先预测时间常数和曲线方向，再一次只改一个量。输入阶跃用虚线，电容电压用实线。</p>
+      <p class="lede">电容两端的电压需要多久才能接近终值？改变电阻或电容，对照输入阶跃（虚线）与电容电压（实线）。</p>
       <a class="chapter-link" href="../guide/01-最小电路基础/#7-p0一阶-rc-暂态">返回第 1 章：一阶 RC 暂态</a>
     </header>
 
     <section class="controls" aria-label="RC 参数">
       <label for="resistance"><span>电阻 R <small>kΩ</small></span><input id="resistance" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal"></label>
-      <label for="capacitance"><span>电容 C <small>μF</small></span><input id="capacitance" type="number" min="0.1" max="10000" step="0.1" value="100" inputmode="decimal"></label>
+      <label for="capacitance"><span>电容 C</span><input id="capacitance" type="number" min="0.001" max="10000000" step="any" value="100" inputmode="decimal"></label>
+      <label for="capacitanceUnit"><span>电容单位</span><select id="capacitanceUnit"><option value="uF">μF</option><option value="nF">nF</option></select></label>
       <label for="stepVoltage"><span>输入阶跃 V<sub>f</sub> <small>V</small></span><input id="stepVoltage" type="number" min="-20" max="20" step="0.1" value="5" inputmode="decimal"></label>
       <label for="initialVoltage"><span>初始电压 V<sub>0</sub> <small>V</small></span><input id="initialVoltage" type="number" min="-20" max="20" step="0.1" value="0" inputmode="decimal"></label>
-      <label for="axisMode"><span>时间轴 <small>MODE</small></span><select id="axisMode"><option value="fixed">固定时间：比较快慢</option><option value="normalized">归一化：比较 5τ</option></select></label>
-      <label for="timeWindow"><span>固定窗口终点 <small>s</small></span><input id="timeWindow" type="number" min="0.000001" max="5000" step="0.1" value="0.5"></label>
+      <label for="axisMode"><span>时间轴</span><select id="axisMode"><option value="fixed">固定时间</option><option value="normalized">归一化至 5τ</option></select></label>
+      <label for="timeWindow"><span>固定窗口终点 <small>s</small></span><input id="timeWindow" type="number" min="0.0000001" max="5000" step="any" value="0.5"></label>
+      <button type="button" id="zoom">固定窗口设为 5τ</button>
     </section>
 
     <p id="inputError" class="input-error" role="status" hidden>请补全参数，并保持在输入框允许的范围内；当前图表保留上一次有效结果。</p>
@@ -116,6 +44,7 @@
 
     <div class="reading" aria-live="polite">
       <strong id="tauReadout">τ = 100 ms</strong>
+      <span id="cornerReadout"></span>
       <span id="tauPointReadout">vC(τ) = 3.161 V</span>
       <span id="directionReadout">电压上升 · 完成总变化的 63.2%</span>
     </div>
@@ -125,25 +54,24 @@
         <title id="plotTitle">RC 电路输入阶跃与电容电压曲线</title>
         <desc id="plotDesc">横轴可选择固定实际时间或五个时间常数；虚线是输入阶跃，实线是电容电压，时间常数在窗口内时标出对应值。</desc>
       </svg>
-      <figcaption>固定时间轴下改变 R/C，能直接比较同一时刻的电压；归一化轴下形状相同，适合核对 1τ 与 5τ。V<sub>0</sub> 与 V<sub>f</sub> 决定起点、终点和变化方向。</figcaption>
+      <figcaption>固定时间轴下改变 R 或 C，比较同一时刻的电压。若起点附近的曲线过密，可把固定窗口设为当前 5τ，再改参数。归一化轴始终跟随 τ 缩放。</figcaption>
     </figure>
 
-    <p class="formula" id="formulaLine">τ = RC；vC(t) = Vf + (V0 − Vf)e<sup>−t/τ</sup>，适用于单一等效电阻驱动的一阶线性 RC，且 t ≥ 0。</p>
+    <p class="formula" id="formulaLine">τ = RC；vC(t) = Vf + (V0 − Vf)e<sup>−t/τ</sup>，t ≥ 0。输出取电容两端，空载低通的截止频率 f<sub>c</sub> = 1/(2πτ)。</p>
     <footer>模型限制：忽略电源内阻、电容漏电/ESR、寄生参数与元件容差；电容电压连续的前提是没有理想冲激电流。</footer>
+    <nav class="lab-nav" aria-label="课程导航"><a href="../">模拟电子技术自学指南</a><a href="../#交互实验">全部实验</a></nav>
   </main>
 
   <script type="module">
     import { validateNumericControls } from "../assets/javascripts/labs/controls.mjs";
-    import { calculateRC, capacitorVoltage, describeRCTransition, rcTimeWindow } from "../assets/javascripts/labs/rc-step-response.mjs";
-    function clampNumber(value, minimum, maximum, fallback) {
-      const number = Number(value);
-      return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, number)) : fallback;
-    }
+    import { calculateRC, capacitorVoltage, describeRCTransition, rcCurve, rcTimeWindow } from "../assets/javascripts/labs/rc-step-response.mjs";
+    import { setupLab, svgElement } from "../assets/javascripts/labs/workbench.mjs";
 
     document.addEventListener("DOMContentLoaded", () => {
       const fields = {
         resistance: document.getElementById("resistance"),
         capacitance: document.getElementById("capacitance"),
+        capacitanceUnit: document.getElementById("capacitanceUnit"),
         stepVoltage: document.getElementById("stepVoltage"),
         initialVoltage: document.getElementById("initialVoltage"),
         axisMode: document.getElementById("axisMode"),
@@ -151,46 +79,39 @@
       };
       const plot = document.getElementById("plot");
       const tauReadout = document.getElementById("tauReadout");
+      const cornerReadout = document.getElementById("cornerReadout");
+      const zoom = document.getElementById("zoom");
       const tauPointReadout = document.getElementById("tauPointReadout");
       const directionReadout = document.getElementById("directionReadout");
 
-      function svgElement(name, attributes = {}, text = "") {
-        const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
-        if (text) element.textContent = text;
-        return element;
-      }
-
       function formatTime(seconds) {
-        if (seconds < 0.001) return `${(seconds * 1e6).toFixed(2)} μs`;
-        if (seconds < 1) return `${(seconds * 1000).toFixed(seconds < 0.01 ? 2 : 1)} ms`;
-        return `${seconds.toFixed(seconds < 10 ? 2 : 1)} s`;
+        const [scale, unit] = Math.abs(seconds) < 0.001 ? [1e6, "μs"] : Math.abs(seconds) < 1 ? [1000, "ms"] : [1, "s"];
+        return `${Number((seconds * scale).toFixed(3))} ${unit}`;
       }
 
-      function sanitizedModel() {
-        const r = clampNumber(fields.resistance.value, 0.1, 100, 1);
-        const c = clampNumber(fields.capacitance.value, 0.1, 10000, 100);
-        const vf = clampNumber(fields.stepVoltage.value, -20, 20, 5);
-        const v0 = clampNumber(fields.initialVoltage.value, -20, 20, 0);
-        fields.resistance.value = String(r);
-        fields.capacitance.value = String(c);
-        fields.stepVoltage.value = String(vf);
-        fields.initialVoltage.value = String(v0);
-        return calculateRC(r, c, vf, v0);
-      }
-
+      const unitsPerMicroF = () => fields.capacitanceUnit.value === "nF" ? 1000 : 1;
+      let unitScale;
       function render() {
-        fields.timeWindow.disabled = fields.axisMode.value === "normalized";
-        if (!validateNumericControls(fields, document.getElementById("inputError"))) return;
-        const model = sanitizedModel();
+        const normalizedAxis = fields.axisMode.value === "normalized";
+        fields.timeWindow.disabled = normalizedAxis;
+        unitScale = unitsPerMicroF();
+        fields.capacitance.min = 0.001 * unitScale;
+        fields.capacitance.max = 10000 * unitScale;
+        const valid = validateNumericControls(fields, document.getElementById("inputError"));
+        zoom.disabled = normalizedAxis || !valid;
+        if (!valid) return;
+        const model = calculateRC(fields.resistance.valueAsNumber, fields.capacitance.valueAsNumber / unitScale,
+          fields.stepVoltage.valueAsNumber, fields.initialVoltage.valueAsNumber);
+        zoom.onclick = () => {
+          fields.timeWindow.value = Number((5 * model.tauSeconds).toPrecision(12));
+          render();
+        };
         tauReadout.textContent = `τ = ${formatTime(model.tauSeconds)}`;
+        cornerReadout.textContent = `fc = ${Number((1 / (2 * Math.PI * model.tauSeconds)).toPrecision(6))} Hz`;
         tauPointReadout.textContent = `vC(τ) = ${model.voltageAtTau.toFixed(3)} V`;
         const delta = model.finalVoltage - model.initialVoltage;
         directionReadout.textContent = describeRCTransition(model);
-        const normalizedAxis = fields.axisMode.value === "normalized";
-        const duration = clampNumber(fields.timeWindow.value, 0.000001, 5000, 0.5);
-        fields.timeWindow.value = String(duration);
-        const timeWindow = rcTimeWindow(model, fields.axisMode.value, duration);
+        const timeWindow = rcTimeWindow(model, fields.axisMode.value, fields.timeWindow.valueAsNumber);
 
         const title = plot.querySelector("title").cloneNode(true);
         const desc = plot.querySelector("desc").cloneNode(true);
@@ -198,12 +119,13 @@
         const width = Math.max(300, Math.round(plot.getBoundingClientRect().width || 900));
         const height = width < 430 ? 390 : 420;
         plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
-        const margin = { left: width < 430 ? 48 : 62, right: width < 430 ? 14 : 30, top: 30, bottom: 48 };
+        const margin = { left: 56, right: 32, top: 30, bottom: 48 };
         const innerWidth = width - margin.left - margin.right;
         const innerHeight = height - margin.top - margin.bottom;
         const tMin = timeWindow.minimum;
         const tMax = timeWindow.maximum;
-        const allVoltages = [0, model.initialVoltage, model.finalVoltage, model.voltageAtTau];
+        const key = normalizedAxis ? "tau" : "seconds";
+        const allVoltages = [0, model.initialVoltage, model.finalVoltage, ...bench.reference(plot, key).map(p => p.voltage)];
         let yMin = Math.min(...allVoltages);
         let yMax = Math.max(...allVoltages);
         const span = Math.max(1, yMax - yMin);
@@ -212,7 +134,7 @@
         const x = t => margin.left + ((t - tMin) / (tMax - tMin)) * innerWidth;
         const y = voltage => margin.top + ((yMax - voltage) / (yMax - yMin)) * innerHeight;
 
-        const ticksX = [0, 1, 2, 3, 4, 5];
+        const ticksX = width < 500 && !normalizedAxis ? [0, 2.5, 5] : [0, 1, 2, 3, 4, 5];
         const ticksY = [yMin, yMin + (yMax - yMin) / 2, yMax];
         ticksX.forEach(multiplier => {
           const time = multiplier / 5 * tMax;
@@ -229,13 +151,9 @@
         plot.append(svgElement("line", { x1: margin.left, y1: margin.top, x2: margin.left, y2: height - margin.bottom, class: "axis" }));
 
         const inputPoints = [[tMin, 0], [0, 0], [0, model.finalVoltage], [tMax, model.finalVoltage]];
-        plot.append(svgElement("path", { d: inputPoints.map((point, index) => `${index ? "L" : "M"} ${x(point[0]).toFixed(2)} ${y(point[1]).toFixed(2)}`).join(" "), class: "trace-input" }));
-        const curve = [[tMin, model.initialVoltage], [0, model.initialVoltage]];
-        for (let index = 0; index <= 140; index += 1) {
-          const time = (index / 140) * tMax;
-          curve.push([time, capacitorVoltage(model, time)]);
-        }
-        plot.append(svgElement("path", { d: curve.map((point, index) => `${index ? "L" : "M"} ${x(point[0]).toFixed(2)} ${y(point[1]).toFixed(2)}`).join(" "), class: "trace-cap" }));
+        plot.append(svgElement("path", { d: inputPoints.map(([t, v], i) => `${i ? "L" : "M"} ${x(t)} ${y(v)}`).join(" "), class: "trace-a trace-input", "stroke-dasharray": "8 5" }));
+        const curve = rcCurve(model, timeWindow);
+        plot.append(svgElement("path", { d: curve.map((p, i) => `${i ? "L" : "M"} ${x(p.timeSeconds)} ${y(p.voltage)}`).join(" "), class: "trace-b trace-cap" }));
 
         const tauX = x(model.tauSeconds);
         const tauY = y(model.voltageAtTau);
@@ -244,7 +162,7 @@
           const tauLabelX = tauX + (tauAnchorEnd ? -7 : 7);
           plot.append(svgElement("line", { x1: tauX, y1: margin.top, x2: tauX, y2: height - margin.bottom, class: "guide" }));
           plot.append(svgElement("circle", { cx: tauX, cy: tauY, r: 4.5, class: "dot" }));
-          plot.append(svgElement("text", { x: tauLabelX, y: margin.top + 16, "text-anchor": tauAnchorEnd ? "end" : "start", class: "label" }, "τ"));
+          plot.append(svgElement("text", { x: tauLabelX, y: margin.top - 10, "text-anchor": tauAnchorEnd ? "end" : "start", class: "label" }, "τ"));
           plot.append(svgElement("text", { x: tauLabelX, y: tauY + (delta >= 0 ? -10 : 18), "text-anchor": tauAnchorEnd ? "end" : "start", class: "label" }, `vC(τ) ${model.voltageAtTau.toFixed(2)} V`));
         } else {
           tauPointReadout.textContent += "（τ 在当前窗口外）";
@@ -254,12 +172,42 @@
         plot.append(svgElement("text", { x: width - margin.right - 4, y: y(model.finalVoltage) - 9, "text-anchor": "end", class: "label" }, `终值 ${model.finalVoltage.toFixed(2)} V`));
         plot.append(svgElement("text", { x: width - margin.right - 4, y: y(model.finalVoltage) + 18, "text-anchor": "end", class: "label" }, "vi ··· / vC ━"));
         plot.append(svgElement("text", { x: width - margin.right, y: height - 5, "text-anchor": "end", class: "tick-label" }, `时间（τ = ${formatTime(model.tauSeconds)}）`));
+        bench.plot(plot, {
+          left: margin.left, right: width - margin.right, top: margin.top, bottom: height - margin.bottom, key,
+          points: curve.map(p => ({ ...p, tau: p.timeSeconds / model.tauSeconds })),
+          project: p => [x(normalizedAxis ? p.tau * model.tauSeconds : p.timeSeconds), y(p.voltage)],
+          read: f => {
+            const t = tMin + f * (tMax - tMin);
+            const vc = capacitorVoltage(model, t);
+            const current = 1000 * (model.finalVoltage - vc) / model.resistanceOhm;
+            const state = t < 0 ? "换路前" : `iC = (Vf − vC)/R = ${current.toFixed(3)} mA`;
+            return `t = ${formatTime(t)} · vC = ${vc.toFixed(3)} V · ${state}`;
+          },
+        });
       }
 
-      Object.values(fields).forEach(field => {
-        field.addEventListener("input", render);
-        field.addEventListener("change", render);
+      const bench = setupLab({
+        fields, render,
+        presets: {
+          "D04-Q": { label: "D04-Q · 从零充电", values: { resistance: 10, capacitance: 10 } },
+          "C-07": { label: "C-07 · 带初值放电", values: { resistance: 5, capacitance: 20, initialVoltage: 8, stepVoltage: 2 } },
+          "D26-Q": { label: "D26-Q · 10 nF 低通", values: { resistance: 10, capacitance: 10, capacitanceUnit: "nF", stepVoltage: 1, timeWindow: 0.0005 } },
+          "F-04": { label: "F-04 · 4.70 nF 低通", values: { resistance: 6.8, capacitance: 4.7, capacitanceUnit: "nF", stepVoltage: 1, timeWindow: 0.00016 } },
+        },
+        prediction: id => {
+          if (id === "C-07") return ["从 8 V 放电至 2 V，只把 R 加倍，0.1 s 时的电容电压怎样变化？", "升高", "降低", 0, "τ 增大，电容放电变慢；同一时刻电压更接近初值 8 V。"];
+          if (id === "D26-Q" || id === "F-04") return ["只把 C 加倍，低通截止频率怎样变化？", "加倍", "减半", 1, "τ = RC 加倍，fc = 1/(2πτ) 减半。对照两条阶跃曲线在同一时刻的电压。"];
+          if (id === "D04-Q") return ["只把 C 加倍，达到 3.161 V 需要多久？", "时间加倍", "时间减半", 0, "起点和终点固定，达到同一电压所需的时间随 τ = RC 成比例变化。"];
+          return ["0 → 5 V 充电，C = 100 μF，R 从 1 kΩ 加倍，0.1 s 时的电容电压怎样变化？", "升高", "降低", 1, "τ = RC 加倍，到达总变化量的 63.2% 需要更久，终值仍为 5 V。"];
+        },
       });
+      fields.capacitanceUnit.addEventListener("input", () => {
+        const value = fields.capacitance.valueAsNumber;
+        if (Number.isFinite(value)) {
+          fields.capacitance.value = Number((value * unitsPerMicroF() / unitScale).toPrecision(12));
+        }
+      });
+      Object.values(fields).forEach(field => field.addEventListener("input", render));
       const observer = new ResizeObserver(render);
       observer.observe(plot);
       render();

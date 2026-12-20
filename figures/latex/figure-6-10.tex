@@ -1,20 +1,45 @@
-\begin{tikzpicture}[font=\small]
-  \node[ae panel,minimum width=15.2cm,minimum height=6.0cm] at (7.6,-.15) {};
-  \node[font=\bfseries] at (7.6,2.2) {电压并联反馈：输出取电压，输入节点作电流求和};
-  \node[circle,draw,minimum size=10mm] (sum) at (2.7,.45) {$\Sigma_i$};
-  \node[draw,rounded corners=2mm,minimum width=3.2cm,minimum height=1.2cm] (amp) at (6.2,.45)
-    {跨阻前向级 $R_m$};
-  \node[draw,rounded corners=2mm,minimum width=2.4cm,minimum height=1cm] (rf) at (6.2,-1.45)
-    {反馈网络 $R_f$};
-  \draw[ae arrow] (.75,.45) node[left] {$i_s$} -- (sum.west);
-  \draw[ae arrow] (sum.east) -- (amp.west) node[midway,above] {$i_e$};
-  \draw[ae arrow] (amp.east) -- (11.9,.45) coordinate (vo) node[right] {$v_o$};
-  \draw[ae arrow,AEorange] (vo) |- (rf.east);
-  \draw[ae arrow,AEorange] (rf.west) -| (sum.south) node[pos=.7,left] {$i_f$};
-  \node[font=\scriptsize,text=AEmuted,align=left,anchor=west] at (12.6,.1) {
-    $i_e=i_s-i_f$\\
-    电压取样：$R_{out}\downarrow$\\
-    并联混合：$R_{in}\downarrow$
-  };
-  \node[font=\scriptsize,text=AEmuted,align=center,text width=4.2cm] at (2.7,-2.45) {求和节点写 KCL，\\不按电阻朝向命名};
+\begin{tikzpicture}[font=\small,circuitikz/bipoles/length=1.05cm]
+  \draw[ae panel] (0,-3.0) rectangle (7.4,3.0);
+  \draw[ae panel] (7.7,-3.0) rectangle (15.6,3.0);
+  \node[font=\bfseries] at (3.7,2.55) {跨阻电路};
+  \node[font=\bfseries] at (11.65,2.55) {信号流图};
+
+  \node[op amp] (A) at (4,.05) {};
+  \coordinate (ref) at (.65,-1.65);
+  \draw (A.-) -- ++(-1.45,0) coordinate (sum)
+        -- (ref |- sum) coordinate (source);
+  \draw (ref) node[ground] {} to[I] (source);
+  \draw[ae arrow] ($(source)+(.08,0)$) -- ($(sum)+(-.12,0)$)
+        node[midway,above] {$i_s$};
+  \fill (sum) circle[radius=1.5pt] node[below left] {$v_\Sigma$};
+  \draw[ae arrow] ($(sum)+(.13,0)$) -- ($(A.-)+(-.05,0)$)
+        node[midway,above] {$i_e$};
+  \draw (A.+) -- ++(-.6,0) -- ++(0,-.65) node[ground] {};
+  \draw (A.out) -- (6.2,.05) coordinate (out)
+        to[R,l=$R_L$] (6.2,-1.65) node[ground] {};
+  \fill (out) circle[radius=1.5pt] node[right] {$v_o$};
+  \coordinate (arrow) at (4.65,1.65);
+  \draw (sum) -- (arrow -| sum) coordinate (left)
+        to[R,l=$R_f$] (left -| out) -- (out);
+  \draw[ae orange arrow] (arrow) -- (5.9,1.65)
+        node[midway,above] {$i_f$};
+  \node at (3.7,-2.5) {$i_s=i_e+i_f,\quad i_f=\dfrac{v_\Sigma-v_o}{R_f}$};
+
+  \node[circle,draw,minimum size=8mm] (kcl) at (9.1,.95) {$\Sigma_i$};
+  \node[ae block,minimum height=8mm] (rin) at (11.1,.95) {$R_i$};
+  \node[ae block,minimum height=8mm] (gain) at (13.6,.95) {$-A$};
+  \node[ae block] (fb) at (12.3,-1.1) {$i_f=\dfrac{v_\Sigma-v_o}{R_f}$};
+  \draw[ae arrow] (8.05,.95) -- (kcl.west) node[midway,above] {$i_s$};
+  \draw[ae arrow] (kcl.east) -- (rin.west) node[midway,above] {$i_e$};
+  \draw[ae arrow] (rin.east) -- (gain.west) node[midway,above] {$v_\Sigma$};
+  \draw[ae arrow] (gain.east) -- (15.25,.95);
+  \fill[AEteal] (14.8,.95) circle[radius=1.5pt] node[above] {$v_o$};
+  \fill[AEteal] (12.3,.95) circle[radius=1.5pt];
+  \draw[ae orange arrow] (12.3,.95) -- (fb.north);
+  \draw[ae orange arrow] (14.8,.95) |- (fb.east);
+  \draw[ae orange arrow] (fb.west) -| (kcl.south)
+        node[pos=.30,above] {$i_f$};
+  \node at (8.62,1.38) {$+$};
+  \node at (8.83,.41) {$-$};
+  \node at (11.65,-2.5) {$R_i$ 为差模输入电阻，$v_o=-A v_\Sigma$};
 \end{tikzpicture}

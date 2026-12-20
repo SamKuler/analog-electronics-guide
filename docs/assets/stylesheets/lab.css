@@ -15,21 +15,19 @@
   --panel: color-mix(in srgb, var(--paper-deep) 52%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #11191c;
-    --paper-deep: #192428;
-    --ink: #e8eee8;
-    --muted: #aebcb9;
-    --rule: #607076;
-    --grid: rgba(187, 218, 211, 0.1);
-    --trace-a: #65d7dc;
-    --trace-b: #ffad6f;
-    --mark: #c6b2ff;
-    --danger: #ff8f97;
-    --focus: #8ac7ff;
-    --field: rgba(255, 255, 255, 0.06);
-  }
+:root[data-theme="dark"] {
+  --paper: #11191c;
+  --paper-deep: #192428;
+  --ink: #e8eee8;
+  --muted: #aebcb9;
+  --rule: #607076;
+  --grid: rgba(187, 218, 211, 0.1);
+  --trace-a: #65d7dc;
+  --trace-b: #ffad6f;
+  --mark: #c6b2ff;
+  --danger: #ff8f97;
+  --focus: #8ac7ff;
+  --field: rgba(255, 255, 255, 0.06);
 }
 
 * {
@@ -53,6 +51,17 @@ main {
   margin: 0 auto;
   padding: clamp(18px, 4vw, 48px);
 }
+
+.lab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 14px 0;
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+  font-size: .9rem;
+}
+.lab-nav a { color: var(--trace-a); text-underline-offset: 3px; }
 
 header {
   border-top: 4px solid var(--ink);
@@ -96,6 +105,80 @@ h1 {
   color: var(--ink);
   text-underline-offset: 3px;
 }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--field);
+  color: var(--ink);
+  padding: .48rem .8rem;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--trace-a); }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button[aria-pressed="true"] { color: var(--paper); background: var(--trace-a); }
+
+.bench {
+  padding: 14px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.bench-tools, .bench-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bench-tools select { width: auto; max-width: 100%; }
+.bench-tools span { color: var(--mark); overflow-wrap: anywhere; }
+.bench-question { margin-top: 12px; }
+.bench-question strong { margin-right: .5rem; }
+.bench-question button { border-color: var(--trace-a); }
+.bench-question span:not(:empty) {
+  flex-basis: 100%;
+  border-inline-start: 3px solid var(--trace-a);
+  padding: .5rem .75rem;
+  background: var(--panel);
+}
+.bench-probe {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding: .6rem .1rem;
+  font: 500 .85rem/1.6 ui-monospace, "PingFang SC", monospace;
+  color: var(--ink);
+}
+.bench-probe output { flex: 2 1 300px; overflow-wrap: anywhere; }
+.bench-probe output::before { content: "游标　"; color: var(--trace-a); }
+.bench-probe input[type="range"] {
+  flex: 1 1 120px;
+  cursor: ew-resize;
+  accent-color: var(--trace-a);
+  padding: 0;
+  margin: 0;
+  min-height: 30px;
+}
+.bench-cursor, .bench-saved path, .bench-saved circle {
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 2 4;
+}
+.bench-saved path, .bench-saved circle {
+  stroke: var(--mark);
+  stroke-width: 2px;
+  stroke-dasharray: 9 5;
+}
+.bench-saved circle { stroke-dasharray: none; }
+.method .chapter-link { display: inline; margin: 0; }
 
 .circuit-context {
   margin: 16px 0 0;
@@ -154,7 +237,7 @@ select {
   background: var(--field);
   border: 1px solid var(--rule);
   border-radius: 2px;
-  font: 550 15px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 550 16px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 input:disabled {
@@ -186,11 +269,10 @@ input[aria-invalid="true"] {
 
 .metric {
   min-width: 0;
-  padding: 14px 14px 12px 0;
+  padding: 14px 14px 12px;
 }
 
 .metric + .metric {
-  padding-left: 14px;
   border-left: 1px solid var(--rule);
 }
 
@@ -233,14 +315,18 @@ figure {
   overscroll-behavior-inline: contain;
 }
 
+figure:has(> svg) {
+  padding: 12px;
+  background: var(--panel);
+  border-block: 1px solid var(--rule);
+}
+
 .lab-plot {
   display: block;
   width: 100%;
   height: auto;
   min-height: 360px;
   overflow: hidden;
-  background: var(--panel);
-  border-block: 1px solid var(--rule);
 }
 
 .axis,
@@ -349,6 +435,7 @@ footer {
 }
 
 @media (max-width: 560px) {
+  .bench-question strong { flex-basis: 100%; }
   main {
     padding: 14px 12px 28px;
   }
@@ -363,14 +450,15 @@ footer {
   }
 
   .metric {
-    padding: 9px 0;
+    padding: 12px;
   }
 
   .metric + .metric {
-    padding-left: 0;
     border-left: 0;
     border-top: 1px solid var(--rule);
   }
+
+  figure:has(> svg) { padding: 12px 8px; }
 
 }
 
@@ -380,17 +468,13 @@ footer {
   }
 }
 
-@media (max-width: 760px) {
-  .lab-plot {
-    width: 60rem;
-    min-width: 60rem;
-    min-height: 0;
-  }
-
-  #stepPlot {
-    width: 42rem;
-    min-width: 42rem;
-  }
+.circuit-original { display: block; cursor: zoom-in; }
+.circuit-original::after {
+  content: "打开原图 ↗";
+  display: block;
+  color: var(--trace-a);
+  font-size: .8rem;
+  text-align: right;
 }
 
 @media (prefers-reduced-motion: reduce) {

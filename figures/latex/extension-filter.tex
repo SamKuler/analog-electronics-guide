@@ -1,0 +1,26 @@
+\begin{tikzpicture}[circuitikz/bipoles/length=1.15cm]
+  \node[op amp, noinv input up] (amp) at (7.1,0) {};
+  \draw (0,0 |- amp.+) coordinate (in)
+        to[R,l=$R_1$] ++(2,0) coordinate (x)
+        to[R,l=$R_2$] ++(2,0) coordinate (p)
+        -- (amp.+);
+  \draw (0,-2.4) node[ground] {} to[sV,l=$v_i$] (in);
+  \draw (p) to[C,l_=$C_1$] (4,-2.4) node[ground] {};
+  \node[below=3pt] at (x) {$v_x$};
+  \node[above=3pt] at (p) {$v_+$};
+
+  \draw (amp.out) -- (9.3,0) coordinate (o)
+        -- (10.6,0) to[R,l=$R_L$] (10.6,-2.4) node[ground] {};
+  \node[above right=3pt] at (o) {$v_o$};
+  \draw (x) -- (2,2.35) to[C,l=$C_2$] (9.3,2.35) -- (o);
+  \draw (amp.-) -- (5.4,0 |- amp.-) node[left] {$v_-$}
+        -- (5.4,-2.4) coordinate (n)
+        to[R,l_=$R_g$] (5.4,-4.05) node[ground] {};
+  \draw (n) to[R,l_=$R_f$] (9.3,-2.4) -- (o);
+  \foreach \pt in {x,p,o,n} \fill (\pt) circle (1.4pt);
+
+  \draw (amp.up) -- ++(0,.28) coordinate (supply) node[vcc] {};
+  \node[right=6pt] at (supply) {$+V_{CC}$};
+  \draw (amp.down) -- ++(0,-.28) coordinate (return) node[vee] {};
+  \node[right=6pt] at (return) {$-V_{EE}$};
+\end{tikzpicture}

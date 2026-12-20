@@ -87,6 +87,18 @@ test("two poles approach minus 180 degrees above both corners", () => {
 });
 
 
+test("moving the second pole further below crossover increases its lag in this 80 dB loop", () => {
+  const params = { dcLoopGain: 1e4, pole1Hz: 10 };
+  const high = stabilityMetrics({ ...params, pole2Hz: 1e4 });
+  const low = stabilityMetrics({ ...params, pole2Hz: 1e3 });
+  assert.ok(high.crossoverHz / 1e4 < low.crossoverHz / 1e3);
+  assert.ok(low.polePhasesDeg[0] > high.polePhasesDeg[0]);
+  assert.ok(low.polePhasesDeg[1] < high.polePhasesDeg[1]);
+  assert.ok(Math.abs(high.phaseMarginDeg - 17.983) < 0.001);
+  assert.ok(Math.abs(low.phaseMarginDeg - 5.782) < 0.001);
+});
+
+
 test("lowering the second pole reduces phase margin", () => {
   const highSecondPole = stabilityMetrics({
     dcLoopGain: 1e4,
@@ -129,4 +141,36 @@ test("loop exactly at unity has no positive-frequency crossover", () => {
   assert.equal(metrics.hasCrossover, false);
   assert.equal(metrics.crossoverHz, null);
   assert.equal(metrics.status, "无 0 dB 交越");
+});
+
+
+test("three coincident 1 rad/s poles cross −180° at √3 rad/s for all three gains", () => {
+  for (const k of [1, 8, 27]) {
+    const params = { model: "three", dcLoopGain: k };
+    const response = loopResponse(params, Math.sqrt(3) / (2 * Math.PI));
+    assert.ok(Math.abs(response.phaseDeg + 180) < 1e-10);
+    assert.ok(Math.abs(response.magnitude - k / 8) < 1e-10);
+    const metrics = stabilityMetrics(params);
+    assert.equal(metrics.hasCrossover, k > 1);
+    assert.equal(metrics.stable, k < 8);
+    assert.equal(metrics.pairReal, k === 1 ? -0.5 : k === 8 ? 0 : 0.5);
+    if (k === 8) assert.equal(metrics.phaseMarginDeg, 0);
+    if (k === 27) assert.ok(metrics.phaseMarginDeg < 0);
+  }
+});
+
+
+test("unit step settles, sustains or grows as the conjugate pair crosses the axis", () => {
+  const y = (k, t) => closedLoopStep({ model: "three", dcLoopGain: k }, t).output;
+  for (const k of [1, 8, 27]) {
+    assert.equal(y(k, 0), 0);
+    assert.ok(Math.abs(y(k, 0.001) * 6e9 / k - 1) < 0.001);
+  }
+  assert.ok(Math.abs(y(1, 40) - 0.5) < 1e-8);
+  const period = 2 * Math.PI / Math.sqrt(3);
+  assert.ok(Math.abs(y(8, 5 * period) - 2 / 9) < 1e-10);
+  assert.ok(Math.abs(y(8, 5.5 * period) - 14 / 9) < 1e-10);
+  const unstablePeriod = 4 * Math.PI / (3 * Math.sqrt(3));
+  const deviation = n => y(27, n * unstablePeriod) - 27 / 28;
+  assert.ok(Math.abs(deviation(3) / deviation(2) - Math.exp(unstablePeriod / 2)) < 1e-8);
 });

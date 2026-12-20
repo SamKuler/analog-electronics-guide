@@ -111,6 +111,21 @@ body {
   margin-bottom: 1.1rem;
 }
 
+.md-typeset :is(h1, h2, h3, h4) .headerlink {
+  display: inline-block;
+  width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.md-typeset p:has(> a[id]:only-child:empty) { margin: 0; }
+.md-typeset p > a[id]:empty { scroll-margin-top: 4rem; }
+.md-typeset .ae-prereq {
+  color: var(--ae-muted);
+  font-size: .72rem;
+  margin-top: .25rem;
+}
+
 .md-typeset h2 {
   border-bottom: 2px solid var(--ae-trace);
   color: var(--ae-ink);
@@ -256,6 +271,11 @@ body {
 .ae-hero h1 {
   margin-top: 0;
   max-width: 44rem;
+}
+
+.ae-hero h1 span {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .ae-lead {
@@ -410,6 +430,55 @@ body {
   margin: 0;
 }
 
+.md-typeset .ae-zoom {
+  display: block;
+  width: 100%;
+  color: inherit;
+  cursor: zoom-in;
+}
+.md-typeset .ae-zoom::after {
+  content: "放大查看 ↗";
+  display: block;
+  margin-top: .25rem;
+  color: var(--ae-trace);
+  font-size: .64rem;
+  text-align: right;
+}
+.ae-viewer {
+  width: min(96vw, 76rem);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  margin: auto;
+  background: var(--ae-paper-raised);
+  color: var(--ae-ink);
+  border: 1px solid var(--ae-line);
+}
+.ae-viewer::backdrop { background: rgb(0 0 0 / 65%); }
+.ae-view-controls {
+  display: flex;
+  gap: .35rem;
+  justify-content: flex-end;
+  padding: .45rem;
+  border-bottom: 1px solid var(--ae-line);
+}
+.ae-view-controls button {
+  color: var(--ae-trace);
+  border: 1px solid var(--ae-line);
+  padding: .35rem .75rem;
+  font-size: .78rem;
+}
+.ae-view-controls button:disabled { opacity: .45; }
+.ae-view-image {
+  max-height: calc(94dvh - 4rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ae-viewer.md-typeset .ae-view-image svg.ae-figure { min-width: 0; max-width: none; }
+.md-typeset .ae-zoom:focus-visible, .ae-view-controls button:focus-visible {
+  outline: 2px solid var(--ae-trace);
+}
+
 .md-typeset .ae-figure {
   display: block;
   height: auto;
@@ -486,8 +555,8 @@ body {
     width: 100%;
   }
 
-  /* Framed diagrams can scroll locally instead of shrinking their labels. */
-  .md-typeset .ae-figure-frame svg.ae-figure[data-generator="latex"] {
+  /* With scripts disabled, retain local scrolling for fine print. */
+  .md-typeset .ae-figure-frame svg.ae-figure[data-generator="latex"]:not(.ae-zoom svg) {
     max-width: none;
     min-width: 38rem;
   }
@@ -497,6 +566,10 @@ body {
   .md-typeset h1 {
     font-size: 2.05rem;
   }
+
+  .ae-hero::before { left: 0; }
+  .ae-hero h1 { font-size: min(2.05rem, 10vw); }
+  .ae-kicker { margin-left: .7rem; }
 
   .ae-metrics {
     gap: 0.45rem;

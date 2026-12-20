@@ -26,7 +26,7 @@ description = "运算放大器的同相端、反相端、正负供电、输出�
 source = "latex/figure-5-08.tex"
 output = "docs/assets/figures/figure-5-08.svg"
 title = "反相运算放大器"
-description = "输入经电阻接到反相端，同相端接地，反馈电阻从输出返回反相端；负载由输出端接地。"
+description = "运放接正负电源，同相端接地。输入电流经输入电阻流向反相端，反馈电流经反馈电阻由反相端流向输出节点。输出电流从运放指向输出节点，负载电流由输出节点经负载电阻指向地。"
 
 [[figures]]
 source = "latex/figure-5-10.tex"
@@ -374,7 +374,7 @@ description = "左图采用关联参考方向，电流流入电压正端；右�
 source = "latex/basic-circuit-laws.tex"
 output = "docs/assets/figures/basic-circuit-laws.svg"
 title = "电容参考方向、节点电流与串联回路"
-description = "三幅图依次展示电容的电压电流参考方向、节点的流入流出电流，以及含电压源和两个串联电阻的 KVL 回路。"
+description = "电容电流流入正端。节点处 i₁ 流入、i₂ 和 i₃ 流出。沿电流方向顺时针绕行，电源由负到正，两个电阻均由正到负。"
 
 [[figures]]
 source = "latex/independent-sources.tex"
@@ -410,7 +410,7 @@ description = "交流输入经反向串联二极管连接输出，二极管阴�
 source = "latex/exercise-d-04.tex"
 output = "docs/assets/figures/exercise-d-04.svg"
 title = "D-04 非对称偏置双二极管限幅器"
-description = "输入经一千欧到输出；上管阳极接输出、阴极接正一点五伏，下管阳极接负二伏、阴极接输出。"
+description = "三角波输入经一千欧到输出；上管阳极接输出、阴极接正一点五伏，下管阳极接负二伏、阴极接输出。"
 
 [[figures]]
 source = "latex/exercise-d-06.tex"
@@ -422,7 +422,7 @@ description = "输入源经一千欧到输出；D1 阳极接输出、阴极接�
 source = "latex/bjt-regions.tex"
 output = "docs/assets/figures/bjt-regions.svg"
 title = "NPN 端子电流、结偏置与工作区"
-description = "左侧使用带发射极箭头的标准NPN符号标出基极、集电极和发射极传统电流方向；右侧按BE结与BC结的正反偏组合列出截止、前向有源、反向有源和饱和四个工作区。"
+description = "正向有源时，基极和集电极电流流入，发射极电流流出。BE、BC 两结均反偏为截止，均正偏为饱和，仅 BE 正偏而 BC 反偏为正向有源，反之为反向有源。弱正偏时，若两结电流均可忽略，按近似截止计算。"
 
 [[figures]]
 source = "latex/bode-solved-examples.tex"
@@ -476,7 +476,7 @@ description = "电子从发射极经薄基区扩散到集电结，再由电场�
 source = "latex/figure-3-04.tex"
 output = "docs/assets/figures/figure-3-04.svg"
 title = "由 BE、BC 两个结偏置构成的 BJT 工作区地图"
-description = "二维工作区表按BE结与BC结是否正向偏置区分截止、正向有源、饱和和反向相关状态。"
+description = "按 BE 结与 BC 结的正反偏组合区分截止、正向有源、饱和和反向有源，零偏为边界。两结电流均可忽略时按近似截止计算。"
 
 [[figures]]
 source = "latex/figure-3-07.tex"
@@ -548,7 +548,7 @@ description = "总电压传递依次包含输入分压、开路级增益和输�
 source = "latex/figure-4-06.tex"
 output = "docs/assets/figures/figure-4-06.svg"
 title = "数值负载线与近对称 Q 点"
-description = "十伏共射极电路的负载线连接零伏五毫安与十伏零毫安，Q点位于五点二三一伏和二点三八五毫安，靠近两侧摆幅余量对称位置。"
+description = "十伏共射极电路的负载线连接零伏五毫安与十伏零毫安。Q 点为 5.231 V、2.385 mA。正向有源边界为 0.70 V、4.65 mA，深饱和近似点为 0.20 V、4.90 mA。"
 
 [[figures]]
 source = "latex/figure-4-07.tex"
@@ -709,8 +709,8 @@ description = "电压串联反馈方框图明确区分输出取样方式与输�
 [[figures]]
 source = "latex/figure-6-10.tex"
 output = "docs/assets/figures/figure-6-10.svg"
-title = "电压并联反馈"
-description = "电压并联反馈方框图明确区分输出取样方式与输入混合方式，并给出对应闭环量。"
+title = "电压并联反馈的跨阻电路与信号流图"
+description = "电流源向反相端求和节点注入 i_s，i_e 流入放大器，i_f 通过 R_f 从求和节点流向输出，同相端接地。信号流图用求和节点电压与输出电压之差除以 R_f 得到反馈电流，在输入处相减。"
 
 [[figures]]
 source = "latex/figure-6-11.tex"
@@ -723,6 +723,30 @@ source = "latex/figure-6-12.tex"
 output = "docs/assets/figures/figure-6-12.svg"
 title = "电流并联反馈"
 description = "电流并联反馈方框图明确区分输出取样方式与输入混合方式，并给出对应闭环量。"
+
+[[figures]]
+source = "latex/feedback-quiz-a.tex"
+output = "docs/assets/figures/feedback-quiz-a.svg"
+title = "F-03 电路 a"
+description = "电压源接同相端。输出节点经负载接地，另经 R_f 和 R_g 接地，两电阻的中点接反相端。"
+
+[[figures]]
+source = "latex/feedback-quiz-b.tex"
+output = "docs/assets/figures/feedback-quiz-b.svg"
+title = "F-03 电路 b"
+description = "电流源接反相端，同相端接地。R_f 两端分别接反相端和输出节点，负载从输出节点接地。"
+
+[[figures]]
+source = "latex/feedback-quiz-c.tex"
+output = "docs/assets/figures/feedback-quiz-c.svg"
+title = "F-03 电路 c"
+description = "电压源接同相端。输出端经负载 R_L 接节点 v_x，该节点经 R_s 接地，并直接接反相端。"
+
+[[figures]]
+source = "latex/feedback-quiz-d.tex"
+output = "docs/assets/figures/feedback-quiz-d.svg"
+title = "F-03 电路 d"
+description = "电流源接同相端，反相端接地。输出端经负载 R_L 接节点 v_x，该节点经 R_s 接地。受控源由同相端指向地，电流为 g 乘 v_x，g 为正。"
 
 [[figures]]
 source = "latex/figure-6-15.tex"
@@ -931,7 +955,7 @@ description = "左图展示齐纳二极管反向击穿时由串联电阻限流�
 [[figures]]
 source = "latex/exercise-c-01.tex"
 output = "docs/assets/figures/exercise-c-01.svg"
-title = "C-01 中性二端元件的非关联参考方向"
+title = "C-01 二端元件的电压与电流参考方向"
 description = "中性二端元件的上端为a、下端为b，电压Va减Vb为12伏，0.5安参考电流从b进入元件并由a流出。"
 
 [[figures]]
@@ -1023,3 +1047,21 @@ source = "latex/exercise-t-07.tex"
 output = "docs/assets/figures/exercise-t-07.svg"
 title = "T-07 九伏栅分压源极电阻偏置"
 description = "NMOS采用9伏供电，2兆欧与1兆欧栅分压、1.50千欧漏极电阻和0.750千欧源极电阻，体端明确接源极；模型阈值1伏，kn为1.20毫安每平方伏。"
+
+[[figures]]
+source = "latex/extension-filter.tex"
+output = "docs/assets/figures/extension-filter.svg"
+title = "等值元件 Sallen-Key 二阶低通"
+description = "输入经 R1、R2 串联到同相端，C1 从同相端接地，C2 从两电阻中点跨接到输出。Rf 和 Rg 在反相端分压。"
+
+[[figures]]
+source = "latex/extension-filter-response.tex"
+output = "docs/assets/figures/extension-filter-response.svg"
+title = "二阶低通的峰值频率、固有频率和半功率点"
+description = "横轴为频率除以固有频率，纵轴为相对直流增益的分贝数。Q 为 2 的实线在 0.935 处达到 6.30 分贝，在 1.485 处降至负 3.01 分贝。Q 为根号二倒数的虚线在 1 处降至负 3.01 分贝。"
+
+[[figures]]
+source = "latex/extension-wien.tex"
+output = "docs/assets/figures/extension-wien.svg"
+title = "带反并联二极管稳幅的文氏桥振荡器"
+description = "输出经 Rs、Cs 串联接到同相端，Rp 和 Cp 并联接地；输出经 Rb 和 Ra 串联回到反相端，D1、D2 反并联在 Rb 两端，Rg 从反相端接地。"

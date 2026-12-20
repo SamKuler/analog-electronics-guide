@@ -24,3 +24,17 @@ export function rcTimeWindow(model, mode, durationSeconds) {
   const maximum = mode === "normalized" ? 5 * model.tauSeconds : durationSeconds;
   return { minimum: -0.08 * maximum, maximum };
 }
+
+
+export function rcCurve(model, { minimum, maximum }) {
+  const points = [{ timeSeconds: minimum, voltage: model.initialVoltage }];
+  // Sample in units of τ so every integer τ is a vertex even on a long sweep.
+  // Beyond 12τ the remaining change is under 0.00062% of the full swing.
+  const step = model.tauSeconds / 32;
+  for (let i = 0; i <= 12 * 32 && i * step < maximum; i++) {
+    const timeSeconds = i * step;
+    points.push({ timeSeconds, voltage: capacitorVoltage(model, timeSeconds) });
+  }
+  points.push({ timeSeconds: maximum, voltage: capacitorVoltage(model, maximum) });
+  return points;
+}

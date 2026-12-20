@@ -42,7 +42,7 @@ nav:
       - 第 3 周: sprint/week-3.md
       - 第 4 周: sprint/week-4.md
   - 完整教材:
-      - 第 1 章 · 最小电路基础: guide/01-最小电路基础.md
+      - 第 1 章 · 电路分析基础: guide/01-最小电路基础.md
       - 第 2 章 · 二极管与半导体: guide/02-二极管与半导体基础.md
       - 第 3 章 · BJT 与 MOSFET: guide/03-BJT与MOSFET.md
       - 工具章 · 交流、相量与频域: guide/03A-交流相量与频域工具.md
@@ -50,6 +50,9 @@ nav:
       - 第 5 章 · 运算放大器: guide/05-运算放大器.md
       - 第 6 章 · 反馈与频率响应: guide/06-反馈与频率响应.md
       - 第 7 章 · 差分、功放与电源: guide/07-差分功放与电源.md
+  - 深入选学:
+      - 二阶滤波与文氏桥振荡: guide/08-滤波与振荡.md
+      - 选型、测量与噪声: guide/09-选型测量与噪声.md
   - 分层练习:
       - 练习题: exercises/练习题.md
       - 详细解答: exercises/详细解答.md
@@ -62,8 +65,12 @@ nav:
       - 二极管状态与波形: labs/diode-waveforms.html
       - BJT 负载线: labs/bjt-load-line.html
       - 晶体管放大器信号链: labs/transistor-amplifier.html
+      - 共射偏置、旁路与诊断: labs/ce-bias.html
       - 运放反馈: labs/opamp-feedback.html
+      - 施密特触发器: labs/schmitt-trigger.html
+      - 反馈组态辨认: labs/feedback-topologies.html
       - Bode 与环路稳定性: labs/bode-stability.html
+      - 差分对与失配: labs/differential-pair.html
       - 隔离低压整流滤波: labs/rectifier-filter.html
   - 速查表:
       - 一页公式表: cheatsheets/一页公式表.md
@@ -109,6 +116,7 @@ extra_css:
   - assets/stylesheets/extra.css
 
 extra_javascript:
+  - assets/javascripts/figures.js
   - assets/javascripts/mathjax.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 

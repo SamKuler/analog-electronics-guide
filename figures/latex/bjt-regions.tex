@@ -12,22 +12,26 @@
   \draw[ae arrow] ($(Q.E)+(0,-.15)$) -- ($(Q.E)+(0,-.70)$)
     node[midway,right] {$I_E$};
   \node[text width=5.1cm,align=center,font=\scriptsize,text=AEmuted] at (3.0,-2.75) {
-    传统电流：$I_B$、$I_C$ 流入器件，$I_E$ 流出；\\
+    正向有源时，$I_B$、$I_C$ 流入，$I_E$ 流出；\\
     电子的主输运方向为 $E\to C$。
   };
 
   \matrix[matrix of nodes,
     right=1.0cm of Q.center,
     xshift=5.2cm,
-    nodes={draw=AEmuted!70,minimum width=3.25cm,minimum height=1.55cm,align=center,font=\scriptsize},
+    nodes={draw=AEmuted!70,minimum width=3.25cm,minimum height=1.55cm,align=center},
     column sep=-\pgflinewidth,row sep=-\pgflinewidth,
   ] (regions) {
-    \shortstack{截止\\两结均未正偏，$I_C\approx0$} & \shortstack{反向有源\\BE 未正偏，BC 正偏} \\
-    \shortstack{正向有源\\BE 正偏，BC 反偏\\$I_C\approx\beta I_B$} & \shortstack{饱和\\BE、BC 均正偏} \\
+    截止 & 反向有源 \\
+    正向有源 & 饱和 \\
   };
-  \node[font=\bfseries,above=5mm of regions.north] {由两个结的偏置状态判区};
-  \node[above=1mm of regions-1-1.north] {BC 反偏};
-  \node[above=1mm of regions-1-2.north] {BC 正偏};
-  \node[left=2mm of regions-1-1.west,align=right] {BE 未正偏};
-  \node[left=2mm of regions-2-1.west,align=right] {BE 正偏};
+  \node[font=\bfseries,above=7mm of regions.north] {结偏置与工作区};
+  \node[above=1mm of regions-1-1.north] {BC 反偏 $V_{BC}<0$};
+  \node[above=1mm of regions-1-2.north] {BC 正偏 $V_{BC}>0$};
+  \node[left=2mm of regions-1-1.west,align=center] {BE 反偏\\$V_{BE}<0$};
+  \node[left=2mm of regions-2-1.west,align=center] {BE 正偏\\$V_{BE}>0$};
+  \node[below=3mm of regions.south,align=center,text=AEmuted] {
+    结电压为零时处在分区边界。\\
+    弱正偏下，若两结电流均可忽略，按近似截止计算。
+  };
 \end{tikzpicture}
